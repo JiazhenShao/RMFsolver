@@ -107,36 +107,33 @@
 
 \block{The question}{
 Neutron stars pack more mass than the Sun into a ball the size of a city.
-Deep inside, neutrons may be squeezed so hard that they dissolve into
-\hl{free quarks}.
+Deep inside, neutrons may dissolve into \hl{free quarks}.
 
-\vspace{0.5em}
+\vspace{0.3em}
 \begin{center}
 \begin{tikzpicture}
-  \fill[nuclear] (0,0) circle (7.2cm);
-  \fill[quark]   (0,0) circle (3.4cm);
-  \draw[wured, line width=1.5mm, dashed] (0,0) circle (3.4cm);
+  \fill[nuclear] (0,0) circle (5.6cm);
+  \fill[quark]   (0,0) circle (2.7cm);
+  \draw[wured, line width=1.5mm, dashed] (0,0) circle (2.7cm);
   \node[font=\large\bfseries, align=center] at (0,0) {quark\\matter};
-  \node[font=\large\bfseries, align=center] at (0,-5.3) {nuclear matter};
+  \node[font=\large\bfseries, align=center] at (0,-4.2) {nuclear matter};
   \foreach \a in {20, 60, 100, 140}
     \draw[-{Latex[length=7mm]}, line width=1.4mm, wured]
-      (\a:3.5cm) -- (\a:5.6cm);
-  \node[font=\Large\bfseries, wured] at (0,6.25) {speed $v$ = ?};
+      (\a:2.8cm) -- (\a:4.5cm);
+  \node[font=\Large\bfseries, wured] at (0,4.95) {speed $u$ = ?};
 \end{tikzpicture}
 \end{center}
 
-When two neutron stars \hl{merge}, the matter is squeezed further and a
-quark-matter region can grow. Merger simulations assume the conversion is
-\emph{instantaneous}. But to grow, quark matter needs a \hl{boundary} that
-sweeps through the star.
+Merger simulations assume compressed matter converts \emph{instantly}: a
+boundary sweeping ${\sim}1$\,km per ms, i.e.\ ${\sim}10^6$\,m/s.
 
-\vspace{0.4em}
+\vspace{0.3em}
 \begin{center}
-\Large\bfseries\color{wured} How fast can that boundary move?
+\Large\bfseries\color{wured} How fast can the boundary really move?
 \end{center}
 }
 
-\block{The bottleneck: strange quarks}{
+\block{The bottleneck: strangeness}{
 \begin{center}
 \begin{tikzpicture}[font=\large]
   % neutron
@@ -177,73 +174,94 @@ sweeps through the star.
 \end{tikzpicture}
 \end{center}
 
-\begin{itemize}
-  \item Squeezing a neutron frees its $u$, $d$, $d$ quarks almost at once.
-  \item The quark matter that actually wins also contains \hl{strange} quarks.
-        Making them requires the weak force, e.g.\ $d + u \to u + s$, which is
-        far slower.
-\end{itemize}
+\vspace{-0.4em}
+\begin{gather*}
+  d\,u \;\leftrightarrow\; u\,s \\[0.2em]
+  y_K \equiv \frac{n_K}{n_B}, \qquad n_K \equiv \frac{n_d-n_s}{2},
+  \qquad \mu_K \equiv \mu_d-\mu_s \\[0.2em]
+  \Gamma_K = \mathcal{C}_K \Bigl(\frac{\mu_B}{3}\Bigr)^{\!5}
+  \mu_K\bigl(\mu_K^2+4\pi^2T^2\bigr) \\[0.2em]
+  D_K^{-1} = \frac{8N_f\alpha_s^2}{\pi}
+  \Bigl(h_D\frac{T^{5/3}}{q_D^{2/3}} + \frac{\pi^3T^2}{12\,q_D}\Bigr)
+\end{gather*}
+Neutron matter has $y_K=1$; equilibrated quark matter has $\mu_K=0$.
+$\Gamma_K$: weak rate; $D_K$: diffusion by gluon exchange.
 
-\vspace{0.3em}
+\vspace{0.2em}
 \begin{center}
 \includegraphics[width=0.99\linewidth]{pressure_mu_pos.pdf}
 \end{center}
-\figcap{The phase with the highest pressure wins. Between $p_\beta$ and
-$p_{\text{2-flav}}$, quark matter beats nuclear matter \emph{only if} it
-contains strange quarks, so the weak force sets the pace.}
+\figcap{Highest pressure wins. For $p_\beta<P<p_{\text{2-flav}}$, quark
+matter is favored only once it has strange quarks.}
 }
 
 % ===========================================================================
 \column{0.355}
 
-\block{A slow-burning front}{
-The boundary behaves like a \hl{flame}. Neutron matter flows in and
-deconfines; behind it, weak reactions make strange quarks and diffusion
-carries them back. We solve the full steady-state hydrodynamics numerically.
+\block{Relativistic hydrodynamics of the front}{
+Rest frame of a steady planar boundary at $x=0$: neutron matter flows in at
+$u(0^-)$ and deconfines; weak reactions make strangeness behind it.
+\begin{gather*}
+  \partial_\mu J_B^\mu = 0, \qquad
+  \partial_\mu T^{\mu\nu} = -Q^\nu, \qquad
+  \partial_\mu J_K^\mu = -\Gamma_K \\[0.2em]
+  T^{\mu\nu} = (P+\varepsilon)U^\mu U^\nu - P g^{\mu\nu}
+    + U^\mu q_{\rm th}^\nu + q_{\rm th}^\mu U^\nu \\[0.2em]
+  J_B^\mu = n_B U^\mu, \qquad
+  J_K^\mu = n_K U^\mu + D_K \Delta^{\mu\nu}\partial_\nu n_K
+\end{gather*}
+With $u \sim 10^{-6}c$, $n_B u$ and $P$ are constant across the front, and
+only strangeness must be solved:
+\[
+  \frac{dn_K}{dx} = \frac{u\,n_K - J_K}{D_K}, \qquad
+  \frac{dJ_K}{dx} = -\Gamma_K,
+\]
+with $T$ uniform (\hl{isothermal}) or $(P+\varepsilon)u$ conserved
+(\hl{adiabatic}).
 
-\vspace{0.4em}
+\vspace{0.2em}
 \begin{center}
 \includegraphics[width=\linewidth]{profile_poster.pdf}
 \end{center}
-\figcap{Profile seen from the boundary, for neutron matter at $3.5\,n_0$
-($n_0$: density of a nucleus) and 10\,MeV ($\bigstar$ below). $y_K$, the
-shortage of strange quarks, relaxes from 1 to 0 within ${\sim}200$\,nm.}
-
-\vspace{0.6em}
-\innerblock{}{
-\centering
-Just like a flame, the speed is set by \hl{reaction} $\times$ \hl{diffusion}:
-\[
-  v \;\sim\; \sqrt{\frac{D}{\tau_{\rm weak}}}
-\]
-{\large $D$: diffusion of strangeness \quad $\tau_{\rm weak}$: time to make a strange quark}
-}
+\figcap{Adiabatic profile for $n_B(0^-)=3.5\,n_0$, $T(0^-)=10$\,MeV
+($\bigstar$ below): $y_K$ relaxes within ${\sim}200$\,nm.}
 }
 
-\block{Result: no heat flow (adiabatic)}{
+\block{Adiabatic limit}{
 \begin{center}
 \includegraphics[width=0.92\linewidth]{Numerical-contour.pdf}
 \end{center}
-\figcap{Lines: boundary speed in m/s. Blue: nothing converts. Tan: quark
-matter wins even without strange quarks, so no weak force is needed.}
+\vspace{-0.6em}
+\[
+  u^{\max}_{\rm adb}(0^-) \simeq (82\,\mathrm{m\,s^{-1}})\,
+  \frac{n_B^{(+)}}{n_B(0^-)}
+  \Bigl(\frac{\mu_B^{(+)}}{1200\,\mathrm{MeV}}\Bigr)^{\!2}
+  \frac{(Y_K^{\rm adb})^{7/6}}{\alpha_s^{5/6}\sqrt{1-Y_K^{\rm adb}}}
+\]
 }
 
 % ===========================================================================
 \column{0.355}
 
-\block{Result: fast heat flow (isothermal)}{
+\block{Isothermal limit}{
 \begin{center}
 \includegraphics[width=0.92\linewidth]{isothermal-numerical-contour-logT.pdf}
 \end{center}
-\figcap{Same plane, log temperature axis. Speeds rise in cold matter because
-quarks collide less often and strangeness diffuses faster.}
+\vspace{-0.6em}
+\begin{multline*}
+  u^{\max}_{\rm iso}(0^-) \simeq (98\,\mathrm{m\,s^{-1}})\,
+  \frac{n_B^{(+)}}{n_B(0^-)}
+  \Bigl(\frac{\mu_B^{(+)}}{1200\,\mathrm{MeV}}\Bigr)^{\!17/6}
+  \Bigl(\frac{10\,\mathrm{MeV}}{T}\Bigr)^{\!5/6} \\
+  \times \frac{Y_K^{\rm iso}}{\alpha_s^{5/6}}
+  \sqrt{\frac{(Y_K^{\rm iso})^2 + 162\pi^2T^2/(\mu_B^{(+)})^2}{1-Y_K^{\rm iso}}}
+\end{multline*}
+\figcap{$^{(+)}$: quark-side values; $Y_K^{\rm iso}$, $Y_K^{\rm adb}$: largest
+$y_K(0^+)$ the EOS allows. Cold matter is faster: $D_K$ grows as quarks
+collide less.}
 }
 
 \block{What it means}{
-For temperatures above ${\sim}1$\,MeV (mergers, supernovae), both limits give
-boundary speeds of order \hl{$10^2$--$10^3$\,m/s} at most.
-
-\vspace{0.5em}
 \begin{center}
 \begin{tikzpicture}[x=2.55cm, y=1cm, font=\large]
   \draw[line width=0.8mm, ink] (0,0) -- (9,0);
@@ -269,29 +287,26 @@ boundary speeds of order \hl{$10^2$--$10^3$\,m/s} at most.
 \end{center}
 
 \begin{itemize}
-  \item At $10^3$\,m/s the boundary moves about \hl{1\,m per millisecond}.
-        Converting a kilometer-sized region in a millisecond would take
-        ${\sim}10^6$\,m/s.
-  \item So during a merger, the mix of nuclear and quark matter is closer to
-        \hl{frozen} than to equilibrium.
-  \item These are \textbf{upper estimates}: our approximations were chosen to
-        favor fast conversion.
+  \item $T \gtrsim 1$\,MeV: at most \hl{$10^2$--$10^3$\,m/s}, i.e.\ about
+        \hl{1\,m per ms}, so merger matter is closer to \hl{frozen} than
+        equilibrated.
+  \item \textbf{Upper estimates}: every approximation favors fast
+        conversion.
 \end{itemize}
 }
 
 \block{Next steps}{
 \begin{itemize}
-  \item Realistic nuclear matter with protons and electrons (slower Urca
-        reactions)
+  \item $\beta$-equilibrated nuclear matter: slower Urca processes
   \item Finite heat conduction, between the two limits
-  \item The reverse conversion, quark $\to$ nuclear matter, and how it damps
-        star oscillations and shapes gravitational waves
+  \item Reverse conversion and the damping of star oscillations
 \end{itemize}
 
 \vspace{0.3em}
 {\normalsize\color{ink!75}
 Olinto, PLB \textbf{192}, 71 (1987) $\cdot$
 Heiselberg \& Pethick, PRD \textbf{48}, 2916 (1993) $\cdot$
+Madsen, PRD \textbf{47}, 325 (1993) $\cdot$
 Most \textit{et al.}, PRL \textbf{122}, 061101 (2019) $\cdot$
 Bauswein \textit{et al.}, PRL \textbf{122}, 061102 (2019) $\cdot$
 Alford, Han \& Schwenzer, PRC \textbf{91}, 055804 (2015)}
