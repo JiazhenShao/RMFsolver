@@ -1,0 +1,301 @@
+% WUPRS 2026 poster: speed of the nuclear/quark phase boundary.
+% Size: 36 x 36 in (WUPRS recommended maximum). Build: latexmk -pdf poster.tex
+\documentclass[25pt, a0paper, portrait, margin=0mm, innermargin=15mm,
+  blockverticalspace=12mm, colspace=12mm, subcolspace=8mm]{tikzposter}
+
+% ---- Paper size: 36 x 36 in --------------------------------------------
+\geometry{paperwidth=36in, paperheight=36in}
+\makeatletter
+\setlength{\TP@visibletextwidth}{\textwidth-2\TP@innermargin}
+\setlength{\TP@visibletextheight}{\textheight-2\TP@innermargin}
+\makeatother
+
+\usepackage[T1]{fontenc}
+\usepackage[default]{sourcesanspro}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathmorphing}
+
+\graphicspath{{figures/}}
+\setlist[itemize]{leftmargin=1.2em, itemsep=0.35em, topsep=0.3em}
+
+% ---- Colors -------------------------------------------------------------
+\definecolor{wured}{HTML}{A51417}
+\definecolor{ink}{HTML}{2B2B2B}
+\definecolor{paper}{HTML}{F6F3EE}
+\definecolor{nuclear}{HTML}{DCE6F0}   % matches "not favored" shading in figures
+\definecolor{quark}{HTML}{F0DDCB}     % matches "direct conversion" shading
+\definecolor{uq}{HTML}{D1495B}
+\definecolor{dq}{HTML}{2E86AB}
+\definecolor{sq}{HTML}{E9A23B}
+
+\definecolorstyle{WUPRS}{
+  \colorlet{colorOne}{wured}\colorlet{colorTwo}{ink}\colorlet{colorThree}{paper}
+}{
+  \colorlet{backgroundcolor}{white}
+  \colorlet{framecolor}{white}
+  \colorlet{titlefgcolor}{white}
+  \colorlet{titlebgcolor}{wured}
+  \colorlet{blocktitlebgcolor}{wured}
+  \colorlet{blocktitlefgcolor}{wured}
+  \colorlet{blockbodybgcolor}{white}
+  \colorlet{blockbodyfgcolor}{ink}
+  \colorlet{innerblocktitlebgcolor}{paper}
+  \colorlet{innerblocktitlefgcolor}{ink}
+  \colorlet{innerblockbodybgcolor}{paper}
+  \colorlet{innerblockbodyfgcolor}{ink}
+  \colorlet{notefgcolor}{ink}
+  \colorlet{notebgcolor}{paper}
+  \colorlet{noteframecolor}{paper}
+}
+\usecolorstyle{WUPRS}
+
+% Block: red title text over a red rule, white body
+\defineblockstyle{Rule}{
+  titlewidthscale=1, bodywidthscale=1, titleleft,
+  titleoffsetx=0pt, titleoffsety=0pt, bodyoffsetx=0pt, bodyoffsety=0pt,
+  bodyverticalshift=0pt, roundedcorners=0, linewidth=0pt,
+  titleinnersep=6mm, bodyinnersep=8mm
+}{
+  \ifBlockHasTitle
+    \draw[line width=2.5mm, draw=wured]
+      (blocktitle.south west) -- (blocktitle.south east);
+  \fi
+}
+\useblockstyle{Rule}
+\makeatletter
+\settitle{%
+  \centering
+  \color{titlefgcolor}\vbox{%
+    {\fontsize{96}{110}\selectfont\bfseries \@title\par}
+    \vspace{0.6em}
+    {\LARGE \@author\par}
+    \vspace{0.35em}
+    {\Large \@institute\par}
+  }%
+}
+\makeatother
+\usetitlestyle{Filled}
+\usebackgroundstyle{Default}
+\tikzposterlatexaffectionproofoff
+
+% Inline helpers
+\newcommand{\hl}[1]{\textbf{\color{wured}#1}}
+\newcommand{\figcap}[1]{\par\vspace{0.4em}{\large\color{ink!80}#1\par}}
+\newcommand{\quarkball}[3]{% node name, color, letter
+  \node[circle, fill=#2, text=white, minimum size=1.9cm, inner sep=0pt,
+        font=\Large\bfseries] (#1) {#3};}
+
+% ---- Title ----------------------------------------------------------------
+\title{How Fast does Neutron Star Merger Material Burn?}
+\author{M.~G.~Alford$^{1}$, L.~Brodie$^{2,1}$, A.~Haber$^{3}$,
+  \underline{\textbf{J.~Shao}}$^{1}$ \quad
+  {\Large(jan.shao@wustl.edu)}}
+\institute{$^1$Department of Physics \& McDonnell Center for the Space Sciences,
+  Washington University in St.\ Louis \quad
+  $^2$Kent State University \quad $^3$TU Wien}
+
+\begin{document}
+\maketitle[width=\paperwidth, linewidth=0pt, innersep=10mm,
+  titletotopverticalspace=0mm, titletoblockverticalspace=14mm]
+
+\begin{columns}
+
+% ===========================================================================
+\column{0.29}
+
+\block{The question}{
+Neutron stars pack more mass than the Sun into a ball the size of a city.
+Deep inside, neutrons may be squeezed so hard that they dissolve into
+\hl{free quarks}.
+
+\vspace{0.5em}
+\begin{center}
+\begin{tikzpicture}
+  \fill[nuclear] (0,0) circle (7.2cm);
+  \fill[quark]   (0,0) circle (3.4cm);
+  \draw[wured, line width=1.5mm, dashed] (0,0) circle (3.4cm);
+  \node[font=\large\bfseries, align=center] at (0,0) {quark\\matter};
+  \node[font=\large\bfseries, align=center] at (0,-5.3) {nuclear matter};
+  \foreach \a in {20, 60, 100, 140}
+    \draw[-{Latex[length=7mm]}, line width=1.4mm, wured]
+      (\a:3.5cm) -- (\a:5.6cm);
+  \node[font=\Large\bfseries, wured] at (0,6.25) {speed $v$ = ?};
+\end{tikzpicture}
+\end{center}
+
+When two neutron stars \hl{merge}, the matter is squeezed further and a
+quark-matter region can grow. Merger simulations assume the conversion is
+\emph{instantaneous}. But to grow, quark matter needs a \hl{boundary} that
+sweeps through the star.
+
+\vspace{0.4em}
+\begin{center}
+\Large\bfseries\color{wured} How fast can that boundary move?
+\end{center}
+}
+
+\block{The bottleneck: strange quarks}{
+\begin{center}
+\begin{tikzpicture}[font=\large]
+  % neutron
+  \draw[ink, line width=0.8mm] (0,0) circle (2.1cm);
+  \begin{scope}[shift={(0,0.75)}]\quarkball{n1}{uq}{u}\end{scope}
+  \begin{scope}[shift={(-0.8,-0.55)}]\quarkball{n2}{dq}{d}\end{scope}
+  \begin{scope}[shift={(0.8,-0.55)}]\quarkball{n3}{dq}{d}\end{scope}
+  \node[below=0.2cm, font=\large\bfseries] at (0,-2.1) {neutron};
+  % arrow 1
+  \draw[-{Latex[length=8mm]}, line width=1.2mm] (2.5,0) -- (5.6,0)
+    node[midway, above, align=center, font=\large] {strong\\force};
+  % deconfined udd
+  \begin{scope}[shift={(8.3,0)}]
+    \begin{scope}[shift={(-1.1,1.0)}]\quarkball{a1}{uq}{u}\end{scope}
+    \begin{scope}[shift={(1.0,1.2)}]\quarkball{a2}{dq}{d}\end{scope}
+    \begin{scope}[shift={(0,-0.2)}]\quarkball{a3}{dq}{d}\end{scope}
+    \begin{scope}[shift={(-1.2,-1.3)}]\quarkball{a4}{dq}{d}\end{scope}
+    \begin{scope}[shift={(1.1,-1.2)}]\quarkball{a5}{uq}{u}\end{scope}
+    \node[font=\large\bfseries, align=center] at (0,-3.3) {free quarks,\\no $s$};
+  \end{scope}
+  % arrow 2
+  \draw[-{Latex[length=8mm]}, line width=1.2mm, wured,
+        decorate, decoration={snake, amplitude=1.5mm, segment length=8mm,
+        post length=9mm}]
+    (10.9,0) -- (14.3,0)
+    node[midway, above=3mm, align=center, font=\large, wured]
+      {weak force\\\textbf{slow}};
+  % equilibrium uds
+  \begin{scope}[shift={(17.1,0)}]
+    \begin{scope}[shift={(-1.1,1.1)}]\quarkball{b1}{uq}{u}\end{scope}
+    \begin{scope}[shift={(1.0,1.2)}]\quarkball{b2}{dq}{d}\end{scope}
+    \begin{scope}[shift={(0,-0.15)}]\quarkball{b3}{sq}{s}\end{scope}
+    \begin{scope}[shift={(-1.2,-1.3)}]\quarkball{b4}{sq}{s}\end{scope}
+    \begin{scope}[shift={(1.1,-1.25)}]\quarkball{b5}{uq}{u}\end{scope}
+    \begin{scope}[shift={(-2.6,0)}]\quarkball{b6}{dq}{d}\end{scope}
+    \node[font=\large\bfseries, align=center] at (0,-3.3) {quark matter\\with $u,d,s$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item Squeezing a neutron frees its $u$, $d$, $d$ quarks almost at once.
+  \item The quark matter that actually wins also contains \hl{strange} quarks.
+        Making them requires the weak force, e.g.\ $d + u \to u + s$, which is
+        far slower.
+\end{itemize}
+
+\vspace{0.3em}
+\begin{center}
+\includegraphics[width=0.99\linewidth]{pressure_mu_pos.pdf}
+\end{center}
+\figcap{The phase with the highest pressure wins. Between $p_\beta$ and
+$p_{\text{2-flav}}$, quark matter beats nuclear matter \emph{only if} it
+contains strange quarks, so the weak force sets the pace.}
+}
+
+% ===========================================================================
+\column{0.355}
+
+\block{A slow-burning front}{
+The boundary behaves like a \hl{flame}. Neutron matter flows in and
+deconfines; behind it, weak reactions make strange quarks and diffusion
+carries them back. We solve the full steady-state hydrodynamics numerically.
+
+\vspace{0.4em}
+\begin{center}
+\includegraphics[width=\linewidth]{profile_poster.pdf}
+\end{center}
+\figcap{Profile seen from the boundary, for neutron matter at $3.5\,n_0$
+($n_0$: density of a nucleus) and 10\,MeV ($\bigstar$ below). $y_K$, the
+shortage of strange quarks, relaxes from 1 to 0 within ${\sim}200$\,nm.}
+
+\vspace{0.6em}
+\innerblock{}{
+\centering
+Just like a flame, the speed is set by \hl{reaction} $\times$ \hl{diffusion}:
+\[
+  v \;\sim\; \sqrt{\frac{D}{\tau_{\rm weak}}}
+\]
+{\large $D$: diffusion of strangeness \quad $\tau_{\rm weak}$: time to make a strange quark}
+}
+}
+
+\block{Result: no heat flow (adiabatic)}{
+\begin{center}
+\includegraphics[width=0.92\linewidth]{Numerical-contour.pdf}
+\end{center}
+\figcap{Lines: boundary speed in m/s. Blue: nothing converts. Tan: quark
+matter wins even without strange quarks, so no weak force is needed.}
+}
+
+% ===========================================================================
+\column{0.355}
+
+\block{Result: fast heat flow (isothermal)}{
+\begin{center}
+\includegraphics[width=0.92\linewidth]{isothermal-numerical-contour-logT.pdf}
+\end{center}
+\figcap{Same plane, log temperature axis. Speeds rise in cold matter because
+quarks collide less often and strangeness diffuses faster.}
+}
+
+\block{What it means}{
+For temperatures above ${\sim}1$\,MeV (mergers, supernovae), both limits give
+boundary speeds of order \hl{$10^2$--$10^3$\,m/s} at most.
+
+\vspace{0.5em}
+\begin{center}
+\begin{tikzpicture}[x=2.55cm, y=1cm, font=\large]
+  \draw[line width=0.8mm, ink] (0,0) -- (9,0);
+  \foreach \n in {0,...,9} {
+    \draw[line width=0.6mm, ink] (\n,0.25) -- (\n,-0.25);
+    \node[below=3mm, font=\large] at (\n,-0.25) {$10^{\n}$};
+  }
+  \node[anchor=west, font=\large] at (9.15,0) {m/s};
+  % this work
+  \fill[wured] (2,-0.35) rectangle (3,0.35);
+  \node[above=4mm, align=center, wured, font=\large\bfseries] at (2.5,0.35)
+    {phase\\boundary};
+  % comparisons
+  \draw[ink, line width=0.6mm] (0.15,0) -- (0.15,1.0)
+    node[above, align=center] {walking};
+  \draw[ink, line width=0.6mm] (2.54,0) -- (2.54,-1.8)
+    node[below, align=center] {sound\\in air};
+  \draw[ink, line width=0.6mm] (6,0) -- (6,1.0)
+    node[above, align=center] {``instant''\\conversion};
+  \draw[ink, line width=0.6mm] (8.48,0) -- (8.48,1.0)
+    node[above, align=center] {light};
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item At $10^3$\,m/s the boundary moves about \hl{1\,m per millisecond}.
+        Converting a kilometer-sized region in a millisecond would take
+        ${\sim}10^6$\,m/s.
+  \item So during a merger, the mix of nuclear and quark matter is closer to
+        \hl{frozen} than to equilibrium.
+  \item These are \textbf{upper estimates}: our approximations were chosen to
+        favor fast conversion.
+\end{itemize}
+}
+
+\block{Next steps}{
+\begin{itemize}
+  \item Realistic nuclear matter with protons and electrons (slower Urca
+        reactions)
+  \item Finite heat conduction, between the two limits
+  \item The reverse conversion, quark $\to$ nuclear matter, and how it damps
+        star oscillations and shapes gravitational waves
+\end{itemize}
+
+\vspace{0.3em}
+{\normalsize\color{ink!75}
+Olinto, PLB \textbf{192}, 71 (1987) $\cdot$
+Heiselberg \& Pethick, PRD \textbf{48}, 2916 (1993) $\cdot$
+Most \textit{et al.}, PRL \textbf{122}, 061101 (2019) $\cdot$
+Bauswein \textit{et al.}, PRL \textbf{122}, 061102 (2019) $\cdot$
+Alford, Han \& Schwenzer, PRC \textbf{91}, 055804 (2015)}
+}
+
+\end{columns}
+\end{document}
