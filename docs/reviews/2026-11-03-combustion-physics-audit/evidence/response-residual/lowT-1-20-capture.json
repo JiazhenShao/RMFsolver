@@ -1,0 +1,33 @@
+{
+  "id": "lowT-1-20",
+  "index": [
+    1,
+    20
+  ],
+  "T": 0.011937766417144363,
+  "density": 4.263860856313786,
+  "options": {
+    "tail_eps": 1e-08,
+    "n_mesh": 300,
+    "tol_bvp": 0.0001,
+    "max_nodes": 50000,
+    "kappa_factor": 1.0,
+    "path_rtol": 1e-06,
+    "initial_guess_mode": "auto",
+    "return_profile": true
+  },
+  "saved_speed": 179517.72320240788,
+  "method": "shooting",
+  "success": true,
+  "speed_m_s": 179517.72320240788,
+  "saved_speed_relative_difference": 0.0,
+  "jB": 3138.8380654591847,
+  "compact_scale": 1600677328860567.5,
+  "current_scale": 1223.8693956992656,
+  "r_scale": 233507643070.2726,
+  "a_inf": 0.0,
+  "a_0plus": 0.7804052546788235,
+  "pressure_upstream": 1664439457.666635,
+  "seconds": 7.225928000174463,
+  "warnings": []
+}

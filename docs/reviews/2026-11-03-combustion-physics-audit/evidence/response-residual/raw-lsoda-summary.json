@@ -1,0 +1,54 @@
+[
+  {
+    "id": "lowT-1-20",
+    "samples": 5007,
+    "method": "raw captured LSODA polynomial, seven-point FD",
+    "global_max": [
+      1.528451194391543e-05,
+      8.640546294958486e-06
+    ],
+    "core_local_max": [
+      1.5284305138949066e-05,
+      8.640574306442538e-06
+    ],
+    "weak_tail_local_max": [
+      0.1425609678961525,
+      0.1708688723382228
+    ],
+    "fd_uncertainty_global": [
+      3.227946973933295e-08,
+      7.451888118220045e-09
+    ],
+    "fd_uncertainty_core_local": [
+      3.232412609897599e-08,
+      7.465805820850272e-09
+    ],
+    "positive_density_derivatives": 3
+  },
+  {
+    "id": "lowT-5-26",
+    "samples": 5370,
+    "method": "raw captured LSODA polynomial, seven-point FD",
+    "global_max": [
+      3.1780014490036663e-06,
+      4.7173368237237815e-07
+    ],
+    "core_local_max": [
+      7.193386380807015e-05,
+      1.9717610177860107e-05
+    ],
+    "weak_tail_local_max": [
+      0.41519321135306203,
+      0.23742788520896102
+    ],
+    "fd_uncertainty_global": [
+      3.095199401004166e-07,
+      5.063354630649966e-08
+    ],
+    "fd_uncertainty_core_local": [
+      3.0951934217824763e-07,
+      5.063355549969017e-08
+    ],
+    "positive_density_derivatives": 3
+  }
+]

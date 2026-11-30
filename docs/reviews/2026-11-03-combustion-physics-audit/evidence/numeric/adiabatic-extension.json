@@ -1,0 +1,275 @@
+{
+  "base": {
+    "count": 540,
+    "success_count": 540,
+    "bvp_status_zero": 540,
+    "metrics": {
+      "closure_error_max": {
+        "max": 1.3050242220069849e-09,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "bvp_max_rms_residual": {
+        "max": 1.53219686545206e-05,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "constitutive_residual_norm": {
+        "max": 7.474164268335096e-06,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "reaction_residual_norm": {
+        "max": 3.3667032900778014e-07,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "diffusion_integral_residual_norm": {
+        "max": 1.0740451058081374e-06,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "baryon_flux": {
+        "max": 2.220446049250313e-16,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "pressure": {
+        "max": 5.804761027579895e-09,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "enthalpy_flux": {
+        "max": 1.805173788227421e-10,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "boundary": {
+        "max": 9.939680190029776e-09,
+        "nonfinite": 0,
+        "violations": 0
+      }
+    },
+    "profile_checks": {
+      "Gamma_relative": 4.440892098500626e-16,
+      "D_relative": 6.661338147750939e-16,
+      "density_fraction_span": 5.806750814028015e-10,
+      "baryon_flux": 2.220446049250313e-16,
+      "enthalpy_flux": 1.8052437322779724e-10,
+      "pressure_fraction_span": 6.424708325109785e-09,
+      "constitutive_direct": 3.5089130637158017e-06,
+      "total_profile_nodes": 373270,
+      "nonfinite_profiles": 0,
+      "wrong_microphysics_metadata": 0
+    },
+    "speed_range_m_s": [
+      30.1982373224988,
+      4023.324917858634
+    ]
+  },
+  "extension": {
+    "count": 209,
+    "success_count": 209,
+    "bvp_status_zero": 209,
+    "metrics": {
+      "closure_error_max": {
+        "max": 1.438959148833011e-09,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "bvp_max_rms_residual": {
+        "max": 3.879250445403491e-05,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "constitutive_residual_norm": {
+        "max": 2.7323698164046076e-05,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "reaction_residual_norm": {
+        "max": 2.5160007983978895e-08,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "diffusion_integral_residual_norm": {
+        "max": 3.0631790526755275e-07,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "baryon_flux": {
+        "max": 2.220446049250313e-16,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "pressure": {
+        "max": 6.2374212841569975e-09,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "enthalpy_flux": {
+        "max": 1.6644374767338377e-10,
+        "nonfinite": 0,
+        "violations": 0
+      },
+      "boundary": {
+        "max": 9.79083836227801e-09,
+        "nonfinite": 0,
+        "violations": 0
+      }
+    },
+    "profile_checks": {
+      "Gamma_relative": 4.440892098500626e-16,
+      "D_relative": 6.661338147750939e-16,
+      "density_fraction_span": 6.629852702582219e-10,
+      "baryon_flux": 2.220446049250313e-16,
+      "enthalpy_flux": 1.6632262234139716e-10,
+      "pressure_fraction_span": 6.894034890858565e-09,
+      "constitutive_direct": 5.6029795547295754e-06,
+      "total_profile_nodes": 212275,
+      "nonfinite_profiles": 0,
+      "wrong_microphysics_metadata": 0
+    },
+    "speed_range_m_s": [
+      12.514451022761113,
+      5875.375424592913
+    ]
+  },
+  "extension_base_hash_match": true,
+  "bracketed_5000_rays": 30,
+  "source_hash_comparison": {
+    "RMFsolver/phase_velocity.py": {
+      "saved": "8bfdd9c23538e432e43f6b9898375a0c51b1f29c814eb8e945994ec56136c9d1",
+      "live": "6595d333af5734ecc87e77ebd54557d1494d5cc53e1a2050c6de4396daf767f5",
+      "same": false
+    },
+    "RMFsolver/SQMsolver.py": {
+      "saved": "607364993aae3fe4d6e30e40bd06f5bdb6b3840c51fa290c3cc1fb642aaaea6f",
+      "live": "607364993aae3fe4d6e30e40bd06f5bdb6b3840c51fa290c3cc1fb642aaaea6f",
+      "same": true
+    },
+    "RMFsolver/Solver.py": {
+      "saved": "ca5573057ec7830c91a316fe76f04c9ce1adbe67c8330830dd1d704339056a26",
+      "live": "ca5573057ec7830c91a316fe76f04c9ce1adbe67c8330830dd1d704339056a26",
+      "same": true
+    },
+    "RMFsolver/RMFparameter.py": {
+      "saved": "8367c6fe7ada2c4eaccb1d55386ae3634671ca1ab6fe1e07b35f1b15eb6d29ca",
+      "live": "8367c6fe7ada2c4eaccb1d55386ae3634671ca1ab6fe1e07b35f1b15eb6d29ca",
+      "same": true
+    },
+    "RMFsolver/constants.py": {
+      "saved": "47a66aa23f2ce5c4c04441237d361531ec9898e7de00a9287b18681ad8fdf509",
+      "live": "47a66aa23f2ce5c4c04441237d361531ec9898e7de00a9287b18681ad8fdf509",
+      "same": true
+    },
+    "new_paper_calculations/26-10-24/_slow_front_adapter.py": {
+      "saved": "207d1aefee50ce71225057e1a16b7a2b0bc06e811e05dd51414be4ca3382ea06",
+      "live": "207d1aefee50ce71225057e1a16b7a2b0bc06e811e05dd51414be4ca3382ea06",
+      "same": true
+    },
+    "new_paper_calculations/26-10-24/_method_engine.py": {
+      "saved": "cd041bcda9f5c32be7068d6eb60240288450ec1f3de922a73c03321bf24ccb04",
+      "live": "cd041bcda9f5c32be7068d6eb60240288450ec1f3de922a73c03321bf24ccb04",
+      "same": true
+    },
+    "new_paper_calculations/26-10-24/_radial_shell_continuation.py": {
+      "saved": "d6c0dd8e0a44eb4021ea75c2630a315f2f9c86012b6aac0c88981269467169bb",
+      "live": "d6c0dd8e0a44eb4021ea75c2630a315f2f9c86012b6aac0c88981269467169bb",
+      "same": true
+    },
+    "new_paper_calculations/26-10-24/_T0plus0p1_runner.py": {
+      "saved": "cbd567a77f1eee281b76152a6ea15358fe69c94cc77d51b21addf452b397eba0",
+      "live": "cbd567a77f1eee281b76152a6ea15358fe69c94cc77d51b21addf452b397eba0",
+      "same": true
+    },
+    "new_paper_calculations/26-10-24/run_T0plus0p1_numerical.py": {
+      "saved": "8dfa91c1b8aa3d5698072cfadcae300b8d4ba039695fbe8298ad5e8ac1dab07c",
+      "live": "8dfa91c1b8aa3d5698072cfadcae300b8d4ba039695fbe8298ad5e8ac1dab07c",
+      "same": true
+    },
+    "new_paper_calculations/26-10-24/prepare_T0plus0p1_domain.py": {
+      "saved": "273b5ef49fa1a5260d9ee5a68b37adfaf5a0e811372f0e35fa9ae9514dc57329",
+      "live": "273b5ef49fa1a5260d9ee5a68b37adfaf5a0e811372f0e35fa9ae9514dc57329",
+      "same": true
+    }
+  },
+  "history": [
+    {
+      "commit": "5b5ae549",
+      "sha256": "6595d333af5734ecc87e77ebd54557d1494d5cc53e1a2050c6de4396daf767f5",
+      "matches_saved": false
+    },
+    {
+      "commit": "8dad7fbc",
+      "sha256": "adef8292049314b6ec7241a6e2fc009f3c0fddaa278249ad48b3f870d6253641",
+      "matches_saved": false
+    },
+    {
+      "commit": "7a3df347",
+      "sha256": "3c22ccbb039bcc0b7812daeed4c2e233cfdf09c8d5f650a2160c415bc494140b",
+      "matches_saved": false
+    },
+    {
+      "commit": "a5c4f3d9",
+      "sha256": "d8618be92762257f47cd87cc09bccc1d45a744d7abf805db48f6189c49fcbbec",
+      "matches_saved": false
+    },
+    {
+      "commit": "7729ee58",
+      "sha256": "99c170b47e6bd304965fb4d80cd9c46efbaf03a9607dbfb2a55f4b736d6401b9",
+      "matches_saved": false
+    }
+  ],
+  "selected_direct_EOS_max_relative": {
+    "nB": 0.0,
+    "nK": 0.0,
+    "P": 0.0,
+    "h": 0.0
+  },
+  "fresh_matched": {
+    "success": true,
+    "status": "converged",
+    "message": "The algorithm converged to the desired accuracy.",
+    "jB": 0.31783391292270624,
+    "u_0minus": 1.0304958654610962e-07,
+    "bvp_max_rms_residual": 1.51863248685267e-05,
+    "closure_error_max": 1.0037807768760501e-11,
+    "constitutive_residual_norm": 1.436528601538455e-07,
+    "reaction_residual_norm": 5.313838135162176e-09,
+    "diffusion_integral_residual_norm": 2.7898527444730757e-10,
+    "conservation_errors": {
+      "baryon_flux": 0.0,
+      "pressure": 3.096288409787648e-11,
+      "enthalpy_flux": 3.792521852119535e-12
+    },
+    "source_grid_index": [
+      15,
+      0
+    ],
+    "jB_guess": 0.40336545280007313,
+    "T": 42.47663303234706,
+    "density": 2.508850151717958,
+    "saved_jB": 0.31783391292270624,
+    "relative_flux_change": 0.0,
+    "seconds": 0.7571219999808818
+  },
+  "matched_production_snapshot": {
+    "path": "local_analysis_results/26-10-26-second-order/phase_velocity.py.before",
+    "sha256": "8bfdd9c23538e432e43f6b9898375a0c51b1f29c814eb8e945994ec56136c9d1",
+    "matches_saved": true
+  },
+  "live_function_comparison": {
+    "_exact_kaon_transport_rate": true,
+    "_microphysics_from_quark_state_energy": true,
+    "_slow_quark_state": true,
+    "_slow_isobar_state": true,
+    "_slow_front_path": true,
+    "_solve_front_slow": false,
+    "solve_front_adiabatic_slow": true
+  },
+  "all_existing_path_methods_unchanged": true,
+  "new_path_methods": [
+    "equilibrium_rate_slope"
+  ]
+}

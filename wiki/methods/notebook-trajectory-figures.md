@@ -42,7 +42,77 @@ Fig. 5 (`boundary_schematic_real.pdf`, cell 3): the speed panel runs to 240 m/s 
 In `Main.tex` both trajectory captions now open "Isobaric trajectory" (LB), and the text and both adiabatic captions quote $T(0^+)=0.1$ MeV, $u(0^-)=189.4$ m/s and $a(0^+)\simeq0.52$; the comment macros were left for the authors to remove.
 This supersedes the $T(0^+)=5$ MeV example ($a(0^+)=0.50919$, $u(0^-)=127.50$ m/s).
 
-## Numerical Boundary Overview (2026-10-19)
+## Current Cold-3n0 Examples (2026-11-06)
+
+Both current examples use T(0-)=10 MeV, with the bag parameter calibrated by equal cold nuclear and equilibrated quark pressures at nuclear density 3 n0.
+The adiabatic upstream density is now 3.5 n0; the isothermal example retains 3 n0.
+The live EOS gives U_bag^(1/4)=189.156595743 MeV, consistent with the contour calibration to its quoted precision; the cold pressure residual is below 1e-15.
+The adiabatic solution now prescribes T(0+)=5 MeV at 3.5 n0 and gives a(0+)=0.5091864, u(0-)=127.502481 m/s and T(inf)=32.084773 MeV.
+A scan at 3.5 n0 gave a(0+)=0.514206, 0.513016, 0.511345 and 0.509186 for interface temperatures 2, 3, 4 and 5 MeV; the 5 MeV case was selected without needing to increase the density to 4 n0.
+The scan is saved as `local_analysis_results/All_Plots_new/adiabatic_example_density_scan.json`.
+This supersedes the 3 n0 examples: T(0+)=2 MeV gave a(0+)=0.110254 and 14.239446 m/s, while T(0+)=5 MeV gave a(0+)=0.07905467455 and 8.333540 m/s.
+The isothermal solution uses the solver's chemical-potential matching ceiling instead of the old fixed a(0+)=0.538; it gives a(0+)=0.1461087855 and u(0-)=16.993265 m/s at T=10 MeV.
+Figure 3 and the four-panel isothermal overview use this same current numerical profile, while Figures 4 and 5 share the new adiabatic profile.
+The generator saves `*_cold3n0_*` CSV/NPZ files, the full neutral isobar cache, and provenance under `local_analysis_results/All_Plots_new/`; the existing manuscript PDF filenames are unchanged.
+The adiabatic four-panel profile shows x from -400 to 600 nm; the isothermal overview retains -4000 to 6000 nm, both with open axes, the 40:60 phase split and body-sized text.
+The adiabatic four-panel plot draws the nuclear and quark pieces separately, without colored vertical connectors at x=0; the gray dotted interface guide remains.
+Fifteen focused tests pass; tighter mesh/tail controls change the two speeds by less than 2e-11 relatively, and the maximum composition difference is below 5e-8.
+Conservation residuals are below 8e-11.
+The captions and directly affected example values in Main.tex were updated; Main.pdf builds with existing unrelated citation/reference warnings.
+No solver source or contour data was changed.
+
+## Superseded 180 MeV Adiabatic Example (2026-11-06)
+
+This initial 5 MeV update was superseded by the common cold-3n0 calibration above, including the isothermal example.
+
+The user replaced the arbitrary prescribed a(0+)=0.538 example with prescribed T(0+)=5 MeV.
+Upstream T(0-)=10 MeV, nB(0-)=3 n0, and U_bag^(1/4)=180 MeV are unchanged; this is explicitly an example calibration, distinct from the 189.2 MeV contour calibration.
+The latest `solve_front_adiabatic_slow` returns a(0+)=0.5442285881, u(0-)=114.377408 m/s, and T(inf)=31.824030 MeV.
+Notebook Figure 4 (`T_a_constant_pressure.pdf`) and Figure 5 (`boundary_schematic_real.pdf`) now read the same `adiabatic_slow_T10_nB3n0_Ubag180_T0plus5.csv` under `local_analysis_results/All_Plots_new/`.
+The trajectory uses the saved equilibrium thermodynamic endpoint; its dashed approximation is unchanged.
+The profile generator and descriptions distinguish temperature control for the adiabatic case from the unchanged isothermal a(0+)=0.538 example.
+Both existing figure filenames and their executed notebook outputs were refreshed, and the captions and directly affected example text now describe the 5 MeV case instead of a 0.1 MeV maximum-speed case.
+Doubling the mesh and tightening tolerance/tail controls changes the adiabatic flux by 8.01e-11 relatively; conservation errors are below 1e-10.
+The two exported figures and their placement on manuscript pages 7 and 8 were visually checked, with nominal text at least 10 pt at column width.
+Scripts are under `new_paper_calculations/26-11-06/`; solver source and contour data were not changed.
+
+## Historical Matched Profiles (2026-10-27)
+
+Both sets of inputs and values below are superseded by the November 6 cold-3n0 examples above.
+
+The first six cells of `All_Plots_new.ipynb` now generate and plot matched adiabatic/isothermal profiles with `solve_front_adiabatic_slow` and `solve_front_isothermal_slow`; see [[slow-front-solvers]].
+Both prescribe T(0-) = 10 MeV, nB(0-) = 3 n0, U_bag^(1/4) = 180 MeV, a(0+) = 0.538, massless quarks, and QMCRMF3 PNM.
+These use the current approximate modified Madsen rate with (muB/3)^5 and alpha_s = 0.4, not the exact phase-space rate.
+The adiabatic solution has u(0-) = 104.140816 m/s, T(0+) = 6.990575 MeV, and T(inf) = 31.824030 MeV; the isothermal solution has u(0-) = 125.727416 m/s and T = 10 MeV throughout.
+The displayed quark-side ranges are 600 nm and 6000 nm respectively, with the same four panels, vertical scales, 22-point fonts, colors, open axes and 40:60 phase split.
+All solver samples are retained; the finite plot edges are not labeled equilibrium.
+
+`matched-boundary-profile-solves` saves CSV/NPZ files and `matched_boundary_profiles.json` under `local_analysis_results/All_Plots_new/`, recording solver source hashes, inputs, controls and residuals.
+The plot cells reject stale sources or altered CSVs; rerun the solver cell to refresh them.
+The adiabatic export still overwrites `Latex_writting/Hydrodynamical combustion/Plots/boundary_schematic_real.pdf`; the new isothermal export is `boundary_schematic_isothermal_real.pdf` in the same directory.
+The new PDF is not inserted into Main.tex; no manuscript or solver source was edited.
+Older trajectory calculations and outputs are preserved under a separately labeled legacy heading and do not supply these two overviews.
+
+Fourteen profile/data/style tests pass.
+Doubling the mesh and tightening BVP/tail controls changes the flux by 9.61e-10 relatively (adiabatic) and 1.09e-9 (isothermal); the largest visible composition difference is 1.03e-7.
+Both profiles pass conservation checks below 4e-10, and nine direct microphysics samples per closure agree with the saved rate/diffusion fields.
+Reproduction and verification scripts are under `new_paper_calculations/26-10-27/`; results are in `matched_boundary_profiles_validation.json`.
+Both rendered PDFs were inspected.
+
+### Earlier manuscript boundary-condition check (2026-11-06)
+
+The mismatches below were subsequently corrected for Figures 4 and 5 by the prescribed-5-MeV update above.
+
+The live notebook, saved CSV hash, and all solver source hashes still agree with the matched-profile metadata.
+The example in `Latex_writting/Main.tex` (label `fig:boundary_schematic_real`) prescribes a(0+)=0.538 and obtains T(0+)=6.990575 MeV; it is not the T(0+)=0.1 MeV maximum-speed example described in the current paragraph.
+Its bag parameter is 180 MeV, not the 189.2 MeV stated just before that subsection; both differences need to be resolved before using the paragraph as the figure description.
+The following description of an imposed temperature drop determining composition reverses this calculation's input/output choice, and the zero-temperature diffusion divergence is not attained by this finite-temperature profile.
+The saved interface current satisfies J_K(0+)/jB=1 to 1.2e-13; pressure and enthalpy-flux residuals are below 7e-11, and the truncated tail reaches a=1.11e-8.
+No manuscript, notebook, solver or figure was changed by this check; see also [[combustion-physics-audit-2026-11-03]].
+
+## Historical Numerical Boundary Overview (2026-10-19)
+
+The data and speed values in this section are superseded by the October 27 current-solver profiles above; the layout history remains applicable.
 
 The cell `adiabatic-boundary-profile`, immediately after the shared profile-generation cells in `All_Plots_new.ipynb`, replaces the schematic with four shallow panels for baryon density, fluid speed, K fraction, and temperature.
 It reads the existing `local_analysis_results/All_Plots_new/energy_conserving_nK_TN10_TQstar3_nBN3n0_B180.csv` without importing or rerunning the solver.

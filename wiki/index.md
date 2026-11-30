@@ -1,7 +1,7 @@
 ---
 summary: Catalog of every wiki page. Read this first; drill down from here.
 status: current
-updated: 2026-11-10
+updated: 2026-11-22
 tags: [meta, index]
 ---
 
@@ -25,6 +25,7 @@ The nuclear→quark combustion front project. **This is the only page loaded by 
 | [[analytic-front-speed]] | Adiabatic composition ceiling A_ad, constant-background speed estimate, and shared layer thickness now introduced under isothermal flow |
 | [[isothermal-analytic-front-speed]] | Fixed-$T$ speed, local-fraction current jump, and separately verified chemical-potential/density drifts along the saved isobar |
 | [[isothermal-maximum-speed]] | Static-isobar ceiling and speed scaling; the claimed 1% Taylor accuracy fails for 113/292 checked targets, reaching 8.48% |
+| [[near-threshold-front-speed]] | Small-$\Delta n_B$ speeds: isothermal needs $9(1-\lambda)c_s^2$, with the density-to-chemical-potential Taylor expansion and low-$T$ assumption now explicit; adiabatic threshold is higher, $u\propto\Delta n_B^{7/12}$, second law fails near it |
 | [[front-speed-phenomenology]] | Fixed-$T(0^+)$ numerical contour, zero-speed boundary, and tail-dominated $z(t)$ evolution |
 | [[quark-matter-eos]] | Neutral bag-model EOS, verified exact free-gas citation, former non-neutral basis and quadratic analytic limit |
 | [[bag-model-thermal-gluons]] | Appendix A cites Madsen and Buballa reviews for thermal gluons; combustion precedents, effective-model exceptions and distinction from interaction corrections |
@@ -50,15 +51,18 @@ The nuclear→quark combustion front project. **This is the only page loaded by 
 | Page | What it settles |
 |---|---|
 | [[phase-velocity-overview]] | Solver APIs, separate isobaric and moving-flux BVPs, units and editing restriction; revised rate metadata preserves legacy compatibility |
-| [[slow-front-solvers]] | Isobaric isothermal/adiabatic BVPs with a precomputed neutral EOS path and finite diffusion-density integral; 16 test methods verified across targeted runs, with massive-EOS and runtime limits |
-| [[isothermal-slow-cold-failure]] | Cold slow isothermal BVP fails because the tail-scaled coordinate puts the conversion layer inside the first mesh interval, so the default guess diverges; the tail-derivative error is harmless |
+| [[slow-front-solvers]] | Isobaric numerical APIs with precomputed EOS paths; isothermal auto mode adds shooting-assisted collocation and a validated shooting fallback, with method-specific diagnostics |
+| [[isothermal-slow-cold-failure]] | Historical/default cold failure: the compact mesh misses the conversion layer; auto mode resolves mapped cases and dense-rate checks show negligible speed sensitivity at tested states |
 | [[isothermal-slow-cold-fix-plan]] | Superseded plan for the cold slow isothermal fix (backward shooting seeding a layer-clustered mesh); implemented as the shooting initializer |
-| [[isothermal-slow-shooting-initializer]] | `initial_guess_mode="auto"` makes the slow isothermal BVP converge on all 35 mapped states down to 0.01 MeV (16 previously failing) in 0.5–15 s; default mode bit-identical |
+| [[isothermal-slow-shooting-initializer]] | Independent review: 35 solver successes, one NaN collocation RMS recovered by retry, negligible dense-rate speed shifts, and an unresolved 5.2n0 tight-IVP event failure; use method-aware validation |
 | [[analytic-slow-front-solvers]] | Three static analytical APIs; corrected second-order adiabatic heat matching removes the leading-density sqrt(3) ceiling error, with unchanged closed integral and verified benchmarks |
 | [[adiabatic-analytic-error-budget]] | Corrected full-analytical adiabatic speed matches the manuscript; its 10–47% excess over semi splits into Landau-only D_K, cubic rate, ellipse and quadratic-ceiling factors; effective contour-fit xi = -0.46 |
+| [[adiabatic-500-contour-calibration]] | Use xi=-0.40 to anchor the 500 m/s contour; 61 directly solved rays give lower-level overestimates and 1000–2000 m/s underestimates, with an executed dotted/solid notebook comparison |
+| [[reusable-adiabatic-xi-cache]] | Retune full analytical in under a second without EOS calls; xi=+0.74 anchors 100 m/s and +0.07 anchors 200 m/s, with saved cache, direct validation and notebook comparisons |
 | [[analytic-slow-front-audit]] | Historical moving-flux analytical audit and the decisions implemented by the separate slow analytical APIs |
 | [[pnm-density-state-recovery]] | Direct fixed-density upstream PNM recovery replaces the analytical isothermal solver's broad chemical-potential scan |
 | [[unmax-degeneracy]] | Older physical-$n_K$ comparison solver: at $T(0^+)=0$, `jB` is a non-Lipschitz continuum and `success=True` proves nothing; distinct from the new integral-field cold treatment |
+| [[adiabatic-positive-temperature-limit]] | Fixed massless branch has one positive-temperature limiting speed with a cube-root deficit; exact-zero waiting ambiguity belongs to the ODE, while analytical/current-integral formulas restrict the solution class |
 | [[unmax-low-temperature]] | Older physical-$n_K$ comparison solver: the `logT`→$T^2$ fix (landed) and density-resolution limit (open); the new integral-field formulation is documented separately |
 | [[thermal-conducting]] | $T$ as a propagated field; $a(0^+)$ becomes an output; six debugging facts |
 | [[known-issues]] | Completed numerical-isothermal failure audit, edge recovery and current bounds, cold quadrature, finite-$m_s$ cost, GIL-bound cells, and bisection asymmetry |
@@ -69,10 +73,10 @@ The nuclear→quark combustion front project. **This is the only page loaded by 
 - [[isothermal-xi-temperature-strips]] — Strip-fitted isothermal $\xi$ rises monotonically with $T$: $-0.63$ at 0.01 MeV, $-0.43$ at 3–10 MeV, $-0.18$ at 10–20 MeV, above $+1$ beyond 60 MeV; speed sets $\xi$ below 10 MeV, temperature above.
 - [[isothermal-contours-polar-and-row-meshes]] — Isothermal contours recomputed at [v4.9.6]: polar mesh 8–100 MeV (numerical 2282/2291) and log-T row mesh 0.01–10 MeV (1310/1400); verified placement/seam/tolerance, xi cache for retuning, analytic/numerical 1.2–6.7x at high T but 1.0–1.6x at low T; high-T contour crowding at the udd boundary is physical ($v\sqrt{1-a}$ falls to 26 m/s); analytic-recipe choice pending.
 - [[nonrelativistic-isothermal-contours]] — Superseded target-search plan; replaced by the polar and row meshes, keeping its method-aware acceptance rules.
-- [[nonrelativistic-adiabatic-contour]] — Fixed 0.1 MeV slow-front workflow: 540 base points plus 209 numerical extensions complete all 30 rays through 5000 m/s; executed styled and historical-relativistic overlay plots in `26-10-26.ipynb`.
+- [[nonrelativistic-adiabatic-contour]] — 540 base points plus 209 extensions through 5000 m/s; publication and meeting full analytical xi=+0.07, meeting semi-analytical xi=-0.85, with bands and full-EOS gray regions; `26-10-26.md` verifies 21.17--44.05% lower speeds than the historical reference, with microphysics changes included.
 - [[cold-adiabatic-analytical-contours]] — Corrected exact-cold analytical scan: 61 rays and all seven levels through 5000 m/s; notebook and combined plotting data refreshed with method-specific provenance, preserving semi-analytical and numerical results.
-- [[notebook-trajectory-figures]] — Matched trajectories and the four-panel `boundary_schematic_real.pdf` export with a 40:60 phase split, negative-position ticks, and body-text-sized fonts.
-- [[fixed-interface-analytical-contours]] — Fixed 0.1 MeV comparison, xi=-0.5; 734/734 per method and all 30 semi-analytical 5000 m/s brackets; unshaded through 5000 and shaded through 1000 m/s, with enlarged locally backed labels in the shaded figure.
+- [[notebook-trajectory-figures]] — Figures 4-5 use the 3.5 n0 adiabatic example at T(0+)=0.1 MeV as in the speed plots (MGA, 2026-11-09), giving a(0+)=0.5152 and 189.39 m/s; cold-3n0 bag calibration, disconnected interface pieces and the isothermal example are retained.
+- [[fixed-interface-analytical-contours]] — Historical fixed 0.1 MeV comparison, xi=-0.5: 734/734 per method and all 30 semi-analytical 5000 m/s brackets; publication display superseded by the October 26 nonrelativistic comparison, data preserved.
 - [[analytical-xi-minus0p85-cluster]] — original `26-10-02.ipynb` comparison and local recovery: connected adiabatic analytical contours and supported 2000 m/s band; seven-level isothermal baseline has 297 accepted/25 outside-window targets, warm numerical curves and 58 cold numerical dots.
 - [[isothermal-high-speed-contours]] — `26-10-02.ipynb` calculates all 14 analytical log-temperature levels locally (644 targets), compares saved numerical curves/dots, and resumes pointwise checkpoints; persistent isolated SciPy fixes the macOS import failure, with separate target and per-evaluation progress.
 - [[isothermal-notebook-cold-points]] — Six cold 500/2000 m/s roots plus one 10000 m/s root: 65 numerical dots total; bounded 50000/500000 m/s attempts and a tighter cold check remain explicitly unresolved, with reproducible notebook code and checkpoints.
@@ -88,9 +92,10 @@ The nuclear→quark combustion front project. **This is the only page loaded by 
 
 ## Paper
 
+- [[combustion-physics-audit-2026-11-03]] — Referee response and residual plots: positive-temperature cold-limit verification versus exact-zero waiting family, isothermal core accuracy with local cold-tail defects, diagnostic provenance and limited future manuscript fixes.
 - [[group-meeting-2026-10-16]] — `26-10-14.md` follows the eight October 8 checklist items and adds the exact-baseline Eq. (35) ceiling comparison, with embedded figures and speaking notes.
-- [[combustion-paper]] — active `Latex_writting/Main.tex` build, October 19 figure/reference repairs, and historical manuscript notes.
-- [[manuscript-figure-standard]] — Main.tex figure standard: axis labels, titles and region names at the 10 pt body size in Computer Modern (21.07 pt cmr10 at 7.2 in), other text 10.4 pt, contour labels 6.2 pt; neutron-matter axis names and the "Direct conversion to $udd$ quark matter" region (2026-11-10); every analytical-numerical comparison at $\xi=0$; two sourceless schematics not resized.
+- [[combustion-paper]] — active `Latex_writting/Main.tex` build, October 26 REVTeX/subcaption clipping repair, earlier reference repairs, and historical manuscript notes.
+- [[manuscript-figure-standard]] — Body-size image text except 17 pt (8 pt printed) contour labels with boxes clipped off the shading; current contours use a dark cool-to-hot palette (MGA, 2026-11-08) and distinct cool/warm excluded regions, with square isothermal log panels extending to 100 MeV; scaling guidance and historical settings.
 - [[gw-observables-section]] — settled notation, taiji geometry, the six calibrated cases, recurring citation error.
 - [[supernova-quark-oscillations]] — Mathews/Rupp/Boccioli DNP 2026 supernova core oscillations need rapid conversion; laminar fronts move only ~m per ms oscillation.
 

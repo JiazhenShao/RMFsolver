@@ -1061,6 +1061,79 @@ Fitted $\xi$ so the full-analytical contours at $T(0^+)=0$ match the numerical $
 
 Reran `analytic_velocity_adiabatic_slow` over the cold contour scan at $\xi=-0.46$ into a separate output: complete, no failures, and equal to the rescaled $\xi=-0.85$ records to machine precision. Appended notebook cells 16–19 with two new figure exports; earlier cells and figures are unchanged. See [[cold-adiabatic-analytical-contours]].
 
+## [2026-10-26] calibration | Anchor full analytical at 500 m/s
+
+Selected xi=-0.40 to prioritize the displayed numerical 500 m/s contour rather than the earlier seven-level average. Solved all seven analytical crossings directly on 61 rays using earlier crossings only as brackets, with exact zero interface temperature and unchanged physics.
+The 500 m/s curves nearly coincide; 50–200 m/s speeds remain overestimated and 1000–2000 m/s are underestimated. All direct residual and angular checks pass; the largest 500 m/s temperature offset is 1.717 MeV at the low-density edge.
+Appended and executed a clearly labeled dotted-versus-solid comparison in notebook cells 20–22 and exported PNG/PDF. Previous cells and datasets remain unchanged. See [[adiabatic-500-contour-calibration]] for signed offsets, provenance and reproduction commands.
+
+## [2026-10-26] calculation | Reuse analytical thermodynamics for fast xi tuning
+
+Saved a 1.40 MB xi-independent cache with 61 rays and 7,930 distinct upstream samples, retaining invalid/excluded barriers, provenance and source hashes. Exact xi rescaling at saved states and factorized PCHIP interpolation reduce a two-target fit plus contour generation to 0.63 seconds, with zero EOS calls; the earlier direct 500-anchor scan took 356.9 seconds.
+Fitted the displayed numerical 100 and 200 m/s contours with xi=+0.737783 and +0.074912, plotting rounded +0.74 and +0.07. Direct checks at all 854 resulting crossings have maximum relative speed discrepancy 0.0115%; completed exact checks persist for reuse. Eight cache unit tests pass.
+Appended and executed notebook cells 23–25, visually checked the two-panel comparison and exported PNG/PDF; cells 0–22 and prior saved results remain unchanged. The new values retain analytical zero and numerical 0.1 MeV interface temperatures. Solver and manuscript sources are unchanged by this work. See [[reusable-adiabatic-xi-cache]] for validation scope, timing, files and commands.
+
+## [2026-10-26] visualization | Refresh publication contours and region labels
+
+Updated the excluded-region labels throughout `All_Plots_new.ipynb` and `26-10-26.ipynb` to "Quark matter not favored" and "udd quark matter favored".
+The primary publication adiabatic contour now uses the 540 nonrelativistic T(0+)=0.1 MeV points and 209 extension solves already saved in the dated notebook workflow.
+Replaced the publication three-method comparison with full analytical xi=+0.07 versus full numerical, including same-speed colored bands at 50–2000 m/s; the legend retains the analytical-zero/numerical-0.1 interface-temperature distinction.
+Reran the affected plot cells, overwrote the existing manuscript PDFs, corrected only the comparison caption, and rebuilt Main.pdf.
+All 21 contour/boundary/trajectory tests pass; old unrelated LaTeX reference warnings remain, and no solver source or saved physics data changed.
+See [[nonrelativistic-adiabatic-contour]] for provenance and exports.
+
+## [2026-10-26] visualization | Short paper-facing contour titles
+
+Changed only title settings in 14 contour cells across `All_Plots_new.ipynb` and `26-10-26.ipynb` to foreground the physical regime and method, retaining the speed observable and units but removing interface temperatures from titles.
+Reran the affected cells, overwrote their existing PDF/PNG exports and rebuilt Main.pdf; captions, calculation inputs, contour geometry and legends are unchanged.
+All 22 plotting/data regression tests pass, and rendered title bounds and PDF previews were checked; existing unrelated LaTeX reference warnings remain.
+
+## [2026-10-26] visualization | Include the 5000 m/s comparison band
+
+Added the purple 5000 m/s analytical/numerical contour pair and shaded band to `All_Plots_new.ipynb` cell 16, keeping xi=+0.07 and all lower-speed contours unchanged.
+The numerical curve comes from the separately resolved 30-ray outer bracket strip; it is not extrapolated from the main grid.
+Regenerated the existing comparison PDFs and rebuilt Main.pdf; 23 tests pass, including an exact vertex comparison against independent extraction of the 5000 m/s contour.
+The rendered PDF was checked for label overlap; solver source, saved calculation data, other notebook cells and Main.tex were unchanged.
+
+## [2026-10-26] report | Adiabatic results for the group meeting
+
+Created root `26-10-26.md` with three embedded existing figures: the nonrelativistic numerical contour at T(0+)=0.1 MeV, historical/current numerical overlay, and the corrected full-analytical/semi-analytical/numerical comparison.
+Listed the hydrodynamic, modified-Madsen-prefactor, alpha_s=0.4, diffusion-constant and second-order analytical endpoint updates, distinguishing the three-method xi=-0.85 study from the publication xi=+0.07 comparison.
+A read-only audit verifies 540 matched upstream coordinates, input hashes, 209 extension solves, 30/30 outer brackets and completed cold-method coverage; new speeds are 21.17--44.05% lower, median 28.76%, than the saved historical speeds.
+The report explicitly excludes an exact phase-space or NLO rate interpretation and notes that the new isothermal solver has not yet supplied a replacement production contour scan.
+No notebooks, solver source, saved physics payloads or manuscript files were changed; see [[nonrelativistic-adiabatic-contour]] and `local_analysis_results/26-10-26/report-verification.json`.
+
+## [2026-10-26] visualization | Shade the three-method comparison and identify boundaries
+
+Updated only cells 13 and 14 of `26-10-26.ipynb`: full-EOS cold gray exclusion regions and pairwise same-speed bands between numerical and each analytical method, retaining all seven levels through 5000 m/s.
+The outer dotted gray curve is the full-analytical unit-composition limit; the dashed gray curve is its full-EOS counterpart. Inner gray curves are coexistence/zero-conversion boundaries, not unit-composition boundaries.
+Updated the report caption and existing comparison PNG/PDF, refreshed the report's figure hash, and visually checked the rendered PDF.
+All 27 plotting/data tests pass, including shared-coverage clipping, both seven-level band sets, full-EOS shading and the directly resolved 5000 m/s strip; saved physics payload hashes and unrelated notebook cells are unchanged.
+No solver or manuscript source changed. See [[nonrelativistic-adiabatic-contour]].
+
+## [2026-10-26] visualization | Use full analytical xi=+0.07 in the meeting report
+
+Switched the full-analytical curves and their numerical-comparison bands in the report's three-method figure to the directly validated `cached-anchor-200.npy` at xi=+0.07, retaining semi-analytical xi=-0.85 and all numerical data.
+Updated notebook cells 13 and 14, the existing PNG/PDF, report caption/method table/source links, and report audit; the legend explicitly names both xi values and sits below the axes.
+Gray thermodynamic boundaries and shading are unchanged because they are independent of xi.
+All 28 plotting/data tests pass, including exact per-vertex agreement for both analytical methods; the rendered PDF was inspected and unrelated notebook cells and saved physics inputs were preserved.
+
+## [2026-10-26] manuscript | Repair clipped comparison figure
+
+Isolated A/B builds traced the comparison figure clipped below Appendix H to the unused `subcaption` package, not the `float` package.
+Removed only the `subcaption` import from `Latex_writting/Main.tex` and rebuilt with latexmk; the complete figure and caption now appear before Appendix H on page 15 of the 17-page PDF.
+Added a PDF-layout regression check that fails on the original baseline and passes after the fix, including all ten figure captions; inspected rendered page overviews and the full comparison page.
+Manuscript wording, equations and figures are unchanged; pre-existing reference and other float warnings remain. See [[combustion-paper]].
+
+## [2026-10-27] visualization | Matched current-solver boundary profiles
+
+Added and executed paired slow-front calculations and a matching four-panel isothermal plot at the start of `All_Plots_new.ipynb`; regenerated the adiabatic plot from the current API rather than the old moving-flux CSV.
+Both use T(0-)=10 MeV, nB(0-)=3 n0, U_bag^(1/4)=180 MeV and prescribed a(0+)=0.538, with the modified Madsen rate and alpha_s=0.4.
+Saved data/provenance and refreshed `boundary_schematic_real.pdf`; added `boundary_schematic_isothermal_real.pdf` in the same manuscript plot directory.
+The isothermal x range is ten times wider to resolve its longer tail; vertical scales, colors, fonts and 40:60 phase split match.
+All 14 profile/style/data tests pass; tighter mesh/tail controls change both speeds by less than 2e-9 relatively, and both rendered PDFs were inspected.
+Other notebook cells and numerical outputs were preserved; no solver or manuscript source was changed. See [[notebook-trajectory-figures]].
+
 ## [2026-10-27] diagnose | Cold failure of the slow isothermal BVP
 
 Mapped default `solve_front_isothermal_slow` over 35 states (0.01-10 MeV, 3.05-4.8 n0): 16 fail, all with max_nodes exceeded after diverging Newton iterates in about 2 s.
@@ -1083,6 +1156,13 @@ Recorded the implementation and verification plan in [[isothermal-slow-cold-fix-
 Added `initial_guess_mode="default" | "shooting" | "auto"` to `solve_front_isothermal_slow`: backward shooting from the decaying equilibrium eigenvector seeds a layer-clustered collocation mesh, with the validated shot as fallback, and the direct equilibrium rate slope enters the tail condition in the new modes.
 `"auto"` converges on all 35 mapped states (16 previously failing; one via the fallback) and agrees with the default to 8.1e-7 where both work; mesh/tolerance/tail changes move speeds by at most 1.8e-9.
 Default outputs are bit-identical at five reference states; the slow and analytic-slow suites pass 38/38, and the legacy `test_phase_velocity.py` failures are unchanged. See [[isothermal-slow-shooting-initializer]].
+
+## [2026-10-27] review | Verify cold isothermal recovery and revise contour plan
+
+Independently reran the implemented auto initializer over all 35 mapped states: all report success, with conservation errors below 9.94e-10 and prior-success speeds agreeing within 8.10e-7. Strict diagnostics immediately accept 34/35; the 0.1 MeV, 4.8n0 collocation result has NaN RMS despite valid physical residuals, and a 600-node retry or validated shooting recovers the same speed. Eleven targeted tests pass and five pre-change default baselines remain bit-identical.
+Five forced shooting fallbacks and five independent refinements pass. Replacing the rate spline with dense direct EOS/rate samples at five states changes speeds by at most 1.90e-9, correcting the earlier implication that a broad rate-table repair was necessary for contours. This qualifies the older blanket description of the tail error as harmless: pointwise far-tail accuracy is a separate question.
+Extra 0.01 MeV points at 5.0n0 and 5.1n0 bracket one million m/s. The 5.2n0 state remains unresolved; tracing locates failure in the tighter LSODA shot's event-root calculation, not physical exclusion. Evidence and all failed attempts are retained under `new_paper_calculations/26-10-27/isothermal_cold_diagnosis/independent_review/`.
+Consolidated the canonical implementation, historical diagnosis/fix plan and API pages; removed stale no-shooting/not-implemented wording. Filed [[nonrelativistic-isothermal-contours]] as the replacement calculation plan: reuse the cluster architecture with auto initialization, method-aware acceptance, bounded recovery and a high-speed pilot. No solver source or contour production data changed in this review; the new scan remains planned.
 
 ## [2026-10-28] compute | Isothermal contours on polar and row meshes ([v4.9.6])
 
@@ -1150,6 +1230,45 @@ The contour-figure legends now print at the 10 pt body size in `cmr10`. The gray
 
 Tick labels of every `All_Plots_new` manuscript figure now print at the 10 pt body size in `cmr10` (contour figures 21.0732 pt; bbox-tight figures sized from the exported page with the axis labels). The boundary-profile cells draw tick labels through mathtext, because `cmr10` lacks the Unicode minus. Only the contour speed labels and the trajectory legends/annotations remain DejaVu Sans. See [[manuscript-figure-standard]].
 
+## [2026-11-03] audit | Read-only referee review of current combustion calculations and figures
+
+Added [[combustion-physics-audit-2026-11-03]] with a separate detailed report and audit evidence under `docs/reviews/2026-11-03-combustion-physics-audit/`. Recent numerical speeds reproduce and 45 targeted tests pass, but fresh comparisons show the 0.1 MeV adiabatic interface remains 10.86–13.58% below the exact-cold mathematical speed. The active example profile/captions and analytical endpoint description do not fully match plotted inputs; stored profile integrals and cold sidecar resolution have limitations. A standard-entropy-current interface-admissibility issue is retained as a conditional physics question. No manuscript, existing results, plotting notebook, solver, or calculation code was changed.
+
+### 2026-11-03 — Audit response: cold solution class and independent physical residuals
+
+Updated [[combustion-physics-audit-2026-11-03]] and the detailed REPORT.md after the author's eight responses. Replaced the unqualified exact-cold uniqueness implication with a massless finite-current comparison proof and an explicit inverse-diffusion waiting family. Eight low-temperature isothermal profiles pass active-core residual checks at 63561 off-node samples, while relative cold-tail errors remain; independent core/full-profile plots and raw-LSODA attribution are preserved in audit evidence. Traced numerical diagnostic integrals separately from analytical caches and verified no speed/fit dependency across 3596 records. Recorded limited Fig. 4–5 recalibration and endpoint-recipe clarifications; xi/entropy discussion and finding 8 remain deferred as requested. No manuscript, production result, plotting notebook or solver changes.
+
+### 2026-11-03 — Image text must match body text after embedding
+
+Added the user's image-text rule to `AGENTS.md` and updated [[manuscript-figure-standard]]: every text role must remain at least body-text size at the final Markdown, notebook or LaTeX embedding size. Superseded historical small-contour-label exceptions for future figures. Regenerated all 11 audit figures in PNG/PDF from saved evidence, using stacked panels and a 17 pt minimum at a fixed 7.2-inch width (about 21 px at a 640 px Markdown column); updated panel descriptions and inspected embedded-size previews. No solver, manuscript, production dataset or notebook was edited.
+
+### 2026-11-05 — Unique positive-temperature adiabatic limit, distinct from the exact-zero family
+
+Added [[adiabatic-positive-temperature-limit]] and extended the audit report with a continuous-root argument, positive-temperature scans down to 1e-12 MeV, predicted and measured cube-root speed deficits, independent scalar integration, EOS/mesh/tail refinements, and readable PNG/PDF plots. Six clean tight BVP seed checks agree within 4.7e-10 relative; selected limits are 23.830240 and 250.418687 m/s at the two audited upstream states. Preserved six extreme-tail trials with NaN RMS diagnostics despite `success=True` as an acceptance-gap finding, excluding them from clean convergence evidence. The exact-zero inverse-diffusion waiting continuum remains; the positive-temperature limit selects its no-waiting member. No solver, manuscript, production result, notebook, or prior cold-audit dataset was changed.
+
+## [2026-11-06] audit | Check the example profile boundary conditions
+
+Traced the manuscript's `fig:boundary_schematic_real` to the current notebook, CSV and matching solver-source hashes.
+Confirmed T(0-)=10 MeV, nB(0-)=3 n0, prescribed a(0+)=0.538 and bag parameter 180 MeV, giving T(0+)=6.990575 MeV and u(0-)=104.140816 m/s.
+Flagged the paragraph's mismatched 0.1 MeV maximum-speed description, reversed temperature/composition input choice and surrounding 189.2 MeV bag assumption.
+The interface current and conservation diagnostics pass; only wiki notes were updated, with manuscript, notebook, figures and solver unchanged. See [[notebook-trajectory-figures]].
+
+## [2026-11-06] clarification | Cold ambiguity also concerns analytical solutions
+
+Checked the manuscript's current-integral derivation against the existing cold-family and positive-temperature-limit audits.
+Recorded that exact-zero inverse-diffusion nonuniqueness is a property of the equations, not a numerical-only problem; the analytical and semi-analytical formulas require the current-compatible integration law and do not represent arbitrary waiting plateaus.
+Wolfram confirms the integrable cold diffusion power and divergent inverse-diffusion derivative. Finite analytical speeds do not prove uniqueness of the unrestricted cold BVP or remove approximation error.
+Only wiki notes changed. See [[adiabatic-positive-temperature-limit]].
+
+## [2026-11-06] figures | Prescribe 5 MeV for the adiabatic example
+
+Regenerated the current-solver adiabatic example at T(0+)=5 MeV with the existing upstream 10 MeV, 3 n0 and bag parameter 180 MeV.
+Figures 4 and 5 now use the same saved CSV, giving a(0+)=0.5442285881 and u(0-)=114.377408 m/s; both existing PDF filenames and notebook outputs were updated.
+Corrected their captions and directly affected example prose, distinguishing this finite-temperature case and its bag parameter from the contour calculations.
+Tighter mesh/tail verification changes the speed by 8.01e-11 relatively; the rendered figures and manuscript pages 7 and 8 were inspected.
+The isothermal profile and contour results are unchanged, and no solver source was edited.
+All 13 focused profile/style tests pass, including the updated mathtext-negative-tick check; latexmk reports Main.pdf up to date with the updated captions on pages 7 and 8, while unrelated pre-existing reference warnings remain. See [[notebook-trajectory-figures]].
+
 ## [2026-11-06] debug | High-T isothermal contours crowding at the udd boundary
 Re-solved `solve_front_isothermal_slow` on rays 80, 70, 30 at $1-f=10^{-1}$ to $10^{-7}$: accepted speeds converge to $10^{-5}$ under tight tolerances and a longer domain, and $v\sqrt{1-a(0^+)}$ tends to a constant (26 m/s at 90 MeV vs 70 at 60 MeV), so the crowding is the physical $(1-a)^{-1/2}$ divergence with a small prefactor.
 The solver fails only at $1-f\le10^{-6}$ ($v\gtrsim3\times10^4$ m/s), beyond the shipped mesh. See [[isothermal-contours-polar-and-row-meshes]].
@@ -1157,6 +1276,34 @@ The solver fails only at $1-f\le10^{-6}$ ($v\gtrsim3\times10^4$ m/s), beyond the
 ## [2026-11-06] update | Linear isothermal panels: T up to 100 MeV, label boxes kept off the gray
 Both linear isothermal figures (`speed-isothermal-linear`, `isothermal-contour-compare-linear`) now stop at 100 MeV, their region names are re-centred, the contour-label boxes are clipped to the white region, and the 2000/5000 m/s labels moved to 18/10.5 MeV so their digits stay on white.
 Changed in `update_all_plots_new.py`, regenerated in `All_Plots_new.ipynb` and exported to the manuscript plots. See [[manuscript-figure-standard]].
+
+## [2026-11-06] update | Common cold-3n0 calibration for example Figures 3-5
+Recomputed both current-solver examples with U_bag^(1/4)=189.156595743 MeV from the cold nuclear transition at 3 n0, keeping upstream T=10 MeV and density 3 n0.
+The prescribed-5-MeV adiabatic interface gives a(0+)=0.0790547 and speed 8.33354 m/s; the chemical-potential-matched isothermal interface gives a(0+)=0.146109 and speed 16.99326 m/s.
+Updated the notebook, existing figure PDFs, captions and directly affected manuscript numbers; the isothermal trajectory now uses the same live profile as its four-panel overview.
+Fourteen focused tests pass, tighter mesh/tail controls change speeds by less than 8e-11 relatively, and conservation errors are below 4e-12.
+No solver or contour data changed. See [[notebook-trajectory-figures]].
+
+## [2026-11-06] update | Adiabatic example at 2 MeV, disconnected interface pieces
+Changed the adiabatic example to prescribed T(0+)=2 MeV at the same cold-3n0 bag calibration and upstream state; a(0+) rises to 0.110254 and speed to 14.239446 m/s.
+Updated Figures 4 and 5, notebook outputs and the corresponding manuscript values, removing only the colored vertical connectors at x=0 from the adiabatic four-panel plot.
+The isothermal figures and solver source are unchanged.
+Fifteen focused tests pass; tighter mesh/tail controls change the adiabatic speed by 1.86e-9 relatively, and the rendered manuscript pages were checked.
+Main.pdf rebuilds with the existing unrelated reference/citation warnings. See [[notebook-trajectory-figures]].
+
+## [2026-11-06] update | Denser adiabatic example with a visible composition layer
+Scanned integer interface temperatures 2-5 MeV at nuclear density 3.5 n0, keeping upstream T=10 MeV and the cold nuclear 3 n0 bag calibration.
+All four cases give a(0+) near 0.51; selected T(0+)=5 MeV, with a(0+)=0.5091864, speed 127.502481 m/s and downstream T=32.084773 MeV, without needing a 4 n0 scan.
+Updated notebook Figures 4-5 and their existing manuscript PDFs/captions, retaining the disconnected colored interface pieces and preserving the isothermal example at 3 n0.
+Fifteen focused tests pass; the tighter-control adiabatic speed changes by 1.45e-11 relatively. Main.pdf builds with the existing unrelated warnings; solver source and contour results are unchanged.
+See [[notebook-trajectory-figures]].
+
+## [2026-11-06] update | Full-temperature logarithmic contours and accessible colors
+Updated all six manuscript contour cells in `All_Plots_new.ipynb` with cividis lines, black body-size contour labels, pale-blue quark-matter-not-favored shading and pale-peach udd-favored shading.
+Figures 7 and 9 now span 0.01-100 MeV with square axes, combining existing low-temperature row contours and high-temperature polar contours at 10 MeV without new solver runs or extrapolation.
+Overwrote the existing manuscript figure PDFs and updated only the related captions/color references in Main.tex, marking new prose with JS.
+Focused validation: 20 tests, 19 passed and one pre-existing expected failure; unrelated older fitted-xi tests still describe superseded notebook cells, so this is not a claim that the whole legacy suite passes.
+The compiled manuscript retains its unrelated reference/citation warnings. See [[manuscript-figure-standard]].
 
 ## [2026-11-06] update | Contour speed labels back to 13 pt, boxes clipped off the shading in all six panels
 Another session had raised the contour labels of all six manuscript contour figures to the 21.07 pt body size; the user found them oversized, their boxes covering too much and reaching the shaded regions.
@@ -1199,3 +1346,12 @@ Main.tex now writes the K fraction through `\Kfr` (= $Y_K$): 114 math-mode $a$ r
 
 ## [2026-11-12] update | Figure labels use $y_K$
 All_Plots_new cells 3, 5 (profile panels) and 11 ($(y_K,T)$ trajectory: axis, $y_K(0^+)$ star, $y_K^{\rm adb}$ endpoint) relabeled and re-exported to their Latex_writting PDFs from the saved profiles, no solver rerun. The xfig `boundary_schematic.pdf` still prints $a$. See [[combustion-paper]].
+
+## [2026-11-20] check | Near-threshold front speed (MGA draft paragraph)
+MGA's small-$\Delta n_B$ isothermal speed needs $(Y_K^{\rm iso})^2\simeq9(1-\lambda)c_s^2\Delta n_B/n_B^{\rm crit}$, not $\tfrac92c_s^2\Delta n_B/n_B^{\rm crit}$; his 100 m/s assumes $\alpha_s=0.4$. The adiabatic ceiling vanishes at a higher threshold, gives $u\propto\Delta n_B^{7/12}$, and violates the second law within $\sim10^{-4}(T/{\rm MeV})^2$ of it. See [[near-threshold-front-speed]].
+
+## [2026-11-22] update | Explain the thermodynamic conversion in step (iv)
+Expanded the existing JS comment in `Latex_writting/Main.tex` to derive the chemical-potential change from the density perturbation using the fixed-temperature pressure identity, the leading low-temperature energy differential, the definition of the isothermal $c_s^2$, and a Taylor expansion about coexistence.
+Explicitly noted that fixed temperature alone does not justify dropping the thermal contribution to the energy change.
+Rebuilt `Main.pdf` and visually verified page 6; the inserted equations fit the column, with no new overfull boxes or unresolved references/citations relative to the pre-edit build.
+See [[near-threshold-front-speed]].

@@ -1,5 +1,5 @@
 ---
-summary: The 540-point isobaric adiabatic scan is supplemented by 209 numerical solves to complete all 30 rays through 5000 m/s, with styled and historical-relativistic overlay figures in 26-10-26.ipynb.
+summary: The 540-point scan plus 209 numerical extensions supplies both notebooks and the manuscript contour; All_Plots_new compares it with full analytical xi=0 (+0.07 until 2026-11-03) through 5000 m/s using colored difference bands.
 status: current
 updated: 2026-10-26
 tags: [adiabatic, contour, cluster, slow-front, continuation]
@@ -81,7 +81,8 @@ The original plot therefore does not claim complete 5000 m/s coverage; the separ
 
 ## Executed October 26 notebook and extended coverage
 
-`26-10-26.ipynb` contains two executed figures styled after `All_Plots_new.ipynb` cell 14: colored labeled contour lines, a white physical region, gray stable-neutron-matter and composition-ceiling regions, and the same axes and typography.
+`26-10-26.ipynb` contains two executed figures styled after `All_Plots_new.ipynb` cell 14: colored labeled contour lines, a white physical region, gray excluded regions, and the same axes and typography.
+The gray-region labels in both notebooks now read "Quark matter not favored" and "udd quark matter favored"; the boundary geometry is unchanged.
 The first shows the new nonrelativistic result; the second overlays solid nonrelativistic and dashed historical relativistic curves with matching colors for the seven levels 50, 100, 200, 500, 1000, 2000, and 5000 m/s.
 Both have PNG/PDF exports in `local_analysis_results/26-10-26/`, and every plot cell has its own tuning block.
 The notebook only loads saved calculations.
@@ -97,3 +98,43 @@ Direct full-EOS checks at their 12 stored nodes give maximum relative specific-e
 The notebook explicitly identifies the overlay as historical versus current: transport/rate changes are included, so visible differences cannot be attributed to relativity alone.
 
 See [[fixed-interface-analytical-contours]] for the older analytical comparison grid and [[steady-front-bvp]] for the moving-flux formulation.
+
+## Publication notebook exports (2026-10-26)
+
+`All_Plots_new.ipynb` cell 14 now loads this nonrelativistic scan and extension, replacing the historical moving-flux numerical figure.
+The read-only loader `new_paper_calculations/26-10-26/shared/nonrel_plot.py` checks model, closure, temperature, calibration, successes and extension/base hash; its plotting arrays match the dated notebook's independent loader exactly.
+The manuscript export is `Latex_writting/Hydrodynamical combustion/Plots/Numerical-contour.pdf`, reached through `Main.tex`'s `graphicspath`; do not create a competing `Latex_writting/Plots/` copy.
+
+Cell 16 shows only full analytical and full numerical contours at 50, 100, 200, 500, 1000, 2000 and 5000 m/s.
+The initial 2000 m/s comparison limit was extended to 5000 m/s on request; the added purple numerical curve and band use the separately solved outer bracket strip, not extrapolation of the main grid.
+It uses the directly validated `xi_fit/cached-anchor-200.npy` with xi=+0.07 from [[reusable-adiabatic-xi-cache]], checking the cache hash and bag calibration.
+Superseded 2026-11-03 (user): every manuscript comparison uses xi=0, so the cell reads `xi_fit/cached-xi-plus0.npy`, a cached estimate (direct checks at +0.07/+0.74 differ by at most 1.15e-4); see [[manuscript-figure-standard]].
+Analytical T(0+)=0 and numerical T(0+)=0.1 MeV remain distinct and are stated in the legend and caption.
+Bands follow the actual contour polylines, clipped to common angular coverage, and represent model differences rather than statistical errors.
+Existing exports `Contour-diff-meth-0.1.pdf` and `Contour-diff-meth-0.1-band.pdf` are overwritten; the legacy local stem `T0plus0p1-three-method-comparison` now contains this two-method figure.
+The dated notebook retains its separate semi-analytical studies.
+The historical ncrit=2 panel and isothermal panels retain their original data; only region labels and necessary layout settings were refreshed.
+
+Eleven affected visualization cells were executed with embedded outputs and PDF/PNG exports; no EOS or BVP solves were run.
+The contour-band/data tests and existing boundary/trajectory regressions pass (21 tests total).
+`latexmk` rebuilds the 17-page manuscript with the new figures; three unrelated undefined references and one duplicate label remain.
+
+Paper-facing contour titles in both notebooks now lead with the regime and method: "Adiabatic numerical", "Adiabatic analytical", "Adiabatic comparison", or "Isothermal numerical", followed by the speed observable and units.
+Interface temperatures are omitted from titles and remain in captions and comparison legends; calibration details stay in the notebook prose, legends or panel labels.
+This title-only follow-up refreshed 14 plot cells and the same PDF filenames, without changing plotting logic or data; 22 regression tests pass.
+The subsequent 5000 m/s band update passes 23 tests, including exact agreement of its numerical vertices with an independent contour extraction from the outer strip.
+
+## October 26 meeting report
+
+The root [26-10-26.md](../../26-10-26.md) collects the numerical contour, historical/current overlay, and corrected full-analytical/semi-analytical/numerical comparison from notebook cells 3, 5 and 14.
+A read-only comparison of the 540 identical upstream states gives speed reductions of 21.1729--44.0476%, with median 28.7558%, relative to the historical reference; `local_analysis_results/26-10-26/report-verification.json` records the input hashes and checks.
+This difference includes microphysics changes and is not an isolated relativistic correction.
+The initial three-method figure used xi=-0.85 for both analytical methods; this was superseded on request by full analytical xi=+0.07 from the directly validated `cached-anchor-200.npy`, retaining semi-analytical xi=-0.85 and exact-cold analytical interfaces against the 0.1 MeV numerical reference.
+The report's three-method figure and the publication two-method figure now use the same full-analytical curve; both xi values are explicit in the meeting figure legend.
+The shared live rate/coupling defaults also apply to new isothermal calls, but the saved isothermal production contours have not been recomputed with `solve_front_isothermal_slow`.
+
+The dated notebook's three-method comparison now shades the semi-analytical full-EOS cold exclusion regions and adds pairwise colored bands from each analytical contour to the numerical contour, through 5000 m/s and only over shared ray coverage.
+Its outer gray dotted boundary is the quadratic full-analytical $A_{\rm ad}=1$ limit; the outer dashed boundary is the full-EOS $a(0^+)=1$ limit, while both inner gray curves mark the zero-conversion/coexistence boundary.
+The caption explains that darker overlap is two method-difference bands, not statistical uncertainty.
+Only cells 13 and 14 and the existing comparison PNG/PDF were refreshed; all saved physics input hashes remain unchanged and 27 plotting/data tests pass.
+The subsequent full-analytical xi=+0.07 substitution also preserves gray boundaries (independent of xi), the semi-analytical/numerical curves and all other notebook cells; 28 tests pass, including exact agreement of every plotted analytical vertex with its intended saved dataset.

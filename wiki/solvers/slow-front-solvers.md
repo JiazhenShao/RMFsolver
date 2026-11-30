@@ -1,13 +1,14 @@
 ---
 summary: New isobaric slow-front BVPs precompute a flux-independent neutral EOS path and evolve a diffusion-density integral; massless and massive branches share the existing microphysics.
 status: current
-updated: 2026-10-24
+updated: 2026-11-05
 tags: [solver, bvp, isobaric, isothermal, adiabatic, cold-limit]
 ---
 
 # Isobaric slow-front solvers
 
-`solve_front_isothermal_slow` and `solve_front_adiabatic_slow` in `RMFsolver/phase_velocity.py` precompute the neutral isobaric EOS path independently of baryon flux, then use spatial `solve_bvp` collocation with two fields and one flux eigenvalue, without shooting.
+`solve_front_isothermal_slow` and `solve_front_adiabatic_slow` in `RMFsolver/phase_velocity.py` precompute the neutral isobaric EOS path independently of baryon flux, then solve two spatial fields with one flux eigenvalue.
+Collocation remains the primary method. Since 2026-10-27 the isothermal `"auto"` and `"shooting"` initialization modes also use backward shooting to resolve cold layers, with a separately validated shooting solution as fallback; see [[isothermal-slow-shooting-initializer]]. The adiabatic API is unchanged.
 The nuclear RMF model, analytical APIs, thermal-conducting solver, and older moving-flux BVPs remain unchanged; see [[phase-velocity-overview]] and [[steady-front-bvp]].
 The fixed 0.1 MeV adiabatic cluster workflow and its verified 540-point contour are documented in [[nonrelativistic-adiabatic-contour]], including bounded numerical-initialization recovery without solver source changes.
 
@@ -60,8 +61,9 @@ $$
 \frac{dn_K}{dx}=D_K^{-1}(j_Ba-J_K).
 $$
 
-The density derivative uses the thermodynamic-table/integral chain rule and collocation-polynomial derivative, remaining defined at zero temperature.
+The density derivative uses the thermodynamic-table/integral chain rule and the solution-interpolant derivative (collocation polynomial, or Hermite interpolation for the isothermal shooting fallback), remaining defined at zero temperature.
 This differs from the old physical-$n_K$ plateau formulation in [[unmax-degeneracy]] and [[unmax-low-temperature]].
+On the fixed massless physical branch, [[adiabatic-positive-temperature-limit]] establishes a unique positive-temperature limit with a cube-root speed deficit and verifies it down to $T(0^+)=10^{-12}$ MeV. The exact-zero inverse-diffusion-only equations still allow a waiting family; the integral law selects its no-waiting member. That audit also records nonfinite collocation RMS diagnostics in some overly refined tail trials, excluded from its clean convergence evidence.
 
 ⚠ The unchanged `SQMsolver` massive-flavor EOS freezes thermodynamics to its zero-temperature state below a state-dependent switch, blending into finite-temperature quadrature above it.
 “Exact cold endpoint” therefore refers to the implemented EOS, not exact finite-temperature massive thermodynamics arbitrarily close to zero.
@@ -91,7 +93,7 @@ J_K-j_Ba(\infty)=
 \left(j_B\left.\frac{da}{dr}\right|_\infty+\lambda_\infty\right)r.
 $$
 
-`return_continuation=True` returns an accepted adapted mesh and normalized fields for `continuation_guess`.
+`return_continuation=True` returns an accepted adapted mesh and normalized fields for `continuation_guess`. The non-default isothermal modes retain that adapted mesh during transfer; the default retains its historical resampling behavior.
 Its `model="slow_front_v1"`, `closure`, `ms`, `s`, `r_fraction`, `current_excess_fraction`, and `jB` must be compatible and valid; older physical-density payloads are incompatible.
 
 ## Call and output contract
@@ -109,6 +111,7 @@ solve_front_adiabatic_slow(T_0minus, nB_0minus, B_one_forth,
 - Mesh controls require `n_mesh>=13` and `max_nodes>=n_mesh`. Both `tail_eps` and the floating-point endpoint `1-tail_eps` must lie strictly between zero and one.
 - Neither new numerical API applies the analytical stable-phase mask. An automatic ceiling must be interior; a saturated ceiling returns a thermodynamic-path failure.
 - `solve_front_isothermal_slow` also takes `initial_guess_mode="default" | "shooting" | "auto"` (default unchanged). Use `"auto"` below about 10 MeV, where the default fails; see [[isothermal-slow-shooting-initializer]].
+- New contour runs should use `"auto"` consistently and inspect `solution_method`. Validated shooting has no collocation RMS; conversely, a collocation result with nonfinite RMS must be retried or rejected even if its public success flag is true. The independent review documents a recoverable example and an unresolved near-ceiling IVP event failure.
 
 For the automatic isothermal ceiling, the new caller first finds the pressure-matched $\mu_K=0$ state and supplies `a_floor=max(1e-8, a_inf*(1+1e-6))` to the unchanged `_solve_a_0plus_max` helper.
 This avoids a bracket below massive equilibrium while preserving the pressure match, local fraction, and ceiling condition $\mu_B(0^-)=\mu_B(0^+)+a(0^+)\mu_K(0^+)$.

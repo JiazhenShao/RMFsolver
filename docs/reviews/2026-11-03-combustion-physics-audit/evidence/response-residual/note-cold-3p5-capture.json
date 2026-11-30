@@ -1,0 +1,29 @@
+{
+  "id": "note-cold-3p5",
+  "T": 0.01,
+  "density": 3.5,
+  "options": {
+    "tail_eps": 1e-08,
+    "n_mesh": 300,
+    "tol_bvp": 0.0001,
+    "max_nodes": 50000,
+    "kappa_factor": 1.0,
+    "path_rtol": 1e-06,
+    "initial_guess_mode": "auto",
+    "return_profile": true
+  },
+  "saved_speed": 46578.83380768195,
+  "method": "collocation",
+  "success": true,
+  "speed_m_s": 46578.83380768195,
+  "saved_speed_relative_difference": 0.0,
+  "jB": 668.5212410187871,
+  "compact_scale": 732719929320853.0,
+  "current_scale": 423.21340684013154,
+  "r_scale": 166340056382.23355,
+  "a_inf": 0.0,
+  "a_0plus": 0.5049386137053407,
+  "pressure_upstream": 958881926.5391166,
+  "seconds": 2.7488719162065536,
+  "warnings": []
+}

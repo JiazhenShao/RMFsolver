@@ -1,0 +1,15 @@
+{
+  "numpy": "2.2.3",
+  "scipy": "1.18.1",
+  "source_sha256": {
+    "RMFsolver/RMFparameter.py": "8367c6fe7ada2c4eaccb1d55386ae3634671ca1ab6fe1e07b35f1b15eb6d29ca",
+    "RMFsolver/SQMsolver.py": "607364993aae3fe4d6e30e40bd06f5bdb6b3840c51fa290c3cc1fb642aaaea6f",
+    "RMFsolver/Solver.py": "ca5573057ec7830c91a316fe76f04c9ce1adbe67c8330830dd1d704339056a26",
+    "RMFsolver/__init__.py": "7d338f23deb30e80fbdae68f8be18a65bcf2c2d7a009aed11a6fea6b0d68444d",
+    "RMFsolver/constants.py": "47a66aa23f2ce5c4c04441237d361531ec9898e7de00a9287b18681ad8fdf509",
+    "RMFsolver/phase_velocity.py": "6595d333af5734ecc87e77ebd54557d1494d5cc53e1a2050c6de4396daf767f5",
+    "RMFsolver/setup.py": "1e7f61d4c90ddcf1cf0219516ba0e993f4842ec9e9263cb97c038407757b4ed4",
+    "RMFsolver/tov.py": "ee36ff5fd3ca27480361e36c87369ffb75863a91d2912bc2c903f5828ffdec71",
+    "RMFsolver/tov_solve.py": "16c683c839a787d939d27998979cf31bc69e1ae6fc1a68719207633ebf2eeb96"
+  }
+}

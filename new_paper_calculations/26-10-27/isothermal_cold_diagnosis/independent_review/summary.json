@@ -1,0 +1,34 @@
+{
+  "solver_sha256": "adef8292049314b6ec7241a6e2fc009f3c0fddaa278249ad48b3f870d6253641",
+  "original_map": {
+    "states": 35,
+    "solver_success": 35,
+    "strict_review_passed": 34,
+    "seconds": 31.844199874904007,
+    "min_s": 0.6016838748473674,
+    "median_s": 2.437107208184898,
+    "max_s": 16.757130707846954,
+    "maximum_conservation_error": 9.943952941039173e-10,
+    "max_speed_change_from_prior_success": 8.098154340441255e-07
+  },
+  "dense_rate_checks": {
+    "accepted": 5,
+    "max_relative_speed_change": 1.8983552507734203e-09
+  },
+  "forced_shooting_fallbacks": {
+    "accepted": 5,
+    "max_relative_speed_change": 1.6985747697262354e-08
+  },
+  "independent_refinements": {
+    "accepted": 5,
+    "max_relative_speed_change": 1.402842563225093e-07
+  },
+  "default_baselines_bit_identical": 5,
+  "unittest_tests_passed": 11,
+  "limitations": [
+    "One collocation solution has NaN RMS: T=0.1, density=4.8; n_mesh=600 and validated shooting independently recover it.",
+    "At T=0.01, density=5.2, fresh shooting and two recovery variants remain unresolved.",
+    "The 35-state map is not a complete contour-target scan; cold high-speed near-ceiling roots need a pilot."
+  ],
+  "solver_sources_unchanged_during_review": true
+}

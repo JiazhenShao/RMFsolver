@@ -1,0 +1,67 @@
+{
+  "n_mesh": 600,
+  "tol_bvp": 2.5e-05,
+  "path_rtol": 1e-06,
+  "rows": [
+    {
+      "success": true,
+      "status": "converged",
+      "message": "The algorithm converged to the desired accuracy.",
+      "solution_method": "collocation",
+      "bvp_max_rms_residual": 1.980036360579739e-06,
+      "constitutive_residual_norm": 1.3076839085428292e-07,
+      "reaction_residual_norm": 5.90276376631616e-09,
+      "diffusion_integral_residual_norm": 2.0299436831379497e-10,
+      "conservation_errors": {
+        "baryon_flux": 0.0,
+        "pressure": 1.3373910149642424e-11,
+        "enthalpy_flux": 2.160605028223017e-12
+      },
+      "path_error": 6.051097530287162e-08,
+      "bvp_nodes": 600,
+      "T_0plus": 0.1,
+      "speed_m_s": 20.59346188055645,
+      "boundary_residual_max_abs": 3.68594044175552e-14
+    },
+    {
+      "success": true,
+      "status": "converged",
+      "message": "The algorithm converged to the desired accuracy.",
+      "solution_method": "collocation",
+      "bvp_max_rms_residual": 2.6632982133148842e-06,
+      "constitutive_residual_norm": 1.7595347331418684e-07,
+      "reaction_residual_norm": 7.185087658031704e-09,
+      "diffusion_integral_residual_norm": 2.0888176639056685e-10,
+      "conservation_errors": {
+        "baryon_flux": 0.0,
+        "pressure": 1.8031593718860352e-11,
+        "enthalpy_flux": 2.910227614449923e-12
+      },
+      "path_error": 5.899007252307816e-08,
+      "bvp_nodes": 600,
+      "T_0plus": 0.01,
+      "speed_m_s": 22.34792472032018,
+      "boundary_residual_max_abs": 1.014521799902468e-12
+    },
+    {
+      "success": true,
+      "status": "converged",
+      "message": "The algorithm converged to the desired accuracy.",
+      "solution_method": "collocation",
+      "bvp_max_rms_residual": 1.7393056061766983e-06,
+      "constitutive_residual_norm": 7.113831320156255e-08,
+      "reaction_residual_norm": 7.941631771866628e-10,
+      "diffusion_integral_residual_norm": 4.974716466612107e-11,
+      "conservation_errors": {
+        "baryon_flux": 0.0,
+        "pressure": 1.4364541248165435e-11,
+        "enthalpy_flux": 2.315148073250839e-12
+      },
+      "path_error": 5.7851831572207373e-08,
+      "bvp_nodes": 612,
+      "T_0plus": 0.0,
+      "speed_m_s": 23.83023944820053,
+      "boundary_residual_max_abs": 1.1191492177431428e-11
+    }
+  ]
+}

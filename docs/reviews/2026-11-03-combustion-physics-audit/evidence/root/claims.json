@@ -1,0 +1,139 @@
+{
+  "highT": {
+    "accepted": 2282,
+    "interface_affinity_negative": 2282,
+    "affinity_MeV_min_max": [
+      -72.56827899148769,
+      -0.0017405241540018324
+    ],
+    "bulk_gibbs_closure_abs_max_MeV": 5.036440597905312e-09,
+    "moderate_composition_fast_examples": [
+      {
+        "x": 4.6225019510364715,
+        "T": 10.422685868719688,
+        "a_0plus": 0.8786046907480575,
+        "speed_m_s": 1051.7869438753703
+      },
+      {
+        "x": 3.963486588119698,
+        "T": 45.26947172971187,
+        "a_0plus": 0.8803079294965833,
+        "speed_m_s": 294.35772946856883
+      }
+    ]
+  },
+  "lowT": {
+    "accepted": 1314,
+    "interface_affinity_negative": 1314,
+    "affinity_MeV_min_max": [
+      -72.65623447522782,
+      -0.017445310286916538
+    ],
+    "bulk_gibbs_closure_abs_max_MeV": 3.928875003111898e-10,
+    "moderate_composition_fast_examples": [
+      {
+        "x": 4.654207924820478,
+        "T": 1.0,
+        "a_0plus": 0.8783042595837152,
+        "speed_m_s": 8013.378463032756
+      },
+      {
+        "x": 4.624260851505236,
+        "T": 10.0,
+        "a_0plus": 0.8784016515620254,
+        "speed_m_s": 1088.4479645563183
+      }
+    ]
+  },
+  "xi_report": {
+    "count": 2282,
+    "fitted_above_one": 1408,
+    "actual_above_one": 59,
+    "peak_above_interface": 831,
+    "max_actual": 1.0867917867201426,
+    "example": {
+      "index": [
+        75,
+        26
+      ],
+      "T": 91.45770537933474,
+      "a0": 0.9999367038787351,
+      "speed": 3182.4952667027155,
+      "xi_fitted": 4.782724879290276,
+      "xi_actual": 1.0306216906792156,
+      "peak": 1.4396417750573394
+    }
+  },
+  "warm_profile_integrals": [
+    {
+      "index": [
+        75,
+        26
+      ],
+      "success": true,
+      "T": 91.45770537933474,
+      "speed_m_s": 3182.4952667027155,
+      "a_0plus": 0.9999367038787351,
+      "density_ratio": 1.1254642702944935,
+      "muB_ratio": 1.3224856722048375,
+      "g_0plus_over_jump_flux": 1.5433926072665078,
+      "literal_xi": 1.0305982302042795,
+      "peak_g_over_G": 1.4417930786200688,
+      "I2_literal": 2.6781364267019485e-15,
+      "I2_saved_definition": 2.399426017264379e-15,
+      "I2_saved_over_literal": 0.8959312129663262,
+      "I1_saved_over_literal": 0.8107439472363528,
+      "record_I2_num": 2.399426017264379e-15
+    },
+    {
+      "index": [
+        80,
+        28
+      ],
+      "success": true,
+      "T": 94.67342586396981,
+      "speed_m_s": 9955.197214886535,
+      "a_0plus": 0.9999931368844173,
+      "density_ratio": 1.1318974378077489,
+      "muB_ratio": 1.3181590617705907,
+      "g_0plus_over_jump_flux": 1.5440831384583005,
+      "literal_xi": 1.0859534964685786,
+      "peak_g_over_G": 1.4684028926962456,
+      "I2_literal": 1.944441159975401e-15,
+      "I2_saved_definition": 1.7358117302171862e-15,
+      "I2_saved_over_literal": 0.8927046834573004,
+      "I1_saved_over_literal": 0.8054239687212011,
+      "record_I2_num": 1.7358117302171862e-15
+    }
+  ],
+  "fresh_entropy_checks": [
+    {
+      "closure": "isothermal",
+      "success": true,
+      "message": "The algorithm converged to the desired accuracy.",
+      "a_0plus": 0.14610878707544545,
+      "T_0plus": 10.0,
+      "muB_0minus": 1190.6390196794925,
+      "muB_0plus": 1184.962291590828,
+      "muK_0plus": 38.85274939429911,
+      "h_0minus": 4400968809.24451,
+      "nB_0minus": 3688081.5294971233,
+      "speed_m_s": 16.993264736122946,
+      "entropy_flux_jump_per_jB": -3.3176021305634604
+    },
+    {
+      "closure": "adiabatic",
+      "success": true,
+      "message": "The algorithm converged to the desired accuracy.",
+      "a_0plus": 0.11522522532821805,
+      "T_0plus": 0.1,
+      "muB_0minus": 1190.6390196794925,
+      "muB_0plus": 1189.771649427547,
+      "muK_0plus": 30.57044397871743,
+      "h_0minus": 4400968809.24451,
+      "nB_0minus": 3688081.5294971233,
+      "speed_m_s": 20.593462084204692,
+      "entropy_flux_jump_per_jB": -270.7377118457071
+    }
+  ]
+}

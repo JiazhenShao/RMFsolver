@@ -105,6 +105,9 @@ A.~Chodos, R.~L. Jaffe, K.~Johnson, C.~B. Thorn and V.~F. Weisskopf, \emph{A new
 \bibitem{Farhi:1984qu}
 E.~Farhi and R.~L. Jaffe, \emph{Strange matter}, \href{http://dx.doi.org/10.1103/PhysRevD.30.2379}{\emph{Phys. Rev. D} {\bf 30} (1984) 2379--2390}.
 
+\bibitem{Alford:2017rxf}
+M.~G. Alford, L.~Bovard, M.~Hanauske, L.~Rezzolla and K.~Schwenzer, \emph{{Viscous Dissipation and Heat Conduction in Binary Neutron-Star Mergers}}, \href{http://dx.doi.org/10.1103/PhysRevLett.120.041101}{\emph{Phys. Rev. Lett.} {\bf 120} (2018) 041101}, [\href{https://arxiv.org/abs/1707.09475}{{\tt 1707.09475}}].
+
 \bibitem{Bombaci:2000cv}
 I.~Bombaci and B.~Datta, \emph{{Conversion of neutron stars to strange stars as the central engine of gamma-ray bursts}}, \href{http://dx.doi.org/10.1086/312497}{\emph{Astrophys. J. Lett.} {\bf 530} (2000) L69}, [\href{https://arxiv.org/abs/astro-ph/0001478}{{\tt astro-ph/0001478}}].
 
@@ -117,11 +120,11 @@ J.~A. Rosero-Gil and G.~Lugones, \emph{{Electroweak decay of quark matter within
 \bibitem{Alford:2006gy}
 M.~G. Alford and A.~Schmitt, \emph{{Bulk viscosity in 2SC quark matter}}, \href{http://dx.doi.org/10.1088/0954-3899/34/1/005}{\emph{J. Phys. G} {\bf 34} (2007) 67--102}, [\href{https://arxiv.org/abs/nucl-th/0608019}{{\tt nucl-th/0608019}}].
 
-\bibitem{Alford:2025tbp}
-M.~Alford, A.~Harutyunyan, A.~Sedrakian and S.~Tsiopelas, \emph{{Bulk viscosity of two-flavor color superconducting quark matter in neutron star mergers}}, \href{http://dx.doi.org/10.3389/fspas.2025.1648066}{\emph{Front. Astron. Space Sci.} {\bf 12} (2025) 1648066}, [\href{https://arxiv.org/abs/2506.08144}{{\tt 2506.08144}}].
-
 \bibitem{Sad:2007afd}
 B.~A. Sa'd, I.~A. Shovkovy and D.~H. Rischke, \emph{{Bulk viscosity of strange quark matter: Urca versus non-leptonic processes}}, \href{http://dx.doi.org/10.1103/PhysRevD.75.125004}{\emph{Phys. Rev. D} {\bf 75} (2007) 125004}, [\href{https://arxiv.org/abs/astro-ph/0703016}{{\tt astro-ph/0703016}}].
+
+\bibitem{Alford:2025tbp}
+M.~Alford, A.~Harutyunyan, A.~Sedrakian and S.~Tsiopelas, \emph{{Bulk viscosity of two-flavor color superconducting quark matter in neutron star mergers}}, \href{http://dx.doi.org/10.3389/fspas.2025.1648066}{\emph{Front. Astron. Space Sci.} {\bf 12} (2025) 1648066}, [\href{https://arxiv.org/abs/2506.08144}{{\tt 2506.08144}}].
 
 \bibitem{Eckart:1940te}
 C.~Eckart, \emph{{The Thermodynamics of irreversible processes. 3.. Relativistic theory of the simple fluid}}, \href{http://dx.doi.org/10.1103/PhysRev.58.919}{\emph{Phys. Rev.} {\bf 58} (1940) 919--924}.
@@ -135,26 +138,26 @@ C.~S. Lopez-Monsalvo and N.~Andersson, \emph{{Thermal Dynamics in General Relati
 \bibitem{Heiselberg:1993cr}
 H.~Heiselberg and C.~J. Pethick, \emph{{Transport and relaxation in degenerate quark plasmas}}, \href{http://dx.doi.org/10.1103/PhysRevD.48.2916}{\emph{Phys. Rev. D} {\bf 48} (1993) 2916--2928}.
 
+\bibitem{Alford:2025jtm}
+M.~G. Alford, L.~Brodie, M.~Buballa, H.~Gholami, A.~Haber and M.~Hofmann, \emph{{Neutrino absorption in two-flavor color-superconducting quark matter}},  \href{https://arxiv.org/abs/2509.04240}{{\tt 2509.04240}}.
+
+\bibitem{Alford:2026kwd}
+M.~G. Alford, L.~Brodie, F.~Foucart and A.~Haber, \emph{{Thermalization of neutrinos in a neutron star merger simulation}}, \href{http://dx.doi.org/10.1103/37ys-qs4h}{\emph{Phys. Rev. D} {\bf 114} (2026) 043033}, [\href{https://arxiv.org/abs/2603.06788}{{\tt 2603.06788}}].
+
 \bibitem{Tonetto:2020bie}
 L.~Tonetto and G.~Lugones, \emph{{Discontinuity gravity modes in hybrid stars: assessing the role of rapid and slow phase conversions}}, \href{http://dx.doi.org/10.1103/PhysRevD.101.123029}{\emph{Phys. Rev. D} {\bf 101} (2020) 123029}, [\href{https://arxiv.org/abs/2003.01259}{{\tt 2003.01259}}].
 
-\bibitem{Ghosh:2026ldg}
-S.~Ghosh, A.~Haber, N.~Andersson and A.~R. Counsell, \emph{{Oscillations of Dissipative Neutron Stars: The Impact of Hyperonic Reaction Rates}},  \href{https://arxiv.org/abs/2608.07311}{{\tt 2608.07311}}.
-
 \bibitem{Zhao:2025pgx}
 T.~Zhao, P.~B. Rau, A.~Haber, S.~P. Harris, C.~Constantinou and S.~Han, \emph{{Suppression of Composition g-modes in Chemically Equilibrating Warm Neutron Stars}}, \href{http://dx.doi.org/10.3847/1538-4357/ae0198}{\emph{Astrophys. J.} {\bf 993} (2025) 161}, [\href{https://arxiv.org/abs/2504.12230}{{\tt 2504.12230}}].
+
+\bibitem{Ghosh:2026ldg}
+S.~Ghosh, A.~Haber, N.~Andersson and A.~R. Counsell, \emph{{Oscillations of Dissipative Neutron Stars: The Impact of Hyperonic Reaction Rates}},  \href{https://arxiv.org/abs/2608.07311}{{\tt 2608.07311}}.
 
 \bibitem{Courant:1928lij}
 R.~Courant, K.~Friedrichs and H.~Lewy, \emph{{{\"U}ber die partiellen Differenzengleichungen der mathematischen Physik}}, \href{http://dx.doi.org/10.1007/BF01448839}{\emph{Math. Ann.} {\bf 100} (1928) 32--74}.
 
 \bibitem{Kiuchi:2026pgb}
 K.~Kiuchi, A.~Reboul-Salze, Y.~Sekiguchi and M.~Shibata, \emph{{A magnetar formation in binary neutron star merger}},  \href{https://arxiv.org/abs/2606.11299}{{\tt 2606.11299}}.
-
-\bibitem{Alford:2025jtm}
-M.~G. Alford, L.~Brodie, M.~Buballa, H.~Gholami, A.~Haber and M.~Hofmann, \emph{{Neutrino absorption in two-flavor color-superconducting quark matter}},  \href{https://arxiv.org/abs/2509.04240}{{\tt 2509.04240}}.
-
-\bibitem{Alford:2026kwd}
-M.~G. Alford, L.~Brodie, F.~Foucart and A.~Haber, \emph{{Thermalization of neutrinos in a neutron star merger simulation}}, \href{http://dx.doi.org/10.1103/37ys-qs4h}{\emph{Phys. Rev. D} {\bf 114} (2026) 043033}, [\href{https://arxiv.org/abs/2603.06788}{{\tt 2603.06788}}].
 
 \bibitem{Most:2022yhe}
 E.~R. Most, A.~Haber, S.~P. Harris, Z.~Zhang, M.~G. Alford and J.~Noronha, \emph{{Emergence of Microphysical Bulk Viscosity in Binary Neutron Star Postmerger Dynamics}}, \href{http://dx.doi.org/10.3847/2041-8213/ad454f}{\emph{Astrophys. J. Lett.} {\bf 967} (2024) L14}, [\href{https://arxiv.org/abs/2207.00442}{{\tt 2207.00442}}].
@@ -176,5 +179,8 @@ P.~Haensel and R.~Schaeffer, \emph{{Bulk viscosity of hot-neutron-star matter fr
 
 \bibitem{ParticleDataGroup:2026mpi}
 {\scshape Particle Data Group} collaboration, F.~Takahashi et~al., \emph{{Review of Particle Physics}}, \href{http://dx.doi.org/10.1142/s0217751x26300115}{\emph{Int. J. Mod. Phys. A} {\bf 41} (2026) 2630011}.
+
+\bibitem{Taub:1948zz}
+A.~H. Taub, \emph{{Relativistic Rankine-Hugoniot Equations}}, \href{http://dx.doi.org/10.1103/PhysRev.74.328}{\emph{Phys. Rev.} {\bf 74} (1948) 328--334}.
 
 \end{thebibliography}\endgroup

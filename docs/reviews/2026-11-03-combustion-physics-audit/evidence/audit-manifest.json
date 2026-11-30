@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-03",
+  "protected_files_checked": 28624,
+  "protected_existing_files_changed": [],
+  "missing_report_links": [],
+  "source_sha256": "6595d333af5734ecc87e77ebd54557d1494d5cc53e1a2050c6de4396daf767f5",
+  "tests": {
+    "analytical_cache": 22,
+    "cold_isothermal": 10,
+    "acceptance_masking": 13
+  }
+}

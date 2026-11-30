@@ -1,0 +1,49 @@
+{
+  "description": "Read-only audit of saved results for 26-10-26.md; no EOS or BVP solves.",
+  "inputs_sha256": {
+    "new_paper_calculations/26-10-24/T0plus0p1-adiabatic-slow.npy": "6f86b671bbd7efc447cbf9330c53d2f2abd1c1d7b6b7fa893dcc55db606042b3",
+    "new_paper_calculations/26-10-24/inputs/relativistic-state-of-art.npy": "e27079d1d1c4d58b32cb9fa1935cd2f306f50118d36e5463969d977cb7fb1e38",
+    "new_paper_calculations/26-10-26/nonrel-contour-extension.npy": "c7c4e7e98087b411e19131df88cd3335a5794aeabac61df620e96aa70262726b",
+    "new_paper_calculations/26-10-26/local/adiabatic-T0plus0-xi-minus0p85.npy": "157c7377ac02febcf042b03dd8d76b812fec2413f9fdd7b8c5e6bd46a510a0ae",
+    "new_paper_calculations/26-10-26/xi_fit/cached-anchor-200.npy": "d89668445e4226aa5e735fed29db026440aae566808abe2f1577acc30d4b6a31",
+    "new_paper_calculations/26-10-26/xi_fit/reusable_xi_cache.npy": "b66eaa379c4b567b1cb97465a91a25a0ad6456fcb86fb71bf283a89fbd539a5c"
+  },
+  "figure_sha256": {
+    "local_analysis_results/26-10-26/adiabatic-nonrelativistic-contour.png": "121200a2caf26b07babcf714716190b6c035d1ec4a7696ec941fc1f60ca52e74",
+    "local_analysis_results/26-10-26/adiabatic-relativistic-vs-nonrelativistic.png": "387e9eaba6cbc9124128a652dbbb881f42f8c44c9218d8e26f685f67bd54f20f",
+    "local_analysis_results/26-10-26/adiabatic-cold-analytical-vs-numerical.png": "a8873f96b6b328c257a66f80db7bbf8fd912c5766a0613256f571b385db44e24"
+  },
+  "matched_upstream_states": 540,
+  "speed_reduction_percent_relative_to_historical": {
+    "minimum": 21.172892487226036,
+    "median": 28.755751404395102,
+    "maximum": 44.04756794591802
+  },
+  "numerical_interface_temperature_MeV": 0.1,
+  "alpha_s": 0.4,
+  "rate_approximation": "madsen_muB_over_3",
+  "additional_accepted_bvps": 209,
+  "bracketed_5000_rays": 30,
+  "analytical_interface_temperature_MeV": 0.0,
+  "full_analytical_xi": 0.07,
+  "semi_analytical_xi": -0.85,
+  "full_analytical_directly_validated": true,
+  "full_analytical_rays": 61,
+  "semi_analytical_coverage": {
+    "rays": 61,
+    "failures": 0,
+    "unresolved": 0,
+    "unresolved_boundaries": 0,
+    "supported_levels": [
+      50.0,
+      100.0,
+      200.0,
+      500.0,
+      1000.0,
+      2000.0,
+      5000.0
+    ],
+    "outside_window_levels": []
+  },
+  "passed": true
+}

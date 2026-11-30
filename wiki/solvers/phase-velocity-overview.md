@@ -1,7 +1,7 @@
 ---
 summary: Map of phase_velocity.py APIs, separating static slow analytical estimates, isobaric slow-front BVPs, and retained moving-flux comparison solvers.
 status: current
-updated: 2026-10-23
+updated: 2026-10-27
 tags: [solver, api, map]
 ---
 
@@ -23,6 +23,7 @@ Saved results have not been rewritten or regenerated, and absence of the new ide
 ## Public API
 
 Isobaric slow-front solvers: `solve_front_isothermal_slow` · `solve_front_adiabatic_slow` — neutral EOS paths precomputed independently of `jB`, supporting `ms=0` and `ms>0`; see [[slow-front-solvers]] for closures, cold handling and validation status.
+For new isothermal contours use `initial_guess_mode="auto"` and method-aware acceptance: collocation or the validated shooting fallback. The default initializer is intentionally unchanged. See [[isothermal-slow-shooting-initializer]] for the independent cold review and remaining limits.
 
 Existing comparison and conducting solvers: `solve_front_isothermal` · `solve_front_energy_conserving_nK` · `solve_front_energy_conserving_uNmax` · `solve_front_thermal_conducting`
 

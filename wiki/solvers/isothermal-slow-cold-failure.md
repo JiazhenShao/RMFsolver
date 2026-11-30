@@ -1,5 +1,5 @@
 ---
-summary: Cold solve_front_isothermal_slow fails because its tail-scaled compact coordinate squeezes the conversion layer inside the first mesh interval, so the tail-shaped default guess diverges and exhausts max_nodes in ~2 s; the 55-99% tail-derivative error is real but changes no speed.
+summary: The unchanged default cold isothermal guess misses the thin conversion layer; auto shooting resolves the mapped failures, while dense-rate checks show negligible speed sensitivity to the old tail-spline error at five states.
 status: current
 updated: 2026-10-27
 tags: [solver, isothermal, numerical, low-temperature, diagnosis, slow-front]
@@ -7,12 +7,12 @@ tags: [solver, isothermal, numerical, low-temperature, diagnosis, slow-front]
 
 # Cold failure of the slow isothermal BVP
 
-Fixed for new runs on 2026-10-27 by `initial_guess_mode="auto"`; see [[isothermal-slow-shooting-initializer]]. The diagnosis below describes the unchanged default mode.
+The mapped failures are resolved for new runs by `initial_guess_mode="auto"`; see [[isothermal-slow-shooting-initializer]] for the implementation and independent review, including the nonfinite collocation residual and outer-state limits. The diagnosis below describes the unchanged default mode.
 
 At low temperature `solve_front_isothermal_slow` fails because of how it represents the profile, not because of its equations or microphysics.
 Its compact coordinate is scaled by the downstream tail length $1/\lambda_\infty$, while nearly all K conversion happens in a layer $10^3$–$10^7$ times thinner.
 The layer then sits inside the first interval of the default mesh, the default guess has the shape of the tail, and `solve_bvp` diverges.
-Diagnosed 2026-10-27 for massless PNM, $B^{1/4}=189.1566$ MeV, automatic $A_{\rm iso}$, solver defaults; no solver source was changed.
+The pre-fix diagnosis on 2026-10-27 used massless PNM, $B^{1/4}=189.1566$ MeV, automatic $A_{\rm iso}$ and solver defaults; that diagnostic stage changed no solver source.
 Scripts and `failure_map.json`: `new_paper_calculations/26-10-27/isothermal_cold_diagnosis/`.
 
 ## Two length scales behind the interface
@@ -82,8 +82,9 @@ The cold failure is purely numerical. Script: `mfp_vs_layer.py` in the same fold
 
 ## Implication
 
-The fix needs a change in `_solve_front_slow`; the prototype-backed plan is [[isothermal-slow-cold-fix-plan]].
+The source change proposed in [[isothermal-slow-cold-fix-plan]] has been implemented as [[isothermal-slow-shooting-initializer]]. Use that page for current behavior and acceptance limits.
 ⚠ A layer-clustered mesh with the advection-free first-integral guess fixes only states up to about 4000 m/s; it fails above about 7000 m/s, where advection matters inside the layer.
-An exact equilibrium slope, $\mathcal C_K(\mu_B/3)^5\,4\pi^2T^2/(D_K\,\partial n_K/\partial\mu_K)$, is cosmetic for the speed.
+The direct equilibrium slope is now used in the new modes. Its correction alone did not cure the original initialization failure.
+Independent dense-rate experiments subsequently changed speeds by at most `1.90e-9` at five tested states; the older description of the tail error as universally harmless was too broad.
 The old physical-$n_K$ solver failed the same way and was partly rescued by a layer-resolved logarithmic mesh; see [[isothermal-cold-numerical-probes]].
 See [[slow-front-solvers]] for the coordinate and boundary conditions and [[known-issues]] for other solver traps.

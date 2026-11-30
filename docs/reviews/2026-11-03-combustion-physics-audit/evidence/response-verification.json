@@ -1,0 +1,229 @@
+{
+  "date": "2026-11-03",
+  "protected_files_checked": 28624,
+  "protected_existing_files_changed": [
+    "Latex_writting/Main.blg",
+    "Latex_writting/Main.out",
+    "Latex_writting/Main.log",
+    "Latex_writting/Main.tex",
+    "Latex_writting/Main.bbl",
+    "Latex_writting/Main.aux",
+    "Latex_writting/Main.fdb_latexmk",
+    "Latex_writting/Main.synctex.gz",
+    "Latex_writting/Main.fls",
+    "Latex_writting/Main.pdf",
+    "Latex_writting/MainNotes.bib"
+  ],
+  "concurrent_manuscript_changes": "Observed during audit; author xi comments added and manuscript rebuilt. Audit tools did not write manuscript files. Refreshed PDF checked; section/equation/page references unchanged.",
+  "concurrent_pdf_text_pages_changed": [
+    14,
+    15
+  ],
+  "unexpected_protected_changes": [],
+  "protection_check": "size and nanosecond modification time versus pre-response snapshot; solver SHA256 additionally checked",
+  "missing_report_links": [],
+  "source_sha256": "6595d333af5734ecc87e77ebd54557d1494d5cc53e1a2050c6de4396daf767f5",
+  "reviewed_manuscript_pdf_sha256": "062370fdac89cc265417741149a9ee585992ceae7e4d3985de7b83ade73308b4",
+  "reviewed_manuscript_source_sha256": "d2678230733f9a203d14e5d62c4cd229b37c910983dce68b9e5da383b650d12e",
+  "manuscript_reference_style": "PDF section/equation/figure; no Main.tex line references in updated report",
+  "report_sha256": "ec076c41ce32f68eafae0c0bdad0685670ccff1c5bd83e7114235af1c956da65",
+  "new_checks": {
+    "profiles": 8,
+    "off_node_samples": 63561,
+    "maximum_core_local_residual": 0.00034091296302993864,
+    "maximum_global_residual": 0.000340630342510096,
+    "maximum_pressure_conservation_error": 7.896978626575901e-10,
+    "cold_scalar_cases": 2,
+    "cold_seed_checks": 8,
+    "cold_positive_temperature_probes": 8,
+    "numerical_records_in_dependency_check": 3596
+  },
+  "parent_reverification": [
+    "cold phase-plane script rerun",
+    "residual derivatives/direct formulas recomputed from captured curves",
+    "diagnostic dependency script rerun"
+  ],
+  "figures": [
+    {
+      "png": "response-cold/cold-uniqueness.png",
+      "pdf": "response-cold/cold-uniqueness.pdf",
+      "dimensions": [
+        1296,
+        1890
+      ]
+    },
+    {
+      "png": "response-residual/core-equations-comparison.png",
+      "pdf": "response-residual/core-equations-comparison.pdf",
+      "dimensions": [
+        1296,
+        6300
+      ]
+    },
+    {
+      "png": "response-residual/lowT-0-14-equations.png",
+      "pdf": "response-residual/lowT-0-14-equations.pdf",
+      "dimensions": [
+        1296,
+        6300
+      ]
+    },
+    {
+      "png": "response-residual/lowT-0-26-equations.png",
+      "pdf": "response-residual/lowT-0-26-equations.pdf",
+      "dimensions": [
+        1296,
+        6300
+      ]
+    },
+    {
+      "png": "response-residual/lowT-0-8-equations.png",
+      "pdf": "response-residual/lowT-0-8-equations.pdf",
+      "dimensions": [
+        1296,
+        6300
+      ]
+    },
+    {
+      "png": "response-residual/lowT-1-20-equations.png",
+      "pdf": "response-residual/lowT-1-20-equations.pdf",
+      "dimensions": [
+        1296,
+        6300
+      ]
+    },
+    {
+      "png": "response-residual/lowT-26-24-equations.png",
+      "pdf": "response-residual/lowT-26-24-equations.pdf",
+      "dimensions": [
+        1296,
+        6300
+      ]
+    },
+    {
+      "png": "response-residual/lowT-39-23-equations.png",
+      "pdf": "response-residual/lowT-39-23-equations.pdf",
+      "dimensions": [
+        1296,
+        6300
+      ]
+    },
+    {
+      "png": "response-residual/lowT-5-26-equations.png",
+      "pdf": "response-residual/lowT-5-26-equations.pdf",
+      "dimensions": [
+        1296,
+        6300
+      ]
+    },
+    {
+      "png": "response-residual/note-cold-3p5-equations.png",
+      "pdf": "response-residual/note-cold-3p5-equations.pdf",
+      "dimensions": [
+        1296,
+        6300
+      ]
+    },
+    {
+      "png": "response-residual/residual-overview.png",
+      "pdf": "response-residual/residual-overview.pdf",
+      "dimensions": [
+        1296,
+        7560
+      ]
+    }
+  ],
+  "markdown_math_format": "Dollar delimiters: $...$ inline and $$...$$ display; formatting-only conversion verified, scientific content unchanged.",
+  "figure_legibility_update": {
+    "verified_date": "2026-11-04",
+    "minimum_display_width_px": 640,
+    "target_body_text_px": 20,
+    "minimum_nominal_font_pt": 17,
+    "minimum_nominal_displayed_font_px": 20.987654320987655,
+    "scientific_evidence_files_checked": 31,
+    "scientific_evidence_files_changed": [],
+    "layout": "Stacked panels with external legends; visually inspected at 640 px wide",
+    "detail_checks": [
+      {
+        "figure": "lowT-0-8-equations",
+        "visible_text_count": 89,
+        "minimum_source_font_pt": 17.0,
+        "minimum_embedded_font_px": 20.987654320987655,
+        "outside_canvas": [],
+        "legends_clear_of_axes_and_labels": true
+      },
+      {
+        "figure": "lowT-0-14-equations",
+        "visible_text_count": 90,
+        "minimum_source_font_pt": 17.0,
+        "minimum_embedded_font_px": 20.987654320987655,
+        "outside_canvas": [],
+        "legends_clear_of_axes_and_labels": true
+      },
+      {
+        "figure": "lowT-0-26-equations",
+        "visible_text_count": 97,
+        "minimum_source_font_pt": 17.0,
+        "minimum_embedded_font_px": 20.987654320987655,
+        "outside_canvas": [],
+        "legends_clear_of_axes_and_labels": true
+      },
+      {
+        "figure": "lowT-1-20-equations",
+        "visible_text_count": 96,
+        "minimum_source_font_pt": 17.0,
+        "minimum_embedded_font_px": 20.987654320987655,
+        "outside_canvas": [],
+        "legends_clear_of_axes_and_labels": true
+      },
+      {
+        "figure": "lowT-5-26-equations",
+        "visible_text_count": 96,
+        "minimum_source_font_pt": 17.0,
+        "minimum_embedded_font_px": 20.987654320987655,
+        "outside_canvas": [],
+        "legends_clear_of_axes_and_labels": true
+      },
+      {
+        "figure": "lowT-26-24-equations",
+        "visible_text_count": 107,
+        "minimum_source_font_pt": 17.0,
+        "minimum_embedded_font_px": 20.987654320987655,
+        "outside_canvas": [],
+        "legends_clear_of_axes_and_labels": true
+      },
+      {
+        "figure": "lowT-39-23-equations",
+        "visible_text_count": 95,
+        "minimum_source_font_pt": 17.0,
+        "minimum_embedded_font_px": 20.987654320987655,
+        "outside_canvas": [],
+        "legends_clear_of_axes_and_labels": true
+      },
+      {
+        "figure": "note-cold-3p5-equations",
+        "visible_text_count": 91,
+        "minimum_source_font_pt": 17.0,
+        "minimum_embedded_font_px": 20.987654320987655,
+        "outside_canvas": [],
+        "legends_clear_of_axes_and_labels": true
+      },
+      {
+        "figure": "residual-overview",
+        "visible_text_count": 143,
+        "minimum_source_font_pt": 17.0,
+        "minimum_embedded_font_px": 20.987654320987655,
+        "outside_canvas": [],
+        "legends_clear_of_axes_and_labels": true
+      },
+      {
+        "figure": "core-equations-comparison",
+        "visible_text_count": 99,
+        "minimum_source_font_pt": 17.0,
+        "minimum_embedded_font_px": 20.987654320987655,
+        "outside_canvas": [],
+        "legends_clear_of_axes_and_labels": true
+      }
+    ]
+  }
+}

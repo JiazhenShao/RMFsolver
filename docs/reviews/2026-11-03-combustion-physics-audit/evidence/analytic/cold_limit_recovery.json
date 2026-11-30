@@ -1,0 +1,18 @@
+{
+  "success": false,
+  "status": "thermodynamic_path_failed",
+  "message": "Slow-front EOS/diffusion table did not converge",
+  "solution_method": null,
+  "bvp_max_rms_residual": NaN,
+  "constitutive_residual_norm": null,
+  "reaction_residual_norm": null,
+  "diffusion_integral_residual_norm": null,
+  "conservation_errors": null,
+  "path_error": null,
+  "bvp_nodes": null,
+  "T_0plus": 0.1,
+  "T_0minus": 45.6,
+  "density_over_n0": 3.25,
+  "speed_m_s": NaN,
+  "boundary_residual_max_abs": NaN
+}

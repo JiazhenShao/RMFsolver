@@ -1,11 +1,14 @@
 ---
 summary: Local recovery yields 734/734 successes per analytical method at xi=-0.5, with endpoint-connected curves and all 30 semi-analytical 5000 m/s brackets complete.
 status: current
-updated: 2026-10-02
+updated: 2026-10-26
 tags: [method, cluster, analytical, fixed-interface-temperature]
 ---
 
 # Fixed-interface analytical comparison
+
+The publication notebook display described below was superseded on 2026-10-26 by the nonrelativistic numerical versus full-analytical xi=+0.07 comparison through 2000 m/s; see [[nonrelativistic-adiabatic-contour]].
+The historical datasets remain unchanged, but the existing manuscript comparison PDF names now contain the new two-method figure.
 
 The separate $\xi=-0.85$ cluster experiment is now prepared in `26-10-02/adiabatic_xi_minus0p85/`, using direct fixed-density recovery and separate method timeouts; see [[analytical-xi-minus0p85-cluster]].
 The results and numerical comparison documented below remain the established $\xi=-0.5$ dataset and have not been overwritten.

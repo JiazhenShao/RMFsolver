@@ -1,0 +1,54 @@
+{
+  "U_bag_one_fourth_MeV": 189.15659574301367,
+  "T_0minus_MeV": 10.0,
+  "rows": [
+    {
+      "nB_0minus_over_n0": 3.5,
+      "T_0plus_MeV": 2.0,
+      "a_0plus": 0.5142056478058201,
+      "T_inf_MeV": 32.084772848987576,
+      "speed_m_s": 150.6205524645555,
+      "conservation_errors": {
+        "baryon_flux": 0.0,
+        "pressure": 1.1917910731091375e-10,
+        "enthalpy_flux": 2.5604074416207823e-11
+      }
+    },
+    {
+      "nB_0minus_over_n0": 3.5,
+      "T_0plus_MeV": 3.0,
+      "a_0plus": 0.5130160737002365,
+      "T_inf_MeV": 32.084772848987576,
+      "speed_m_s": 141.4124940876321,
+      "conservation_errors": {
+        "baryon_flux": 0.0,
+        "pressure": 9.77544291559372e-11,
+        "enthalpy_flux": 2.1044277431769842e-11
+      }
+    },
+    {
+      "nB_0minus_over_n0": 3.5,
+      "T_0plus_MeV": 4.0,
+      "a_0plus": 0.511344941856083,
+      "T_inf_MeV": 32.084772848987576,
+      "speed_m_s": 133.93803184393587,
+      "conservation_errors": {
+        "baryon_flux": 2.220446049250313e-16,
+        "pressure": 8.235575138018041e-11,
+        "enthalpy_flux": 1.7793100326457534e-11
+      }
+    },
+    {
+      "nB_0minus_over_n0": 3.5,
+      "T_0plus_MeV": 5.0,
+      "a_0plus": 0.5091864273366504,
+      "T_inf_MeV": 32.084772848987576,
+      "speed_m_s": 127.50248111398098,
+      "conservation_errors": {
+        "baryon_flux": 2.220446049250313e-16,
+        "pressure": 7.069910935746539e-11,
+        "enthalpy_flux": 1.524125270435661e-11
+      }
+    }
+  ]
+}

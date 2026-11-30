@@ -1,0 +1,255 @@
+{
+  "constants": {
+    "n0": 1229360.5098323745,
+    "h_D": 1.813174518048292,
+    "alpha_s": 0.4,
+    "c": 299792458.0,
+    "iso_unrounded_m_s": 98.2972673626914,
+    "adb_unrounded_m_s": 81.76011427319187
+  },
+  "isothermal": {
+    "lowT": {
+      "accepted": 1400,
+      "formula_max_rel_error": 8.881784197001252e-16,
+      "exact_ceiling_max_MeV_residual": 1.5620571502950042e-10,
+      "taylor_error": {
+        "min": 4.4776675101054764e-07,
+        "median": 0.020378344526361336,
+        "p95": 0.07046939815309723,
+        "max": 0.07101153869325483
+      },
+      "taylor_above_one": 360,
+      "density_drift": {
+        "min": 1.337775092036253e-06,
+        "median": 0.05262427789928348,
+        "p95": 0.12727057045292994,
+        "max": 0.12731890452409944
+      },
+      "mu_drift": {
+        "min": 1.3434881112051045e-06,
+        "median": 0.061325680916087144,
+        "p95": 0.3578918791083324,
+        "max": 0.37712853928822776
+      },
+      "xi0_over_numerical": {
+        "min": 0.4164166928235088,
+        "median": 0.8724423783115949,
+        "p95": 1.1407216634149104,
+        "max": 1.2003408658904395
+      },
+      "matched_points": 1314,
+      "samples": [
+        {
+          "x": 3.0053271777962998,
+          "T": 10.0,
+          "a_0plus": 0.15530336415432344,
+          "muB_0minus": 1191.5259749199377,
+          "muB_0plus": 1185.1068154247885,
+          "muB_inf": 1188.3222536980263,
+          "nB_0plus": 6319794.247438067,
+          "nB_inf": 6336690.312492105,
+          "I2": 7.674082572004309e-16,
+          "lambda_n": 0.5830536714450417,
+          "cached_xi0": 21.917449672890378,
+          "direct_xi0": 21.917449672890378,
+          "direct_success": true,
+          "direct_message": "Slow analytical integrated speed evaluated",
+          "taylor_a_inf": 0.15544425680505455,
+          "taylor_a_0plus": 0.22032808794842493
+        },
+        {
+          "x": 3.4216244081785976,
+          "T": 10.0,
+          "a_0plus": 0.4848054413648659,
+          "muB_0minus": 1264.1943885451242,
+          "muB_0plus": 1197.0161180301197,
+          "muB_inf": 1231.291527548062,
+          "nB_0plus": 6864258.555783555,
+          "nB_inf": 7046220.869283532,
+          "I2": 1.98843263774375e-14,
+          "lambda_n": 0.5969738963520527,
+          "cached_xi0": 139.52440115738997,
+          "direct_xi0": 139.52440115738997,
+          "direct_success": true,
+          "direct_message": "Slow analytical integrated speed evaluated",
+          "taylor_a_inf": 0.4894549987693603,
+          "taylor_a_0plus": 0.7092378713776651
+        },
+        {
+          "x": 4.792380045223343,
+          "T": 0.1193776641714437,
+          "a_0plus": 0.9084107706281825,
+          "muB_0minus": 1534.249857479799,
+          "muB_0plus": 1211.3693644873536,
+          "muB_inf": 1394.180469353699,
+          "nB_0plus": 9240951.697378486,
+          "nB_inf": 10169363.163331969,
+          "I2": 2.8517880141072916e-10,
+          "lambda_n": 0.5793443189195645,
+          "cached_xi0": 40835.26378757073,
+          "direct_xi0": 40835.26378757073,
+          "direct_success": true,
+          "direct_message": "Slow analytical integrated speed evaluated",
+          "taylor_a_inf": 0.9508965657742403,
+          "taylor_a_0plus": 1.5488299589582648
+        }
+      ]
+    },
+    "highT": {
+      "accepted": 2291,
+      "formula_max_rel_error": 8.881784197001252e-16,
+      "exact_ceiling_max_MeV_residual": 1.439275365555659e-10,
+      "taylor_error": {
+        "min": 0.00019830972202150576,
+        "median": 0.04281983729332839,
+        "p95": 0.08405697906354459,
+        "max": 0.08533557327466768
+      },
+      "taylor_above_one": 868,
+      "density_drift": {
+        "min": 0.00037003478051245153,
+        "median": 0.07326500469645958,
+        "p95": 0.12444251452184174,
+        "max": 0.13189743780780283
+      },
+      "mu_drift": {
+        "min": 0.0005797572374488524,
+        "median": 0.14263849857296584,
+        "p95": 0.3693709825592576,
+        "max": 0.3807136094607213
+      },
+      "xi0_over_numerical": {
+        "min": 0.4937849460793436,
+        "median": 1.346224491159769,
+        "p95": 2.184661362734795,
+        "max": 2.598568048686715
+      },
+      "matched_points": 2282,
+      "samples": [
+        {
+          "x": 2.4718709321159524,
+          "T": 36.22456713526202,
+          "a_0plus": 0.15011345106248747,
+          "muB_0minus": 1105.6966438645047,
+          "muB_0plus": 1099.8108816280699,
+          "muB_inf": 1102.7592079551048,
+          "nB_0plus": 5501798.6158621,
+          "nB_inf": 5514793.532073884,
+          "I2": 6.999138718484645e-16,
+          "lambda_n": 0.5510306943808865,
+          "cached_xi0": 22.080135393224907,
+          "direct_xi0": 22.080135393224904,
+          "direct_success": true,
+          "direct_message": "Slow analytical integrated speed evaluated",
+          "taylor_a_inf": 0.15025156927013905,
+          "taylor_a_0plus": 0.21293726006588795
+        },
+        {
+          "x": 1.958909539000525,
+          "T": 58.39693042347746,
+          "a_0plus": 0.4999547979483325,
+          "muB_0minus": 1028.589095765634,
+          "muB_0plus": 959.5699192647467,
+          "muB_inf": 995.0075251738299,
+          "nB_0plus": 4714729.848885809,
+          "nB_inf": 4827770.4492916055,
+          "I2": 5.6797218716617e-15,
+          "lambda_n": 0.49882364020322273,
+          "cached_xi0": 90.5831827018547,
+          "direct_xi0": 90.58318270185468,
+          "direct_success": true,
+          "direct_message": "Slow analytical integrated speed evaluated",
+          "taylor_a_inf": 0.506269143394892,
+          "taylor_a_0plus": 0.7351967955160885
+        },
+        {
+          "x": 1.2461086679999986,
+          "T": 87.29223024454642,
+          "a_0plus": 0.8999645146778164,
+          "muB_0minus": 906.8085160649697,
+          "muB_0plus": 638.90457027989,
+          "muB_inf": 786.8438752534237,
+          "nB_0plus": 3520480.8449010253,
+          "nB_inf": 3826675.452781943,
+          "I2": 4.6676905709508675e-15,
+          "lambda_n": 0.40032576744529924,
+          "cached_xi0": 228.76845715551417,
+          "direct_xi0": 228.76845715551417,
+          "direct_success": true,
+          "direct_message": "Slow analytical integrated speed evaluated",
+          "taylor_a_inf": 0.9457295613687924,
+          "taylor_a_0plus": 1.4847368753248977
+        }
+      ]
+    }
+  },
+  "adiabatic": [
+    {
+      "x": 3.045965415575427,
+      "T": 0.0,
+      "a_0plus": 0.1553532435661115,
+      "full_analytic_xi0": 36.64841718909411,
+      "cached_xi0": 36.648417189094104,
+      "cache_relative_error": -2.220446049250313e-16,
+      "independent_integral_relative_error": -7.771561172376096e-16,
+      "second_order_density_relative_difference": 2.8459195535956994e-05,
+      "semi_success": true,
+      "semi_message": "Slow analytical integrated speed evaluated",
+      "semi_xi0": 33.24062606240617,
+      "semi_a_0plus": 0.15531599832307605,
+      "analytic_over_semi": 1.1025188611156158,
+      "quadratic_endpoint_residuals": {
+        "quartic": 0.0,
+        "pressure": 1.8679935341557953e-18,
+        "heat": 7.409935818244647e-19,
+        "A_adb": -2.220446049250313e-16
+      },
+      "unexpanded_quadratic_ratio_ceiling": 0.1561932420369101
+    },
+    {
+      "x": 2.899218423847529,
+      "T": 48.5355819427702,
+      "a_0plus": 0.5012933408228066,
+      "full_analytic_xi0": 182.2563934474355,
+      "cached_xi0": 182.25639344743544,
+      "cache_relative_error": -3.3306690738754696e-16,
+      "independent_integral_relative_error": -4.440892098500626e-16,
+      "second_order_density_relative_difference": 0.002805177295697403,
+      "semi_success": true,
+      "semi_message": "Slow analytical integrated speed evaluated",
+      "semi_xi0": 160.19664793188556,
+      "semi_a_0plus": 0.4992654287000849,
+      "analytic_over_semi": 1.1377041642277657,
+      "quadratic_endpoint_residuals": {
+        "quartic": 0.0,
+        "pressure": 0.0,
+        "heat": 0.0,
+        "A_adb": 0.0
+      },
+      "unexpanded_quadratic_ratio_ceiling": 0.5320333225195548
+    },
+    {
+      "x": 1.0000000000000002,
+      "T": 97.7615219356097,
+      "a_0plus": 0.8905267320443352,
+      "full_analytic_xi0": 1302.1370782541014,
+      "cached_xi0": 1302.1370782541019,
+      "cache_relative_error": 4.440892098500626e-16,
+      "independent_integral_relative_error": -5.551115123125783e-16,
+      "second_order_density_relative_difference": 0.022963494485780167,
+      "semi_success": true,
+      "semi_message": "Slow analytical integrated speed evaluated",
+      "semi_xi0": 1000.1752491555791,
+      "semi_a_0plus": 0.8684750076263676,
+      "analytic_over_semi": 1.301908919815263,
+      "quadratic_endpoint_residuals": {
+        "quartic": 0.0,
+        "pressure": -1.2078135958838965e-16,
+        "heat": 2.3483540147954615e-17,
+        "A_adb": 4.440892098500626e-16
+      },
+      "unexpanded_quadratic_ratio_ceiling": 1.1244905257205116
+    }
+  ],
+  "adiabatic_cache_log_factor_max_abs_error": 8.881784197001252e-16
+}

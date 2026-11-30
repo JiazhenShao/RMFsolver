@@ -1,0 +1,68 @@
+[
+  {
+    "id": "outer-continued",
+    "T": 0.01,
+    "density": 5.2,
+    "continuation_from": [
+      0.01,
+      5.1
+    ],
+    "source_nodes": 622,
+    "warnings": [
+      "lsoda: Repeated convergence failures (perhaps bad Jacobian or tolerances)."
+    ],
+    "solver_success": false,
+    "success": false,
+    "status": "bvp_failed",
+    "message": "The maximum number of mesh nodes is exceeded.",
+    "solution_method": "collocation",
+    "initial_guess_used": "continuation",
+    "tail_rate_slope": "direct",
+    "shooting_flux_change": null,
+    "shooting_mismatch": null,
+    "bvp_nodes": 16768,
+    "bvp_max_rms_residual": 1388059468.3078213,
+    "closure_error_max": null,
+    "constitutive_residual_norm": null,
+    "reaction_residual_norm": null,
+    "diffusion_integral_residual_norm": null,
+    "a_monotone_nonincreasing": null,
+    "conservation_errors": null,
+    "path_nodes": 131,
+    "a_0plus": 0.985003408244825,
+    "speed_m_s": 1510256.3742337273,
+    "seconds": 7.039048915961757
+  },
+  {
+    "id": "outer-table",
+    "T": 0.01,
+    "density": 5.2,
+    "options": {
+      "path_rtol": 1e-08
+    },
+    "warnings": [
+      "lsoda: Repeated convergence failures (perhaps bad Jacobian or tolerances)."
+    ],
+    "solver_success": false,
+    "success": false,
+    "status": "bvp_failed",
+    "message": "Backward shooting failed: f(a) and f(b) must have different signs",
+    "solution_method": null,
+    "initial_guess_used": null,
+    "tail_rate_slope": "direct",
+    "shooting_flux_change": null,
+    "shooting_mismatch": null,
+    "bvp_nodes": null,
+    "bvp_max_rms_residual": NaN,
+    "closure_error_max": null,
+    "constitutive_residual_norm": null,
+    "reaction_residual_norm": null,
+    "diffusion_integral_residual_norm": null,
+    "a_monotone_nonincreasing": null,
+    "conservation_errors": null,
+    "path_nodes": 211,
+    "a_0plus": 0.985003408244825,
+    "speed_m_s": NaN,
+    "seconds": 1.7475367919541895
+  }
+]

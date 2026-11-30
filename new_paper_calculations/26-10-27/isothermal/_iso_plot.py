@@ -24,6 +24,7 @@ LINEAR_REFERENCE_STYLE = dict(
     velocity_contour_line_style="-",
     velocity_contour_line_width=1.8,
     contour_label_font_size=16,
+    contour_label_color="0.10",
     contour_label_format="%g",
     contour_label_inline=True,
     contour_label_inline_spacing=4,
@@ -35,6 +36,8 @@ LINEAR_REFERENCE_STYLE = dict(
                                     1000.0: 45.0, 2000.0: 30.0, 5000.0: 15.0},
     contour_zorder=3,
     excluded_region_color="0.72",
+    inner_region_color="#dceaf3",
+    outer_region_color="#f4dcc8",
     excluded_region_alpha=1.0,
     excluded_region_zorder=0,
     outer_region_text="$udd$ quark\nmatter favored",
@@ -96,13 +99,14 @@ LOG_REFERENCE_STYLE = dict(
     analytical_zorder=4, numerical_zorder=3, numerical_split_temperature=20., numerical_marker='o',
     marker_size=19., marker_edge_color='white', marker_edge_width=.35, marker_alpha=1., marker_zorder=5,
     isolated_analytical_marker='x', isolated_analytical_size=15., label_curves=True,
-    contour_label_font_size=16, contour_label_format='%g', contour_label_inline=True,
+    contour_label_font_size=16, contour_label_color='0.10', contour_label_format='%g', contour_label_inline=True,
     contour_label_inline_spacing=4, contour_label_background_color='white',
     contour_label_background_alpha=.92, contour_label_background_pad=.12,
     contour_label_background_style='round', contour_label_edge_color='none', contour_label_zorder=6,
     label_temperatures={1e2: 5., 3e2: 2., 1e3: 1., 3e3: .5, 1e4: .2, 3e4: .1, 1e5: .04, 3e5: .02,
                         1e6: .016},
     excluded_region_color='0.72', excluded_region_alpha=1., excluded_region_zorder=0,
+    inner_region_color='#dceaf3', outer_region_color='#f4dcc8',
     inner_region_text='Quark matter\nnot favored', inner_region_position=(1.12, 0.3),
     inner_region_rotation=0, inner_region_alignment='left', inner_region_vertical_alignment='baseline',
     outer_region_text='$udd$ quark matter favored', outer_region_position=(5.55, 0.316),
@@ -142,8 +146,9 @@ def draw_log_reference(axis, curves, numerical_lines, analytic_lines, xi, style=
     """Log-T contours in the 26-10-02 cell 8 style: numerical solid, analytic dashed (none if
     analytic_lines is empty), an optional method legend, and inline speed labels (label_curves)
     and/or a speed legend."""
-    for polygon in gray_polygons(curves, style["x_limits"], style["y_limits"]).values():
-        axis.fill(polygon[:, 0], polygon[:, 1], color=style["excluded_region_color"],
+    region_colors = {"lower": style["inner_region_color"], "upper": style["outer_region_color"]}
+    for name, polygon in gray_polygons(curves, style["x_limits"], style["y_limits"]).items():
+        axis.fill(polygon[:, 0], polygon[:, 1], color=region_colors[name],
                   alpha=style["excluded_region_alpha"], zorder=style["excluded_region_zorder"])
     colors = dict(zip(style["contour_levels"], style["contour_colors"]))
     analytic_set = _line_set(axis, analytic_lines, colors, style["analytical_line_style"], style["line_width"],
@@ -263,8 +268,11 @@ def _label_log_contours(axis, numerical_set, analytic_set, style):
         if not levels:
             continue
         for text in axis.clabel(contour_set, levels, inline=style["contour_label_inline"], fmt=formats,
+                                colors=style["contour_label_color"],
                                 fontsize=style["contour_label_font_size"],
                                 inline_spacing=style["contour_label_inline_spacing"], manual=positions):
+            if style.get("label_font_family"):
+                text.set_fontfamily(style["label_font_family"])
             text.set_bbox(dict(boxstyle=f"{style['contour_label_background_style']},"
                                         f"pad={style['contour_label_background_pad']}",
                                facecolor=style["contour_label_background_color"],
@@ -375,6 +383,45 @@ def coverage(payload, levels):
     return report
 
 
+def clip_temperature_segments(segments, threshold, above):
+    """Clip open polylines at a temperature, without bridging separate runs."""
+    clipped = []
+    for segment in segments:
+        run = []
+        for start, end in zip(segment[:-1], segment[1:]):
+            start_inside = start[1] >= threshold if above else start[1] <= threshold
+            end_inside = end[1] >= threshold if above else end[1] <= threshold
+            if start_inside and not run:
+                run.append(start)
+            if start_inside != end_inside:
+                fraction = (threshold - start[1]) / (end[1] - start[1])
+                crossing = start + fraction * (end - start)
+                run.append(crossing)
+            if end_inside:
+                run.append(end)
+            elif run:
+                if len(run) > 1:
+                    clipped.append(np.asarray(run))
+                run = []
+        if len(run) > 1:
+            clipped.append(np.asarray(run))
+    return clipped
+
+
+def full_temperature_contour_lines(low_payload, high_payload, levels, upsample=8,
+                                   split_temperature=10.0):
+    """Use row-mesh contours below the join and polar-mesh contours above it.
+
+    Each mesh retains its own interpolation and failure masks. The join is clipped,
+    not extrapolated or artificially connected across independent mesh endpoints.
+    """
+    low = contour_lines(*contour_arrays(low_payload, upsample, "logit"), levels, log_T=True)
+    high = contour_lines(*contour_arrays(high_payload, upsample), levels)
+    return {level: clip_temperature_segments(low[level], split_temperature, above=False)
+                   + clip_temperature_segments(high[level], split_temperature, above=True)
+            for level in levels}
+
+
 def gray_polygons(curves, x_limits, T_limits):
     """Lower (PNM stable) and upper (udd favored) regions, closed as in the reference cell."""
     x_in, T_in = curves["inner"]
@@ -398,8 +445,9 @@ def new_axes(style=LINEAR_REFERENCE_STYLE):
 
 
 def draw_background(axis, curves, style=LINEAR_REFERENCE_STYLE):
-    for polygon in gray_polygons(curves, style["x_limits"], style["y_limits_mev"]).values():
-        axis.fill(polygon[:, 0], polygon[:, 1], color=style["excluded_region_color"],
+    region_colors = {"lower": style["inner_region_color"], "upper": style["outer_region_color"]}
+    for name, polygon in gray_polygons(curves, style["x_limits"], style["y_limits_mev"]).items():
+        axis.fill(polygon[:, 0], polygon[:, 1], color=region_colors[name],
                   alpha=style["excluded_region_alpha"], zorder=style["excluded_region_zorder"])
     for text, position in ((style["outer_region_text"], style["outer_region_text_position"]),
                            (style["inner_region_text"], style["inner_region_text_position"])):
@@ -435,8 +483,12 @@ def draw_contours(axis, payload, T_range=(-np.inf, np.inf), style=LINEAR_REFEREN
                 positions.append((float(np.interp(target, segment[order, 1], segment[order, 0])), target))
         formats = {np.log10(level): style["contour_label_format"] % level for level in levels}
         labels = axis.clabel(contours, contours.levels, inline=style["contour_label_inline"], fmt=formats,
+                             colors=style["contour_label_color"],
                              fontsize=style["contour_label_font_size"],
                              inline_spacing=style["contour_label_inline_spacing"], manual=positions)
+        if style.get("label_font_family"):
+            for text in labels:
+                text.set_fontfamily(style["label_font_family"])
         if style.get("contour_label_background_color"):
             for text in labels:
                 text.set_bbox(dict(boxstyle=f"{style['contour_label_background_style']},"

@@ -1,0 +1,64 @@
+{
+  "highT": {
+    "saved_xi": 0.7406229826678367,
+    "refitted_xi": 0.7406229826678367,
+    "summary": {
+      "-0.85": {
+        "count": 548,
+        "scaled_radial_rms": 0.2876765667557243,
+        "density_coordinate_rms": 0.19233221617256688
+      },
+      "-0.57": {
+        "count": 549,
+        "scaled_radial_rms": 0.2098201919553065,
+        "density_coordinate_rms": 0.1280057801215736
+      },
+      "0.0": {
+        "count": 550,
+        "scaled_radial_rms": 0.11537367704095941,
+        "density_coordinate_rms": 0.06397052830484805
+      },
+      "0.74": {
+        "count": 550,
+        "scaled_radial_rms": 0.0777106564840068,
+        "density_coordinate_rms": 0.06114483448559654
+      },
+      "0.7406229826678367": {
+        "count": 550,
+        "scaled_radial_rms": 0.07771063147187014,
+        "density_coordinate_rms": 0.0611664441450784
+      }
+    }
+  },
+  "lowT": {
+    "saved_xi": -0.5658849334517451,
+    "refitted_xi": -0.5658849334517451,
+    "summary": {
+      "-0.85": {
+        "count": 331,
+        "scaled_radial_rms": 0.09203950392163855,
+        "density_coordinate_rms": 0.09203950392163854
+      },
+      "-0.57": {
+        "count": 327,
+        "scaled_radial_rms": 0.031204406135715415,
+        "density_coordinate_rms": 0.03120440613571541
+      },
+      "0.0": {
+        "count": 321,
+        "scaled_radial_rms": 0.10037733391393709,
+        "density_coordinate_rms": 0.10037733391393709
+      },
+      "0.74": {
+        "count": 315,
+        "scaled_radial_rms": 0.1737413325624389,
+        "density_coordinate_rms": 0.1737413325624389
+      },
+      "-0.5658849334517451": {
+        "count": 327,
+        "scaled_radial_rms": 0.031184913034436407,
+        "density_coordinate_rms": 0.031184913034436407
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "adiabatic": {
+    "controls": {
+      "tail_eps": 1e-09,
+      "n_mesh": 600,
+      "tol_bvp": 1e-06,
+      "max_nodes": 50000,
+      "path_rtol": 1e-06
+    },
+    "success": true,
+    "relative_flux_change": 1.4519274671442872e-11,
+    "max_visible_composition_difference": 3.613215718289986e-08,
+    "conservation_errors": {
+      "baryon_flux": 2.220446049250313e-16,
+      "pressure": 7.07129815938066e-11,
+      "enthalpy_flux": 1.524125270435661e-11
+    },
+    "bvp_max_rms_residual": 3.287264510766593e-08,
+    "microphysics_samples_checked": 9
+  },
+  "isothermal": {
+    "controls": {
+      "tail_eps": 1e-09,
+      "n_mesh": 600,
+      "tol_bvp": 1e-06,
+      "max_nodes": 50000,
+      "path_rtol": 1e-06
+    },
+    "success": true,
+    "relative_flux_change": 8.685607788549987e-12,
+    "max_visible_composition_difference": 4.8806064616851996e-08,
+    "conservation_errors": {
+      "baryon_flux": 2.220446049250313e-16,
+      "pressure": 1.951988228413547e-12,
+      "temperature": 0.0
+    },
+    "bvp_max_rms_residual": 1.541271575382354e-08,
+    "microphysics_samples_checked": 9
+  }
+}

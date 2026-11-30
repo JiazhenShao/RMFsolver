@@ -1,0 +1,13 @@
+{
+  "success": false,
+  "message": "Backward shooting failed: f(a) and f(b) must have different signs",
+  "errors": [
+    {
+      "jB": 35993.60169819526,
+      "z_start": 1e-12,
+      "rtol": 1e-12,
+      "exception": "ValueError('f(a) and f(b) must have different signs')",
+      "traceback": "Traceback (most recent call last):\n  File \"<stdin>\", line 7, in observe\n  File \"/Users/janshao/NSM_related/RMFsolver/phase_velocity.py\", line 10090, in _slow_front_shoot\n    sol = solve_ivp(rhs, (0.0, 200.0 / lam), start, method=\"LSODA\", events=(interface, fell_back),\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/janshao/NSM_related/local_analysis_results/26-10-02/runtime/scipy-1.18.1-cpython-312-darwin-arm64/scipy/integrate/_ivp/ivp.py\", line 686, in solve_ivp\n    root_indices, roots, terminate = handle_events(\n                                     ^^^^^^^^^^^^^^\n  File \"/Users/janshao/NSM_related/local_analysis_results/26-10-02/runtime/scipy-1.18.1-cpython-312-darwin-arm64/scipy/integrate/_ivp/ivp.py\", line 111, in handle_events\n    roots = [solve_event_equation(events[event_index], sol, t_old, t)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/janshao/NSM_related/local_analysis_results/26-10-02/runtime/scipy-1.18.1-cpython-312-darwin-arm64/scipy/integrate/_ivp/ivp.py\", line 76, in solve_event_equation\n    return brentq(lambda t: event(t, sol(t)), t_old, t,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/janshao/NSM_related/local_analysis_results/26-10-02/runtime/scipy-1.18.1-cpython-312-darwin-arm64/scipy/optimize/_zeros_py.py\", line 858, in brentq\n    r = _zeros._brentq(f, a, b, xtol, rtol, maxiter, args, full_output, disp)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: f(a) and f(b) must have different signs\n"
+    }
+  ]
+}

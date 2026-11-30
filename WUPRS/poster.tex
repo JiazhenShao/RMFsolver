@@ -15,7 +15,8 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{enumitem}
-\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathmorphing}
+\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathmorphing,
+  decorations.markings}
 
 \graphicspath{{figures/}}
 \setlist[itemize]{leftmargin=1.2em, itemsep=0.35em, topsep=0.3em}
@@ -29,6 +30,7 @@
 \definecolor{uq}{HTML}{D1495B}
 \definecolor{dq}{HTML}{2E86AB}
 \definecolor{sq}{HTML}{E9A23B}
+\colorlet{sdark}{sq!72!black}         % strangeness curve and diffusion arrows
 
 \definecolorstyle{WUPRS}{
   \colorlet{colorOne}{wured}\colorlet{colorTwo}{ink}\colorlet{colorThree}{paper}
@@ -86,6 +88,26 @@
 \newcommand{\quarkball}[3]{% node name, color, letter
   \node[circle, fill=#2, text=white, minimum size=1.9cm, inner sep=0pt,
         font=\Large\bfseries] (#1) {#3};}
+\tikzset{
+  qball/.style={circle, fill=#1, text=white, inner sep=0pt,
+    minimum size=1.15cm, font=\large\bfseries},
+  qbig/.style={circle, fill=#1, text=white, inner sep=0pt,
+    minimum size=1.4cm, font=\Large\bfseries},
+  fermion/.style={ink, line width=0.8mm, postaction={decorate},
+    decoration={markings, mark=at position 0.55 with
+      {\arrow{Latex[length=5mm, width=4mm]}}}},
+  diffuse/.style={sdark, line width=1mm, dash pattern=on 4mm off 2.5mm,
+    -{Latex[length=6mm, width=5mm]}},
+}
+\newcommand{\neutronicon}[1]{% centre coordinate: a bound u d d
+  \begin{scope}[shift={#1}]
+    \draw[ink!75, line width=0.7mm, fill=white] (0,0) circle (1.45cm);
+    \node[qball=uq] at (0,0.52) {u};
+    \node[qball=dq] at (-0.58,-0.45) {d};
+    \node[qball=dq] at (0.58,-0.45) {d};
+  \end{scope}}
+% Schematic strangeness profile on the quark side (height in cm vs x in cm)
+\newcommand{\sprofile}[1]{12.0*(1-0.63*exp(-(#1)/4.2))}
 
 % ---- Title ----------------------------------------------------------------
 \title{How Fast does Neutron Star Merger Material Burn?}
@@ -112,15 +134,15 @@ Deep inside, neutrons may dissolve into \hl{free quarks}.
 \vspace{0.3em}
 \begin{center}
 \begin{tikzpicture}
-  \fill[nuclear] (0,0) circle (5.6cm);
-  \fill[quark]   (0,0) circle (2.7cm);
-  \draw[wured, line width=1.5mm, dashed] (0,0) circle (2.7cm);
-  \node[font=\large\bfseries, align=center] at (0,0) {quark\\matter};
-  \node[font=\large\bfseries, align=center] at (0,-4.2) {nuclear matter};
+  \fill[nuclear] (0,0) circle (6.6cm);
+  \fill[quark]   (0,0) circle (3.2cm);
+  \draw[wured, line width=1.5mm, dashed] (0,0) circle (3.2cm);
+  \node[font=\Large\bfseries, align=center] at (0,0) {quark\\matter};
+  \node[font=\Large\bfseries, align=center] at (0,-4.95) {nuclear matter};
   \foreach \a in {20, 60, 100, 140}
-    \draw[-{Latex[length=7mm]}, line width=1.4mm, wured]
-      (\a:2.8cm) -- (\a:4.5cm);
-  \node[font=\Large\bfseries, wured] at (0,4.95) {speed $u$ = ?};
+    \draw[-{Latex[length=8mm]}, line width=1.6mm, wured]
+      (\a:3.3cm) -- (\a:5.3cm);
+  \node[font=\Large\bfseries, wured] at (0,5.85) {speed $u$ = ?};
 \end{tikzpicture}
 \end{center}
 
@@ -136,23 +158,21 @@ boundary sweeping ${\sim}1$\,km per ms, i.e.\ ${\sim}10^6$\,m/s.
 \block{The bottleneck: strangeness}{
 \begin{center}
 \begin{tikzpicture}[font=\large]
-  % neutron
+  % neutron: u d d, bound
   \draw[ink, line width=0.8mm] (0,0) circle (2.1cm);
   \begin{scope}[shift={(0,0.75)}]\quarkball{n1}{uq}{u}\end{scope}
   \begin{scope}[shift={(-0.8,-0.55)}]\quarkball{n2}{dq}{d}\end{scope}
   \begin{scope}[shift={(0.8,-0.55)}]\quarkball{n3}{dq}{d}\end{scope}
-  \node[below=0.2cm, font=\large\bfseries] at (0,-2.1) {neutron};
+  \node[font=\large\bfseries] at (0,-3.0) {neutron};
   % arrow 1
   \draw[-{Latex[length=8mm]}, line width=1.2mm] (2.5,0) -- (5.6,0)
     node[midway, above, align=center, font=\large] {strong\\force};
-  % deconfined udd
-  \begin{scope}[shift={(8.3,0)}]
-    \begin{scope}[shift={(-1.1,1.0)}]\quarkball{a1}{uq}{u}\end{scope}
-    \begin{scope}[shift={(1.0,1.2)}]\quarkball{a2}{dq}{d}\end{scope}
-    \begin{scope}[shift={(0,-0.2)}]\quarkball{a3}{dq}{d}\end{scope}
-    \begin{scope}[shift={(-1.2,-1.3)}]\quarkball{a4}{dq}{d}\end{scope}
-    \begin{scope}[shift={(1.1,-1.2)}]\quarkball{a5}{uq}{u}\end{scope}
-    \node[font=\large\bfseries, align=center] at (0,-3.3) {free quarks,\\no $s$};
+  % free quarks: the same u d d, unbound
+  \begin{scope}[shift={(8.25,0)}]
+    \begin{scope}[shift={(-1.15,1.0)}]\quarkball{a1}{uq}{u}\end{scope}
+    \begin{scope}[shift={(1.15,0.8)}]\quarkball{a2}{dq}{d}\end{scope}
+    \begin{scope}[shift={(0,-0.95)}]\quarkball{a3}{dq}{d}\end{scope}
+    \node[font=\large\bfseries, align=center] at (0,-3.4) {free quarks,\\no $s$};
   \end{scope}
   % arrow 2
   \draw[-{Latex[length=8mm]}, line width=1.2mm, wured,
@@ -161,104 +181,133 @@ boundary sweeping ${\sim}1$\,km per ms, i.e.\ ${\sim}10^6$\,m/s.
     (10.9,0) -- (14.3,0)
     node[midway, above=3mm, align=center, font=\large, wured]
       {weak force\\\textbf{slow}};
-  % equilibrium uds
-  \begin{scope}[shift={(17.1,0)}]
-    \begin{scope}[shift={(-1.1,1.1)}]\quarkball{b1}{uq}{u}\end{scope}
-    \begin{scope}[shift={(1.0,1.2)}]\quarkball{b2}{dq}{d}\end{scope}
-    \begin{scope}[shift={(0,-0.15)}]\quarkball{b3}{sq}{s}\end{scope}
-    \begin{scope}[shift={(-1.2,-1.3)}]\quarkball{b4}{sq}{s}\end{scope}
-    \begin{scope}[shift={(1.1,-1.25)}]\quarkball{b5}{uq}{u}\end{scope}
-    \begin{scope}[shift={(-2.6,0)}]\quarkball{b6}{dq}{d}\end{scope}
-    \node[font=\large\bfseries, align=center] at (0,-3.3) {quark matter\\with $u,d,s$};
+  % one d has become an s
+  \begin{scope}[shift={(17.0,0)}]
+    \begin{scope}[shift={(-1.15,1.0)}]\quarkball{b1}{uq}{u}\end{scope}
+    \begin{scope}[shift={(1.15,0.8)}]\quarkball{b2}{dq}{d}\end{scope}
+    \begin{scope}[shift={(0,-0.95)}]\quarkball{b3}{sq}{s}\end{scope}
+    \node[font=\large\bfseries, align=center] at (0,-3.4) {strange\\quark matter};
   \end{scope}
 \end{tikzpicture}
 \end{center}
 
-\vspace{-0.4em}
-\begin{gather*}
-  d\,u \;\leftrightarrow\; u\,s \\[0.2em]
-  y_K \equiv \frac{n_K}{n_B}, \qquad n_K \equiv \frac{n_d-n_s}{2},
-  \qquad \mu_K \equiv \mu_d-\mu_s \\[0.2em]
-  \Gamma_K = \mathcal{C}_K \Bigl(\frac{\mu_B}{3}\Bigr)^{\!5}
-  \mu_K\bigl(\mu_K^2+4\pi^2T^2\bigr) \\[0.2em]
-  D_K^{-1} = \frac{8N_f\alpha_s^2}{\pi}
-  \Bigl(h_D\frac{T^{5/3}}{q_D^{2/3}} + \frac{\pi^3T^2}{12\,q_D}\Bigr)
-\end{gather*}
-Neutron matter has $y_K=1$; equilibrated quark matter has $\mu_K=0$.
-$\Gamma_K$: weak rate; $D_K$: diffusion by gluon exchange.
+A neutron is one $u$ and two $d$ quarks, so freshly freed quarks have
+\hl{no strange quarks}. Quark matter is most stable with equal numbers of
+$u$, $d$ and $s$, but only the \hl{weak force} turns $d$ into $s$, and it is
+slow.
 
 \vspace{0.2em}
 \begin{center}
 \includegraphics[width=0.99\linewidth]{pressure_mu_pos.pdf}
 \end{center}
-\figcap{Highest pressure wins. For $p_\beta<P<p_{\text{2-flav}}$, quark
-matter is favored only once it has strange quarks.}
+\figcap{Highest pressure wins. Between $p_\beta$ and $p_{\text{2-flav}}$,
+quark matter beats nuclear matter only once it has enough strange quarks.}
+
+\vspace{0.6em}
+\begin{tikzpicture}
+  \node[fill=paper, rounded corners=4mm, inner sep=7mm,
+        text width=\linewidth-14mm, align=left] {%
+    {\large\bfseries\color{wured} Like a flame.}
+    A flame spreads because heat diffuses forward and ignites fresh fuel.
+    The phase boundary is a very slow flame, and strange quarks play the
+    role of heat.};
+\end{tikzpicture}
 }
 
 % ===========================================================================
 \column{0.355}
 
-\block{Relativistic hydrodynamics of the front}{
-Rest frame of a steady planar boundary at $x=0$: neutron matter flows in at
-$u(0^-)$ and deconfines; weak reactions make strangeness behind it.
-\begin{gather*}
-  \partial_\mu J_B^\mu = 0, \qquad
-  \partial_\mu T^{\mu\nu} = -Q^\nu, \qquad
-  \partial_\mu J_K^\mu = -\Gamma_K \\[0.2em]
-  T^{\mu\nu} = (P+\varepsilon)U^\mu U^\nu - P g^{\mu\nu}
-    + U^\mu q_{\rm th}^\nu + q_{\rm th}^\mu U^\nu \\[0.2em]
-  J_B^\mu = n_B U^\mu, \qquad
-  J_K^\mu = n_K U^\mu + D_K \Delta^{\mu\nu}\partial_\nu n_K
-\end{gather*}
-With $u \sim 10^{-6}c$, $n_B u$ and $P$ are constant across the front, and
-only strangeness must be solved:
-\[
-  \frac{dn_K}{dx} = \frac{u\,n_K - J_K}{D_K}, \qquad
-  \frac{dJ_K}{dx} = -\Gamma_K,
-\]
-with $T$ uniform (\hl{isothermal}) or $(P+\varepsilon)u$ conserved
-(\hl{adiabatic}).
-
-\vspace{0.2em}
+\block{How the boundary moves}{
 \begin{center}
-\includegraphics[width=\linewidth]{profile_poster.pdf}
+\begin{tikzpicture}[font=\large]
+  % ---- the two phases, with strangeness shaded under the curve
+  \begin{scope}
+    \clip (-8.2,0) -- (-8.2,15.4) arc[start angle=180, end angle=90, radius=0.6]
+      -- (19.4,16.0) arc[start angle=90, end angle=0, radius=0.6] -- (20.0,0) -- cycle;
+    \fill[nuclear] (-8.2,0) rectangle (0,16.0);
+    \shade[left color=quark!70, right color=quark!80!sq] (0,0) rectangle (20.0,16.0);
+    \fill[sq, opacity=0.22] (0,0)
+      -- plot[domain=0:20.0, samples=120, smooth] (\x, {\sprofile{\x}})
+      -- (20.0,0) -- cycle;
+  \end{scope}
+  \node[font=\large\bfseries] at (-4.15,15.0) {neutron matter};
+  \node[font=\large\bfseries] at (6.4,15.0) {quark matter};
+  % ---- axis, boundary, and the way the boundary moves
+  \draw[-{Latex[length=7mm, width=5.5mm]}, line width=0.8mm, ink] (-8.2,0) -- (20.5,0);
+  \node[anchor=north east, ink] at (20.5,-0.3) {position};
+  \draw[wured, line width=1.3mm, dash pattern=on 5mm off 3.5mm] (0,0) -- (0,16.0);
+  \draw[-{Latex[length=8mm, width=6.5mm]}, wured, line width=1.3mm]
+    (-0.6,13.3) -- (-7.6,13.3);
+  \node[wured, font=\large\bfseries, anchor=north] at (-4.25,12.9) {boundary moves};
+  % ---- neutron side: bound u d d, no strangeness
+  \neutronicon{(-5.6,9.4)}
+  \neutronicon{(-2.4,6.1)}
+  \neutronicon{(-5.4,2.7)}
+  % ---- strangeness profile and the minimum needed at the boundary
+  \draw[sdark, line width=2.4mm, line cap=round]
+    plot[domain=0:19.9, samples=120, smooth] (\x, {\sprofile{\x}});
+  \node[sdark, font=\Large\bfseries, anchor=south east] at (19.9,12.2) {strangeness};
+  \fill[wured] (0,{\sprofile{0}}) circle (0.42);
+  \draw[white, line width=0.7mm] (0,{\sprofile{0}}) circle (0.42);
+  \node[wured, font=\large\bfseries, align=left, anchor=north west] (minlab)
+    at (2.0,-0.45) {minimum strangeness\\needed};
+  \draw[-{Latex[length=6mm, width=5mm]}, wured, line width=0.9mm]
+    (minlab.west) to[out=180, in=-55] (0.3,{\sprofile{0}-0.52});
+  % ---- weak creation of an s quark: u d -> s u by W exchange
+  \coordinate (A) at (8.2,4.55);
+  \coordinate (B) at (13.6,4.55);
+  \node[qbig=uq] (ui) at (6.9,1.4) {u};
+  \node[qbig=sq] (so) at (6.9,7.7) {s};
+  \node[qbig=dq] (di) at (14.9,1.4) {d};
+  \node[qbig=uq] (uo) at (14.9,7.7) {u};
+  \draw[fermion] (ui) -- (A);
+  \draw[fermion] (A) -- (so);
+  \draw[fermion] (di) -- (B);
+  \draw[fermion] (B) -- (uo);
+  \draw[wured, line width=1.2mm, decorate,
+        decoration={snake, amplitude=2mm, segment length=8mm}] (A) -- (B);
+  \node[wured, font=\large\bfseries] at (10.9,5.8) {weak force};
+  % ---- diffusion of strange quarks forward to the boundary
+  \draw[diffuse] (so.west) to[out=195, in=15] (0.75,{\sprofile{0}+0.12});
+  \node[sdark, font=\large\itshape] at (4.15,4.55) {diffusion};
+  \node[qbig=sq] (s2) at (17.4,5.0) {s};
+  \node[qbig=sq] (s3) at (18.9,9.0) {s};
+  \node[qbig=sq] (s4) at (18.7,2.0) {s};
+  \draw[diffuse] (s2.west) -- ++(-1.6,0.15);
+  \draw[diffuse] (s3.west) -- ++(-1.6,0.1);
+\end{tikzpicture}
 \end{center}
-\figcap{Adiabatic profile for $n_B(0^-)=3.5\,n_0$, $T(0^-)=10$\,MeV
-($\bigstar$ below): $y_K$ relaxes within ${\sim}200$\,nm.}
+
+\begin{itemize}[before=\raggedright]
+  \item Fresh quark matter needs a \hl{minimum strangeness}
+        ({\color{wured}$\bullet$}) to beat neutron matter.
+  \item The \hl{weak force} makes strange quarks behind the boundary; they
+        \hl{diffuse} forward to reach it.
+  \item So the boundary moves only as fast as diffusion can supply
+        strangeness.
+\end{itemize}
+We solve the relativistic hydrodynamics of this layer in two limits: heat
+from the reactions either spreads instantly (\hl{isothermal}) or stays with
+the flowing matter (\hl{adiabatic}). Reality lies in between.
 }
 
-\block{Adiabatic limit}{
+\block{Adiabatic limit: no heat flow}{
 \begin{center}
-\includegraphics[width=0.92\linewidth]{Numerical-contour.pdf}
+\includegraphics[width=11.4in]{adiabatic_contour_poster.pdf}
 \end{center}
-\vspace{-0.6em}
-\[
-  u^{\max}_{\rm adb}(0^-) \simeq (82\,\mathrm{m\,s^{-1}})\,
-  \frac{n_B^{(+)}}{n_B(0^-)}
-  \Bigl(\frac{\mu_B^{(+)}}{1200\,\mathrm{MeV}}\Bigr)^{\!2}
-  \frac{(Y_K^{\rm adb})^{7/6}}{\alpha_s^{5/6}\sqrt{1-Y_K^{\rm adb}}}
-\]
+\figcap{Speeds grow toward the shaded right edge, where fresh quark matter
+needs less strangeness. $n_0$: density inside an atomic nucleus.}
 }
 
 % ===========================================================================
 \column{0.355}
 
-\block{Isothermal limit}{
+\block{Isothermal limit: fast heat flow}{
 \begin{center}
-\includegraphics[width=0.92\linewidth]{isothermal-numerical-contour-logT.pdf}
+\includegraphics[width=11.4in]{isothermal_contour_poster.pdf}
 \end{center}
-\vspace{-0.6em}
-\begin{multline*}
-  u^{\max}_{\rm iso}(0^-) \simeq (98\,\mathrm{m\,s^{-1}})\,
-  \frac{n_B^{(+)}}{n_B(0^-)}
-  \Bigl(\frac{\mu_B^{(+)}}{1200\,\mathrm{MeV}}\Bigr)^{\!17/6}
-  \Bigl(\frac{10\,\mathrm{MeV}}{T}\Bigr)^{\!5/6} \\
-  \times \frac{Y_K^{\rm iso}}{\alpha_s^{5/6}}
-  \sqrt{\frac{(Y_K^{\rm iso})^2 + 162\pi^2T^2/(\mu_B^{(+)})^2}{1-Y_K^{\rm iso}}}
-\end{multline*}
-\figcap{$^{(+)}$: quark-side values; $Y_K^{\rm iso}$, $Y_K^{\rm adb}$: largest
-$y_K(0^+)$ the EOS allows. Cold matter is faster: $D_K$ grows as quarks
-collide less.}
+\figcap{Colder matter converts faster: quarks collide less, so strange quarks
+diffuse faster. 1\,MeV is about $10^{10}$\,K.}
 }
 
 \block{What it means}{
@@ -286,10 +335,13 @@ collide less.}
 \end{tikzpicture}
 \end{center}
 
-\begin{itemize}
-  \item $T \gtrsim 1$\,MeV: at most \hl{$10^2$--$10^3$\,m/s}, i.e.\ about
-        \hl{1\,m per ms}, so merger matter is closer to \hl{frozen} than
-        equilibrated.
+\begin{itemize}[before=\raggedright]
+  \item Above about 1\,MeV: at most \hl{$10^2$--$10^3$\,m/s}, i.e.\ about
+        \hl{1\,m per ms}.
+  \item Over the ${\sim}10$\,ms after a merger the boundary moves only
+        ${\sim}10$\,m, tiny next to the kilometer-sized regions that
+        simulations convert at once: merger matter is closer to
+        \hl{frozen} than equilibrated.
   \item \textbf{Upper estimates}: every approximation favors fast
         conversion.
 \end{itemize}

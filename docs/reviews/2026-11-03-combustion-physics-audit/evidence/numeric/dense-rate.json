@@ -1,0 +1,207 @@
+{
+  "id": "cold-dense-rate",
+  "T": 0.01,
+  "density": 3.5,
+  "saved_speed": 46578.83380768195,
+  "warnings": [],
+  "acceptance_rejection": "",
+  "success": true,
+  "status": "converged",
+  "message": "The algorithm converged to the desired accuracy.",
+  "solution_method": "collocation",
+  "initial_guess_used": "shooting",
+  "bvp_nodes": 585,
+  "bvp_max_rms_residual": 2.680843831652162e-05,
+  "shooting_flux_change": 2.4642076157377346e-09,
+  "shooting_mismatch": 6.628773085992634e-10,
+  "closure_error_max": 2.0832611075855454e-10,
+  "conservation_errors": {
+    "baryon_flux": 0.0,
+    "pressure": 2.781406918906337e-10,
+    "temperature": 0.0
+  },
+  "boundary_residuals": [
+    0.0,
+    0.0,
+    -3.2311742677852644e-27
+  ],
+  "constitutive_residual_norm": 4.679803992363854e-08,
+  "reaction_residual_norm": 1.5564362399733288e-10,
+  "diffusion_integral_residual_norm": 9.653917558600364e-10,
+  "rate_approximation": "madsen_muB_over_3",
+  "alpha_s": 0.4,
+  "a_0plus": 0.5049386137053407,
+  "path_nodes": 65,
+  "compact_scale": 732719929594584.4,
+  "speed_m_s": 46578.83382508301,
+  "saved_relative_difference": 3.735831644036125e-10,
+  "direct_checks": {
+    "nB": 0.0,
+    "nK": 0.0,
+    "P": 0.0,
+    "a": 0.0,
+    "pressure_conservation": 2.7350988140995014e-10,
+    "Gamma_K_relative": 0.0,
+    "D_K_relative": 4.440892098500626e-16,
+    "constitutive_direct": 2.3174267696973883e-08
+  },
+  "tail_m": 144.5853962383134,
+  "composition_half_width_m": 0.00010513869281146951,
+  "advection_over_diffusive_tail": 1198.2078082153987,
+  "diffusive_only_tail_m": 0.12066794936580252,
+  "full_profile_core_nodes": 496,
+  "seconds": 3.9468679591082036,
+  "rate_nodes": 610,
+  "tail_checks": [
+    {
+      "muK": 1.4564480664347061e-05,
+      "table_relative_error": 0.5538295035233851,
+      "dense_relative_error": 2.220446049250313e-16
+    },
+    {
+      "muK": 2.000903011136168e-05,
+      "table_relative_error": 0.553827108755667,
+      "dense_relative_error": 4.440892098500626e-16
+    },
+    {
+      "muK": 2.748888169953337e-05,
+      "table_relative_error": 0.5538238052140634,
+      "dense_relative_error": 2.220446049250313e-16
+    },
+    {
+      "muK": 3.776487980103892e-05,
+      "table_relative_error": 0.5538192411511746,
+      "dense_relative_error": 4.440892098500626e-16
+    },
+    {
+      "muK": 5.188229051933848e-05,
+      "table_relative_error": 0.5538129226569768,
+      "dense_relative_error": 2.220446049250313e-16
+    },
+    {
+      "muK": 7.127712530039586e-05,
+      "table_relative_error": 0.5538041510468987,
+      "dense_relative_error": 2.220446049250313e-16
+    },
+    {
+      "muK": 9.792221083983665e-05,
+      "table_relative_error": 0.5537919284442681,
+      "dense_relative_error": 4.440892098500626e-16
+    },
+    {
+      "muK": 0.00013452786339726566,
+      "table_relative_error": 0.5537748122171209,
+      "dense_relative_error": -4.440892098500626e-16
+    },
+    {
+      "muK": 0.0001848175799444967,
+      "table_relative_error": 0.5537506850947822,
+      "dense_relative_error": 2.220446049250313e-16
+    },
+    {
+      "muK": 0.0002539067892253065,
+      "table_relative_error": 0.5537163829340228,
+      "dense_relative_error": 8.881784197001252e-16
+    },
+    {
+      "muK": 0.00034882318897404236,
+      "table_relative_error": 0.5536670769405851,
+      "dense_relative_error": 1.1102230246251565e-15
+    },
+    {
+      "muK": 0.0004792215975684239,
+      "table_relative_error": 0.5535952243816182,
+      "dense_relative_error": -1.1102230246251565e-16
+    },
+    {
+      "muK": 0.0006583660342406927,
+      "table_relative_error": 0.5534887492198868,
+      "dense_relative_error": -6.661338147750939e-16
+    },
+    {
+      "muK": 0.0009044789242411592,
+      "table_relative_error": 0.5533278317440942,
+      "dense_relative_error": 6.661338147750939e-16
+    },
+    {
+      "muK": 0.0012425946689974003,
+      "table_relative_error": 0.5530791634291627,
+      "dense_relative_error": 1.1102230246251565e-15
+    },
+    {
+      "muK": 0.0017071061249063126,
+      "table_relative_error": 0.5526855578994521,
+      "dense_relative_error": -1.1102230246251565e-16
+    },
+    {
+      "muK": 0.0023452630164943595,
+      "table_relative_error": 0.5520470418608185,
+      "dense_relative_error": 2.220446049250313e-16
+    },
+    {
+      "muK": 0.003221978139664914,
+      "table_relative_error": 0.5509863769077508,
+      "dense_relative_error": -1.1102230246251565e-15
+    },
+    {
+      "muK": 0.00442643023808734,
+      "table_relative_error": 0.5491864902326165,
+      "dense_relative_error": 1.3322676295501878e-15
+    },
+    {
+      "muK": 0.006081135191901609,
+      "table_relative_error": 0.5460786545993741,
+      "dense_relative_error": -4.440892098500626e-16
+    },
+    {
+      "muK": 0.008354408232617567,
+      "table_relative_error": 0.5406494889676736,
+      "dense_relative_error": -6.661338147750939e-16
+    },
+    {
+      "muK": 0.011477484830493033,
+      "table_relative_error": 0.5311319774116943,
+      "dense_relative_error": -2.220446049250313e-15
+    },
+    {
+      "muK": 0.015768041777020517,
+      "table_relative_error": 0.5145905829737498,
+      "dense_relative_error": -9.43689570931383e-15
+    },
+    {
+      "muK": 0.021662511007752207,
+      "table_relative_error": 0.48661285124573106,
+      "dense_relative_error": -2.631228568361621e-14
+    },
+    {
+      "muK": 0.029760473101033094,
+      "table_relative_error": 0.44184309487750273,
+      "dense_relative_error": -6.228351168147128e-14
+    },
+    {
+      "muK": 0.040885646122943015,
+      "table_relative_error": 0.3766955979450244,
+      "dense_relative_error": -9.736655925962623e-14
+    },
+    {
+      "muK": 0.056169673553761415,
+      "table_relative_error": 0.29440311953870824,
+      "dense_relative_error": -5.706546346573305e-14
+    },
+    {
+      "muK": 0.0771672341351522,
+      "table_relative_error": 0.2076253992480277,
+      "dense_relative_error": 4.063416270128073e-14
+    },
+    {
+      "muK": 0.10601418251736724,
+      "table_relative_error": 0.13224338531609603,
+      "dense_relative_error": -8.214540159201533e-13
+    },
+    {
+      "muK": 0.14564480664347063,
+      "table_relative_error": 0.0772575042111785,
+      "dense_relative_error": -5.3508308894834045e-12
+    }
+  ]
+}

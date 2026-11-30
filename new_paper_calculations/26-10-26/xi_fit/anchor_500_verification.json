@@ -1,0 +1,81 @@
+{
+  "xi": -0.4,
+  "target_m_s": 500.0,
+  "analytical_T_0plus": 0.0,
+  "numerical_T_0plus": 0.1,
+  "numerical_target": "Piecewise-linear speed interpolation used by the displayed Matplotlib contour.",
+  "per_level": {
+    "50": {
+      "mean_signed_radial_difference": -0.005816564709990829,
+      "rms_radial_difference": 0.0059493454987361565,
+      "max_abs_radial_difference": 0.006659120621855863,
+      "analytical_inside_count": 30,
+      "analytical_outside_count": 0
+    },
+    "100": {
+      "mean_signed_radial_difference": -0.011727098363980596,
+      "rms_radial_difference": 0.01188640523837673,
+      "max_abs_radial_difference": 0.01309053434555607,
+      "analytical_inside_count": 30,
+      "analytical_outside_count": 0
+    },
+    "200": {
+      "mean_signed_radial_difference": -0.01704899746946096,
+      "rms_radial_difference": 0.017100593949517275,
+      "max_abs_radial_difference": 0.018366049311420607,
+      "analytical_inside_count": 30,
+      "analytical_outside_count": 0
+    },
+    "500": {
+      "mean_signed_radial_difference": -0.0003741484916441625,
+      "rms_radial_difference": 0.004724808213332058,
+      "max_abs_radial_difference": 0.014306536443595808,
+      "analytical_inside_count": 8,
+      "analytical_outside_count": 22
+    },
+    "1000": {
+      "mean_signed_radial_difference": 0.017691646698568396,
+      "rms_radial_difference": 0.018011943165437003,
+      "max_abs_radial_difference": 0.019876627537689928,
+      "analytical_inside_count": 0,
+      "analytical_outside_count": 30
+    },
+    "2000": {
+      "mean_signed_radial_difference": 0.012000758942537952,
+      "rms_radial_difference": 0.012303383413471005,
+      "max_abs_radial_difference": 0.01658988718651866,
+      "analytical_inside_count": 0,
+      "analytical_outside_count": 30
+    },
+    "5000": {
+      "mean_signed_radial_difference": -0.01644891789116154,
+      "rms_radial_difference": 0.01687343267451858,
+      "max_abs_radial_difference": 0.020315973234511953,
+      "analytical_inside_count": 30,
+      "analytical_outside_count": 0
+    }
+  },
+  "max_500_density_difference": 0.009396167252586705,
+  "max_500_temperature_difference_MeV": 1.716784373231497,
+  "max_level_residual": 6.933322804769659e-09,
+  "max_angular_error": 0.001178870452133476,
+  "coverage": {
+    "analytic": {
+      "rays": 61,
+      "failures": 0,
+      "unresolved": 0,
+      "unresolved_boundaries": 0,
+      "supported_levels": [
+        50.0,
+        100.0,
+        200.0,
+        500.0,
+        1000.0,
+        2000.0,
+        5000.0
+      ],
+      "outside_window_levels": []
+    }
+  },
+  "runtime_s": 356.87151583400555
+}

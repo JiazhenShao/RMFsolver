@@ -9,7 +9,15 @@ tags: [paper, writing, hub]
 
 The project's primary output. Alford / Brodie / Haber / Shao. PRC two-column, natural units $c=1$.
 
-## Current build (2026-10-19)
+## Figure-layout repair (2026-10-26)
+
+The unused `subcaption` package breaks float placement in the active REVTeX manuscript: the adiabatic comparison figure was clipped below Appendix H and its caption was missing.
+Isolated builds with and without `float` and `subcaption` identify `subcaption` as the cause; removing only that import restores the full figure and caption before Appendix H on page 15 of a 17-page PDF.
+No figure content, equations or manuscript wording changed.
+`local_analysis_results/26-10-26-latex-floats/verify_layout.py` fails on the broken 18-page baseline and passes on the repaired PDF, checking the comparison caption/legend and all ten figure captions.
+Existing duplicate/undefined-reference warnings, other float warnings and the small equation overfull box remain; the clean-reference status below describes the October 19 build, not the current collaborative draft.
+
+## Earlier build (2026-10-19)
 
 The active manuscript is `Latex_writting/Main.tex`, built from `Latex_writting/` with `latexmk -pdf -interaction=nonstopmode -halt-on-error Main.tex`.
 This supersedes the older nested source path and manuscript-state observations below; inspect the live source before relying on them.

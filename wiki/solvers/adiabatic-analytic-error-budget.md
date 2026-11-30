@@ -65,3 +65,6 @@ A constant $\xi$ cannot remove the residual shape, because its leverage scales w
 At the fitted value the 50–200 m/s analytical contours remain up to $\Delta\rho=0.02$ inside, 1000–2000 m/s up to $0.014$ outside, and 5000 m/s up to $0.022$ inside.
 This value is an effective calibration that absorbs the error budget above and the $T(0^+)$ mismatch, not the profile-shape value $\xi=-0.85$ that the manuscript quotes from numerical $I_1$.
 Scripts, samples, log and figure: `new_paper_calculations/26-10-26/xi_fit/`.
+
+For the subsequent user preference to anchor specifically at 500 m/s, use `xi=-0.40`; this produces overestimates at 50–200 m/s and underestimates at 1000–2000 m/s, with nearly overlapping 500 m/s contours.
+The direct 61-ray validation and separate executed comparison are documented in [[adiabatic-500-contour-calibration]].

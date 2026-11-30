@@ -573,8 +573,9 @@ class PlotTests(unittest.TestCase):
         self.assertEqual(constants["ISO_CMP_OUTPUT_LATEX_PDF"], latex + "isothermal-analytic-numerical-logT.pdf")
         self.assertFalse(constants["ISO_LOGN_SHOW_METHOD_LEGEND"])
         width, height = constants["ISO_LOGN_FIGURE_SIZE"]
-        self.assertLess(height, width)   # requested landscape panel
-        self.assertLess(constants["ISO_LOGN_BOX_ASPECT"], 1.0)   # the axes box, not only the canvas
+        self.assertEqual(height, width)   # square, matching the linear panel
+        self.assertEqual(constants["ISO_LOGN_BOX_ASPECT"], 1.0)
+        self.assertEqual(constants["ISO_LOGN_Y_LIMITS"], (0.01, 100.0))
         self.assertLessEqual(width, 8.0)   # 16/18 pt font floor applies up to 8 in
         numerical_log = next(c.source for c in cells if "ISO_LOGN_TITLE" in c.source)
         self.assertNotIn("retune", numerical_log)   # numerical only
@@ -619,7 +620,7 @@ class PlotTests(unittest.TestCase):
                         pass
             return found
         adiabatic = constants(next(c.source for c in cells if c.cell_type == "code"
-                                   and "Adiabatic numerical speed" in c.source))
+                                   and "TITLE = 'Adiabatic speed" in c.source))
         per_inch = adiabatic["CONTOUR_LABEL_FONT_SIZE"] / adiabatic["FIGURE_SIZE"][0]
         checked = 0
         for cell in cells:

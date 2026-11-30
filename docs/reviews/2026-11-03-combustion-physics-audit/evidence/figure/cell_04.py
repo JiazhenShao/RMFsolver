@@ -1,0 +1,3 @@
+# Numerical isothermal boundary profile
+
+The same upstream state, bag parameter and interface fraction are used, but T = 10 MeV throughout. Pressure and baryon flux are conserved; quark density and fluid speed can vary as the composition relaxes. The colors, fonts, vertical scales and 40:60 phase split match the adiabatic figure. The horizontal range is ten times wider because this solution has a longer relaxation tail. The curve is not forced to reach equilibrium at the plot edge. The new export is `Plots/boundary_schematic_isothermal_real.pdf`.

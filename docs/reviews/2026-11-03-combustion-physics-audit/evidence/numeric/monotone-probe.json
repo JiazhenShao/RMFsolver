@@ -1,0 +1,18 @@
+{
+  "sample_count": 18641,
+  "minimum": 5.544097602613952e-13,
+  "maximum": 1.0000000014387758,
+  "largest_increase": 1.0850004395555076e-15,
+  "interface_value": 1.0000000014387758,
+  "min_index": 18640,
+  "max_index": 0,
+  "success": false,
+  "message": "BVP left the physical monotone path",
+  "boundary_residuals": [
+    1.4387757651945776e-09,
+    -2.1815909079236917e-09,
+    4.0389678347315804e-28
+  ],
+  "shooting_flux_change": NaN,
+  "shooting_mismatch": -3.3219349493407435e-10
+}

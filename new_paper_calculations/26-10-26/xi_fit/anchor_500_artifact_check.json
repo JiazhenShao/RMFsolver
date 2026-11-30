@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "validated_direct_crossings": 427,
+  "preserved_notebook_cells": 20,
+  "total_notebook_cells": 23,
+  "source_hashes_match": true,
+  "exact_cold_endpoint": true
+}

@@ -3,6 +3,7 @@
 import ast
 import contextlib
 import io
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -64,7 +65,7 @@ class BoundaryProfileTests(unittest.TestCase):
             self.assertAlmostEqual(-left / (right - left), 0.4)
             self.assertTrue(np.any(axis.get_xticks() < 0.0))
         labels = [label.get_text() for label in self.scope["axes"][-1].get_xticklabels()]
-        self.assertTrue(any(label.startswith(("-", "\N{MINUS SIGN}")) for label in labels))
+        self.assertTrue(any(re.search(r"(?:^|\{)[-\N{MINUS SIGN}]\d", label) for label in labels))
 
     def test_phase_headers_stay_in_their_regions(self):
         self.scope["fig"].canvas.draw()
@@ -81,16 +82,18 @@ class BoundaryProfileTests(unittest.TestCase):
 
     def test_curves_equal_saved_values_without_rescaling_shapes(self):
         s = self.scope
-        for field, scale, line, jump in zip(
-            s["PROFILE_FIELDS"], s["field_scales"], s["profile_lines"], s["jump_lines"]
+        for field, scale, line in zip(
+            s["PROFILE_FIELDS"], s["field_scales"], s["profile_lines"]
         ):
             np.testing.assert_array_equal(line.get_xdata(), s["x_nm"])
             np.testing.assert_array_equal(line.get_ydata(), s["profile"][field] * scale)
-            np.testing.assert_array_equal(jump.get_xdata(), [0.0, 0.0])
-            np.testing.assert_array_equal(jump.get_ydata(),
-                                          [s["upstream"][field] * scale,
-                                           s["profile"][field][0] * scale])
         self.assertGreater(s["profile"]["a"][-1], 0.0)
+
+    def test_no_colored_interface_connectors(self):
+        for axis in self.scope["axes"]:
+            for line in axis.lines:
+                if line.get_color() in self.scope["PROFILE_COLORS"]:
+                    self.assertFalse(np.all(np.asarray(line.get_xdata()) == 0.0))
 
     def test_tuning_block_and_no_legacy_endpoint_identifiers(self):
         self.assertTrue(self.source.startswith("# Tunable plotting parameters"))

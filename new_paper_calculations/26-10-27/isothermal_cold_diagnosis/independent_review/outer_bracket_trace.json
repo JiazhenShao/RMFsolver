@@ -1,0 +1,21 @@
+{
+  "success": false,
+  "status": "bvp_failed",
+  "message": "Backward shooting failed: f(a) and f(b) must have different signs",
+  "a_0plus": 0.985003408244825,
+  "calls": [
+    {
+      "bracket": [
+        10.261695302514674,
+        10.49195381181408
+      ],
+      "reevaluated_endpoints": [
+        0.007937290426665689,
+        -0.00031260127128129866
+      ],
+      "root": 10.481146140183435,
+      "converged": true,
+      "residual": -4.224388394646894e-09
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "dense-rate-continued",
+  "T": 0.01,
+  "density": 4.8,
+  "dense_rate": true,
+  "continuation_from": [
+    0.01,
+    4.8
+  ],
+  "source_nodes": 619,
+  "rate_nodes": 610,
+  "small_imbalance_rate_error_original": 0.9903705784439176,
+  "small_imbalance_rate_error_dense": 2.9335534001972974e-11,
+  "warnings": [],
+  "solver_success": true,
+  "success": true,
+  "status": "converged",
+  "message": "The algorithm converged to the desired accuracy.",
+  "solution_method": "collocation",
+  "initial_guess_used": "continuation",
+  "tail_rate_slope": "direct",
+  "shooting_flux_change": null,
+  "shooting_mismatch": null,
+  "bvp_nodes": 621,
+  "bvp_max_rms_residual": 1.9831542033549088e-05,
+  "closure_error_max": 4.935982323574771e-10,
+  "constitutive_residual_norm": 6.715018969694034e-08,
+  "reaction_residual_norm": 1.7443662302310103e-11,
+  "diffusion_integral_residual_norm": 3.6342215778123198e-09,
+  "a_monotone_nonincreasing": true,
+  "conservation_errors": {
+    "baryon_flux": 2.220446049250313e-16,
+    "pressure": 4.935982323574771e-10,
+    "temperature": 0.0
+  },
+  "path_nodes": 117,
+  "a_0plus": 0.9100119862165681,
+  "speed_m_s": 520112.79551320826,
+  "max_boundary_residual": 1.6155871338926322e-27,
+  "direct_profile_checks_passed": true,
+  "seconds": 7.607197416014969
+}

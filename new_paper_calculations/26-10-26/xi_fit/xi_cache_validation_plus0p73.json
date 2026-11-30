@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "xis": [
+    0.07,
+    0.73
+  ],
+  "history": [
+    {
+      "iteration": 0,
+      "direct_checks": 854,
+      "max_relative_speed_error": 5.863365420255562e-05,
+      "p95_relative_speed_error": 1.147512336071575e-05
+    }
+  ],
+  "seconds": 89.08902595797554,
+  "cache_sha256": "b66eaa379c4b567b1cb97465a91a25a0ad6456fcb86fb71bf283a89fbd539a5c",
+  "direct_refinements": 3191,
+  "scope": "Direct checks certify plotted xi=0.07 and 0.73 roots; other xi values are cached interpolation estimates."
+}

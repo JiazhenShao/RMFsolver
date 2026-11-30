@@ -1,11 +1,21 @@
 ---
 summary: Live solver and performance traps, including numerical-isothermal low-temperature recovery and current bounds, cold quadrature, finite-ms cost, GIL-bound threads, and asymmetric bisection depth.
 status: current
-updated: 2026-10-02
+updated: 2026-10-27
 tags: [solver, bugs, performance]
 ---
 
 # Known issues and traps
+
+## Slow isothermal cold recovery and current acceptance limits
+
+The new isobaric API `solve_front_isothermal_slow(initial_guess_mode="auto")` resolves the original 35-state cold map through shooting-assisted collocation and a validated shooting fallback; its unchanged `"default"` mode retains the old thin-layer initialization failure.
+See [[isothermal-slow-shooting-initializer]] for current evidence, rather than applying the older moving-flux solver failures below to this API.
+
+The independent review found one collocation success with NaN RMS at 0.1 MeV, `4.8n0`; a 600-node retry gives finite diagnostics at the same speed.
+Validated shooting intentionally has NaN BVP RMS, so production acceptance must branch on `solution_method` and require its physical residuals and shooting convergence checks.
+The 0.01 MeV, `5.2n0` state still fails during the tighter LSODA event-root calculation; it is unresolved numerical work, not proof that no front exists.
+The original table's large relative error deep in the linear tail changes tested speeds negligibly; a general table rewrite is not established as necessary for the new contours.
 
 ## ⚠ PNM root success is unchecked and cold positive temperatures still use adaptive quadrature
 

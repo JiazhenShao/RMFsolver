@@ -35,3 +35,9 @@ Fetch only the cells or text outputs needed. To inspect a figure, extract it wit
 - In code and Markdown identifiers, use the suffix mapping `_N` -> `_0minus`, `_Qstar` -> `_0plus`, and `_Q` -> `_inf`. Do not introduce new endpoint identifiers with `_N`, `_Qstar`, or `_Q`.
 - In mathematical formulas, use the mapping `X^N` -> `X(0^-)`, `X^{Q^*}` -> `X(0^+)`, and `X^Q` -> `X(\infty)`.
 - Preserve legacy endpoint names only when required to read existing saved artifacts or maintain a public compatibility contract; mark them explicitly as legacy and do not use them in new physical reasoning.
+
+## Image Text Size
+
+- Every image produced or revised for a Markdown file, notebook, or LaTeX PDF must have text at least as large as the surrounding document's main body text **at its final embedded size**. Apply this to titles, axis/tick labels, legends, annotations, panel labels, inset text, and colorbars.
+- Account for the image's exported width and its actual display/print width; increasing DPI alone does not enlarge embedded text. If larger text crowds a figure, stack or split panels and adjust the layout instead of shrinking text. Verify the result at the intended embedded size, and recalculate sizes when reusing the image in a narrower container.
+- If the destination or body size is unknown, choose a readable conservative size and expose the font and target-width settings. See `wiki/paper/manuscript-figure-standard.md` for scaling guidance and historical figure settings.

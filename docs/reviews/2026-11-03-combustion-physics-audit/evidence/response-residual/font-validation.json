@@ -1,0 +1,82 @@
+[
+  {
+    "figure": "lowT-0-8-equations",
+    "width_inches": 7.2,
+    "minimum_font_pt": 17,
+    "minimum_display_width_px": 640,
+    "minimum_displayed_font_px": 20.987654320987655,
+    "body_text_px": 20
+  },
+  {
+    "figure": "lowT-0-14-equations",
+    "width_inches": 7.2,
+    "minimum_font_pt": 17,
+    "minimum_display_width_px": 640,
+    "minimum_displayed_font_px": 20.987654320987655,
+    "body_text_px": 20
+  },
+  {
+    "figure": "lowT-0-26-equations",
+    "width_inches": 7.2,
+    "minimum_font_pt": 17,
+    "minimum_display_width_px": 640,
+    "minimum_displayed_font_px": 20.987654320987655,
+    "body_text_px": 20
+  },
+  {
+    "figure": "lowT-1-20-equations",
+    "width_inches": 7.2,
+    "minimum_font_pt": 17,
+    "minimum_display_width_px": 640,
+    "minimum_displayed_font_px": 20.987654320987655,
+    "body_text_px": 20
+  },
+  {
+    "figure": "lowT-5-26-equations",
+    "width_inches": 7.2,
+    "minimum_font_pt": 17,
+    "minimum_display_width_px": 640,
+    "minimum_displayed_font_px": 20.987654320987655,
+    "body_text_px": 20
+  },
+  {
+    "figure": "lowT-26-24-equations",
+    "width_inches": 7.2,
+    "minimum_font_pt": 17,
+    "minimum_display_width_px": 640,
+    "minimum_displayed_font_px": 20.987654320987655,
+    "body_text_px": 20
+  },
+  {
+    "figure": "lowT-39-23-equations",
+    "width_inches": 7.2,
+    "minimum_font_pt": 17,
+    "minimum_display_width_px": 640,
+    "minimum_displayed_font_px": 20.987654320987655,
+    "body_text_px": 20
+  },
+  {
+    "figure": "note-cold-3p5-equations",
+    "width_inches": 7.2,
+    "minimum_font_pt": 17,
+    "minimum_display_width_px": 640,
+    "minimum_displayed_font_px": 20.987654320987655,
+    "body_text_px": 20
+  },
+  {
+    "figure": "residual-overview",
+    "width_inches": 7.2,
+    "minimum_font_pt": 17,
+    "minimum_display_width_px": 640,
+    "minimum_displayed_font_px": 20.987654320987655,
+    "body_text_px": 20
+  },
+  {
+    "figure": "core-equations-comparison",
+    "width_inches": 7.2,
+    "minimum_font_pt": 17,
+    "minimum_display_width_px": 640,
+    "minimum_displayed_font_px": 20.987654320987655,
+    "body_text_px": 20
+  }
+]

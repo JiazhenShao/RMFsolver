@@ -1,0 +1,16 @@
+{
+  "source_sha256": "6595d333af5734ecc87e77ebd54557d1494d5cc53e1a2050c6de4396daf767f5",
+  "samples": 63561,
+  "profiles": 8,
+  "constants": {
+    "MeV_m": 1.9732696000000002e-13,
+    "G_Fermi": 1.16637e-11,
+    "Cabibbo_angle_rad": 0.2272418686096617
+  },
+  "fd_step": 0.04,
+  "off_node_fractions": [
+    0.211324865405187,
+    0.5,
+    0.788675134594813
+  ]
+}

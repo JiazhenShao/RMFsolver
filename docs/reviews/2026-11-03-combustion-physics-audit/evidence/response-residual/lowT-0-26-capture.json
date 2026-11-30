@@ -1,0 +1,33 @@
+{
+  "id": "lowT-0-26",
+  "index": [
+    0,
+    26
+  ],
+  "T": 0.01,
+  "density": 5.068136008603933,
+  "options": {
+    "tail_eps": 1e-08,
+    "n_mesh": 300,
+    "tol_bvp": 0.0001,
+    "max_nodes": 50000,
+    "kappa_factor": 1.0,
+    "path_rtol": 1e-06,
+    "initial_guess_mode": "auto",
+    "return_profile": true
+  },
+  "saved_speed": 971944.0108530009,
+  "method": "collocation",
+  "success": true,
+  "speed_m_s": 971944.0108530009,
+  "saved_speed_relative_difference": 0.0,
+  "jB": 20199.84628118387,
+  "compact_scale": 9662345448807020.0,
+  "current_scale": 3075.8556288414234,
+  "r_scale": 476727921574.2104,
+  "a_inf": 0.0,
+  "a_0plus": 0.9623343327715523,
+  "pressure_upstream": 2611423823.8787127,
+  "seconds": 4.336771042086184,
+  "warnings": []
+}

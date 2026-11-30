@@ -1,0 +1,97 @@
+{
+  "source": "/Users/janshao/NSM_related/new_paper_calculations/26-10-26/xi_fit/cached-xi-plus0.npy",
+  "xi": 0.0,
+  "rows": [
+    {
+      "ray_index": 10,
+      "level_m_s": 100.0,
+      "point": {
+        "theta_rad": 0.2708269528956718,
+        "rho": 0.497024513363186,
+        "nB_0minus_over_n0": 3.1550858475983574,
+        "T_0minus_MeV": 15.956177072201717
+      },
+      "cached_speed": 99.99999999999898,
+      "success": true,
+      "message": "Slow analytical integrated speed evaluated",
+      "direct_speed": 100.01685932953463,
+      "relative_to_level": 0.00016859329534635314
+    },
+    {
+      "ray_index": 10,
+      "level_m_s": 500.0,
+      "point": {
+        "theta_rad": 0.2708269528956718,
+        "rho": 0.730733675210964,
+        "nB_0minus_over_n0": 4.168442922773809,
+        "T_0minus_MeV": 23.459035924384857
+      },
+      "cached_speed": 499.99999999958743,
+      "success": true,
+      "message": "Slow analytical integrated speed evaluated",
+      "direct_speed": 499.9931644564265,
+      "relative_to_level": -1.3671087147004712e-05
+    },
+    {
+      "ray_index": 10,
+      "level_m_s": 5000.0,
+      "point": {
+        "theta_rad": 0.2708269528956718,
+        "rho": 0.903360323774402,
+        "nB_0minus_over_n0": 4.916947749467445,
+        "T_0minus_MeV": 29.000938381510167
+      },
+      "cached_speed": 4999.9999999999545,
+      "success": true,
+      "message": "Slow analytical integrated speed evaluated",
+      "direct_speed": 4999.999056982236,
+      "relative_to_level": -1.8860355288641273e-07
+    },
+    {
+      "ray_index": 30,
+      "level_m_s": 100.0,
+      "point": {
+        "theta_rad": 0.7641247773733871,
+        "rho": 0.5218771652160957,
+        "nB_0minus_over_n0": 2.6955512101229258,
+        "T_0minus_MeV": 43.33075314758589
+      },
+      "cached_speed": 99.99999999999943,
+      "success": true,
+      "message": "Slow analytical integrated speed evaluated",
+      "direct_speed": 100.00794578709161,
+      "relative_to_level": 7.945787091623302e-05
+    },
+    {
+      "ray_index": 30,
+      "level_m_s": 500.0,
+      "point": {
+        "theta_rad": 0.7641247773733871,
+        "rho": 0.7697874812349694,
+        "nB_0minus_over_n0": 3.5009986685372145,
+        "T_0minus_MeV": 63.914410418173276
+      },
+      "cached_speed": 499.9999999998445,
+      "success": true,
+      "message": "Slow analytical integrated speed evaluated",
+      "direct_speed": 500.17466030105516,
+      "relative_to_level": 0.0003493206021103479
+    },
+    {
+      "ray_index": 30,
+      "level_m_s": 5000.0,
+      "point": {
+        "theta_rad": 0.7641247773733871,
+        "rho": 0.9282664809845784,
+        "nB_0minus_over_n0": 4.015888527136901,
+        "T_0minus_MeV": 77.07270680460968
+      },
+      "cached_speed": 4999.999999985627,
+      "success": true,
+      "message": "Slow analytical integrated speed evaluated",
+      "direct_speed": 5000.002496797374,
+      "relative_to_level": 4.993594748814445e-07
+    }
+  ],
+  "max_absolute_relative_residual": 0.0003493206021103479
+}

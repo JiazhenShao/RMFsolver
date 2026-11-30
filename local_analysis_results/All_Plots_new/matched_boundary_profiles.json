@@ -1,0 +1,123 @@
+{
+  "inputs": {
+    "T_0minus_MeV": 10.0,
+    "nB_0minus_over_n0": 3.0,
+    "adiabatic_nB_0minus_over_n0": 3.5,
+    "U_bag_one_fourth_MeV": 189.15659574301367,
+    "cold_transition_nB_over_n0": 3.0,
+    "T_0plus_adiabatic_MeV": 0.1,
+    "isothermal_interface": "chemical_potential_matching",
+    "ms_MeV": 0.0,
+    "n0_fm3": 0.16,
+    "NM_type": "PNM",
+    "RMF_parameter": "paraQMCRMF3"
+  },
+  "controls": {
+    "tail_eps": 1e-08,
+    "n_mesh": 300,
+    "tol_bvp": 1e-05,
+    "max_nodes": 50000,
+    "path_rtol": 1e-06
+  },
+  "cold_calibration": {
+    "muB_MeV": 1190.934120489205,
+    "pressure_MeV4": 607017404.5458117,
+    "relative_pressure_residual": 4.440892098500626e-16
+  },
+  "source_sha256": {
+    "RMFsolver/SQMsolver.py": "607364993aae3fe4d6e30e40bd06f5bdb6b3840c51fa290c3cc1fb642aaaea6f",
+    "RMFsolver/phase_velocity.py": "6595d333af5734ecc87e77ebd54557d1494d5cc53e1a2050c6de4396daf767f5",
+    "RMFsolver/Solver.py": "ca5573057ec7830c91a316fe76f04c9ce1adbe67c8330830dd1d704339056a26",
+    "RMFsolver/tov_solve.py": "16c683c839a787d939d27998979cf31bc69e1ae6fc1a68719207633ebf2eeb96",
+    "RMFsolver/constants.py": "47a66aa23f2ce5c4c04441237d361531ec9898e7de00a9287b18681ad8fdf509",
+    "RMFsolver/__init__.py": "7d338f23deb30e80fbdae68f8be18a65bcf2c2d7a009aed11a6fea6b0d68444d",
+    "RMFsolver/RMFparameter.py": "8367c6fe7ada2c4eaccb1d55386ae3634671ca1ab6fe1e07b35f1b15eb6d29ca",
+    "RMFsolver/setup.py": "1e7f61d4c90ddcf1cf0219516ba0e993f4842ec9e9263cb97c038407757b4ed4",
+    "RMFsolver/tov.py": "ee36ff5fd3ca27480361e36c87369ffb75863a91d2912bc2c903f5828ffdec71"
+  },
+  "runtime": {
+    "python": "3.12.8 (v3.12.8:2dc476bcb91, Dec  3 2024, 14:43:19) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "scipy": "1.18.1",
+    "scipy_path": "/Users/janshao/NSM_related/local_analysis_results/26-10-02/runtime/scipy-1.18.1-cpython-312-darwin-arm64/scipy/__init__.py"
+  },
+  "results": {
+    "adiabatic": {
+      "success": true,
+      "status": "converged",
+      "hydrodynamic_model": "nonrelativistic_isobaric",
+      "rate_approximation": "madsen_muB_over_3",
+      "alpha_s": 0.4,
+      "jB": 2.718193073332523,
+      "u_0minus": 6.317321779651237e-07,
+      "u_0plus": 3.881225861871768e-07,
+      "u_inf": 3.8812258618718144e-07,
+      "T_0plus": 0.1,
+      "T_inf": 32.084772848987576,
+      "muB_inf": 1206.4363093422114,
+      "a_0plus": 0.5151524999914072,
+      "bvp_nodes": 450,
+      "bvp_max_rms_residual": 4.384260128196552e-07,
+      "closure_error_max": 1.7850088130630456e-10,
+      "constitutive_residual_norm": 1.7258112534902803e-07,
+      "reaction_residual_norm": 5.968310166041449e-09,
+      "diffusion_integral_residual_norm": 1.6381800094349427e-09,
+      "conservation_errors": {
+        "baryon_flux": 0.0,
+        "pressure": 2.374349677496187e-10,
+        "enthalpy_flux": 5.0754844771461194e-11
+      },
+      "solver": "solve_front_adiabatic_slow",
+      "nB_0minus_over_n0": 3.5,
+      "csv": "local_analysis_results/All_Plots_new/adiabatic_slow_T10_nB3p5n0_cold3n0_T0plus0p1.csv",
+      "csv_sha256": "aa639f230c5f18028afdf0915c377c55e7819c969be826ffcf604261ef3fbe84",
+      "elapsed_seconds": 0.7497935420833528,
+      "boundary_residuals": [
+        0.0,
+        -2.318589764627177e-12,
+        -1.9921628613802966e-16
+      ],
+      "last_x_nm": 1522.481590311381,
+      "last_a": 1.796832553445817e-08,
+      "u_0minus_m_s": 189.38854242985786
+    },
+    "isothermal": {
+      "success": true,
+      "status": "converged",
+      "hydrodynamic_model": "nonrelativistic_isobaric",
+      "rate_approximation": "madsen_muB_over_3",
+      "alpha_s": 0.4,
+      "jB": 0.20905310759503734,
+      "u_0minus": 5.668342901940731e-08,
+      "u_0plus": 3.3111969879199856e-08,
+      "u_inf": 3.303381774830823e-08,
+      "T_0plus": 10.0,
+      "T_inf": 10.0,
+      "muB_inf": 1187.8052335670861,
+      "a_0plus": 0.14610878550947448,
+      "bvp_nodes": 300,
+      "bvp_max_rms_residual": 3.3382694889858107e-09,
+      "closure_error_max": 9.311596365224806e-13,
+      "constitutive_residual_norm": 2.6739356668206413e-10,
+      "reaction_residual_norm": 3.778866571674208e-10,
+      "diffusion_integral_residual_norm": 6.267911557662583e-11,
+      "conservation_errors": {
+        "baryon_flux": 2.220446049250313e-16,
+        "pressure": 1.9515979088317802e-12,
+        "temperature": 0.0
+      },
+      "solver": "solve_front_isothermal_slow",
+      "nB_0minus_over_n0": 3.0,
+      "csv": "local_analysis_results/All_Plots_new/isothermal_slow_T10_nB3n0_cold3n0_muMatched.csv",
+      "csv_sha256": "9f083f036ed4e562372d39e88be783f1a51a669b2be94621bbc69c9a76726bf0",
+      "elapsed_seconds": 0.5661404170095921,
+      "boundary_residuals": [
+        0.0,
+        -2.0162704839066237e-09,
+        -6.114122041297955e-19
+      ],
+      "last_x_nm": 6887.968037167172,
+      "last_a": 1.38715217796601e-09,
+      "u_0minus_m_s": 16.993264513596646
+    }
+  }
+}

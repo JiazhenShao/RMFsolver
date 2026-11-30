@@ -1,0 +1,40 @@
+{
+  "highT": {
+    "accepted_numerical_records_poisoned": 2282,
+    "poisoned_fields": [
+      "I1_num",
+      "I2_num",
+      "xi_profile",
+      "xi_profile_inf"
+    ],
+    "numerical_speed_array_identical": true,
+    "effective_xi_array_identical": true,
+    "contour_offset_array_identical": true,
+    "checked_xi": 0.74,
+    "checked_levels_m_s": [
+      100,
+      500,
+      1000
+    ],
+    "note": "Only in-memory copies were altered. Cache hash check bypassed for a dependency test, not an EOS validation."
+  },
+  "lowT": {
+    "accepted_numerical_records_poisoned": 1314,
+    "poisoned_fields": [
+      "I1_num",
+      "I2_num",
+      "xi_profile",
+      "xi_profile_inf"
+    ],
+    "numerical_speed_array_identical": true,
+    "effective_xi_array_identical": true,
+    "contour_offset_array_identical": true,
+    "checked_xi": -0.57,
+    "checked_levels_m_s": [
+      100,
+      500,
+      1000
+    ],
+    "note": "Only in-memory copies were altered. Cache hash check bypassed for a dependency test, not an EOS validation."
+  }
+}

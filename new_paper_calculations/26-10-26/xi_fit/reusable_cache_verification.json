@@ -1,0 +1,35 @@
+{
+  "cache_sha256": "b66eaa379c4b567b1cb97465a91a25a0ad6456fcb86fb71bf283a89fbd539a5c",
+  "cache_bytes": 1399134,
+  "rays": 61,
+  "unique_samples": 7930,
+  "valid_samples": 7143,
+  "exact_cold_refinements_checked": 3618,
+  "maximum_conservation_error": 1.4898554188829954e-15,
+  "source_hashes_match": true,
+  "old_notebook_cells_unchanged": 23,
+  "new_notebook_cells_executed": 2,
+  "figure_visually_inspected": true,
+  "arbitrary_xi_preview_complete": 0.25,
+  "eos_modules_imported": false,
+  "direct_validation": {
+    "passed": true,
+    "xis": [
+      0.07,
+      0.74
+    ],
+    "history": [
+      {
+        "iteration": 0,
+        "direct_checks": 854,
+        "max_relative_speed_error": 0.0001147390505880086,
+        "p95_relative_speed_error": 3.1835933634849474e-05
+      }
+    ],
+    "seconds": 42.809326665941626,
+    "cache_sha256": "b66eaa379c4b567b1cb97465a91a25a0ad6456fcb86fb71bf283a89fbd539a5c",
+    "direct_refinements": 3618,
+    "scope": "Direct checks certify the listed xi roots; other xi values are cached interpolation estimates."
+  },
+  "unit_tests_passed": 8
+}

@@ -1,0 +1,1794 @@
+[
+  {
+    "id": "lowT-0-8",
+    "index": [
+      0,
+      8
+    ],
+    "T": 0.01,
+    "density": 3.0459585275307215,
+    "options": {
+      "tail_eps": 1e-08,
+      "n_mesh": 300,
+      "tol_bvp": 0.0001,
+      "max_nodes": 50000,
+      "kappa_factor": 1.0,
+      "path_rtol": 1e-06,
+      "initial_guess_mode": "auto",
+      "return_profile": true
+    },
+    "saved_speed": 2971.5592997750587,
+    "method": "collocation",
+    "success": true,
+    "speed_m_s": 2971.5592997750587,
+    "saved_speed_relative_difference": 0.0,
+    "jB": 37.116493689982704,
+    "compact_scale": 51407712460747.44,
+    "current_scale": 33.175103959406194,
+    "r_scale": 45754900860.56031,
+    "a_inf": 0.0,
+    "a_0plus": 0.15530447697969316,
+    "pressure_upstream": 635620375.2720429,
+    "seconds": 2.6940640828106552,
+    "warnings": [],
+    "samples": 1962,
+    "intervals": 654,
+    "region_definitions": {
+      "core": "a/a_0plus >= 0.01",
+      "weak_tail": "muK <= 2*pi*T",
+      "local_denominator": "max(abs(independent derivative), abs(direct RHS), 1e-14 * max(abs(direct RHS)))"
+    },
+    "residuals": {
+      "all": {
+        "sample_count": 1962,
+        "density_global": 1.270982796995482e-06,
+        "reaction_global": 1.4302847391186466e-06,
+        "density_local": 0.008599927189798792,
+        "reaction_local": 0.003896389900880098,
+        "density_fd_uncertainty_global": 6.682502820699983e-10,
+        "reaction_fd_uncertainty_global": 6.27272738419235e-11,
+        "density_fd_uncertainty_local": 6.694114031427757e-10,
+        "reaction_fd_uncertainty_local": 6.288323350089183e-11,
+        "density_local_p50_p95_p99": [
+          1.0560073903600782e-06,
+          0.003521889970552508,
+          0.007130298316785346
+        ],
+        "reaction_local_p50_p95_p99": [
+          0.00010319771633934572,
+          0.0038957031181455085,
+          0.00389612377142083
+        ]
+      },
+      "core": {
+        "sample_count": 749,
+        "density_global": 1.270982796995482e-06,
+        "reaction_global": 1.4302847391186466e-06,
+        "density_local": 3.0689893912710845e-05,
+        "reaction_local": 4.873987084449782e-05,
+        "density_fd_uncertainty_global": 6.682502820699983e-10,
+        "reaction_fd_uncertainty_global": 6.27272738419235e-11,
+        "density_fd_uncertainty_local": 6.694114031427757e-10,
+        "reaction_fd_uncertainty_local": 6.288323350089183e-11,
+        "density_local_p50_p95_p99": [
+          1.7276770931492512e-09,
+          2.8592764685105113e-05,
+          3.049153748755285e-05
+        ],
+        "reaction_local_p50_p95_p99": [
+          1.3671859916459591e-07,
+          4.520078466529308e-05,
+          4.82079871953867e-05
+        ]
+      },
+      "intermediate": {
+        "sample_count": 355,
+        "density_global": 1.5653136516867103e-10,
+        "reaction_global": 2.964933982240081e-11,
+        "density_local": 1.285081018036933e-05,
+        "reaction_local": 0.0016243284573106776,
+        "density_fd_uncertainty_global": 1.3395876031209124e-17,
+        "reaction_fd_uncertainty_global": 2.1777041880815535e-19,
+        "density_fd_uncertainty_local": 3.943870503611883e-12,
+        "reaction_fd_uncertainty_local": 8.663594191981193e-13,
+        "density_local_p50_p95_p99": [
+          1.0263639701570983e-06,
+          6.5661589210453276e-06,
+          1.0646605445768218e-05
+        ],
+        "reaction_local_p50_p95_p99": [
+          0.0003634367849707123,
+          0.0014333569686198215,
+          0.001585786122782377
+        ]
+      },
+      "weak_tail": {
+        "sample_count": 858,
+        "density_global": 1.7617378173767898e-12,
+        "reaction_global": 1.1517280983294839e-11,
+        "density_local": 0.008599927189798792,
+        "reaction_local": 0.003896389900880098,
+        "density_fd_uncertainty_global": 1.5083761574148016e-19,
+        "reaction_fd_uncertainty_global": 3.2420440149722093e-21,
+        "density_fd_uncertainty_local": 2.176306670563926e-12,
+        "reaction_fd_uncertainty_local": 5.375855123088729e-13,
+        "density_local_p50_p95_p99": [
+          0.0003029927040687081,
+          0.005776327938513383,
+          0.007767991700769048
+        ],
+        "reaction_local_p50_p95_p99": [
+          0.0034105196350570554,
+          0.0038958950607066163,
+          0.0038962496498844007
+        ]
+      }
+    },
+    "eos_and_microphysics": {
+      "nB": 7.263916646060885e-16,
+      "nK": 2.5793720313363986e-15,
+      "P": 2.2505752336741138e-15,
+      "h": 6.222284668986506e-16,
+      "a": 2.3478258214311105e-15,
+      "nK_local_above_1e-8_fraction": 1.958980726494534e-07,
+      "Gamma_relative": 2.220446049250313e-16,
+      "invD_relative": 6.661338147750939e-16
+    },
+    "conservation": {
+      "pressure": 2.425615264201042e-12,
+      "temperature": 0.0,
+      "baryon_flux_returned": 6.661338147750939e-16,
+      "neutrality": 1.307152943159213e-15
+    },
+    "derivative_current_vs_polynomial_global": 5.699603390783923e-11,
+    "rate_table_vs_direct_global": 1.5005231710946687e-09,
+    "rate_table_vs_direct_local": 0.0039109968922862275,
+    "fraction_table_vs_direct_local": 4.37002460841594e-11,
+    "raw_polynomial_domain": {
+      "minimum_r_fraction": 1.434680304940734e-11,
+      "maximum_r_fraction": 0.9997826418861946,
+      "negative_r_samples": 0,
+      "above_interface_samples": 0,
+      "maximum_sampled_nK_increase_over_interface": -9.151979826967675e-14,
+      "maximum_composition_fraction_with_positive_derivative": null
+    },
+    "worst_points": {
+      "density_local": {
+        "index": 1745,
+        "x_m": 153.64285342343874,
+        "a_fraction": 3.811000243899693e-10,
+        "muK_over_2piT": 2.502369864855809e-07,
+        "interval_width_m": 0.859351846210526,
+        "derivative_n": -7.409502380854934e-18,
+        "rhs_n": -7.4737763129794e-18,
+        "derivative_j": -4.2906656386476506e-23,
+        "rhs_j": -4.273944634207328e-23,
+        "density_term_normalized": 6.744724047677677e-07,
+        "fraction_table_relative": 4.369971051687571e-11,
+        "rate_table_relative": 0.00391099672877826
+      },
+      "reaction_local": {
+        "index": 1655,
+        "x_m": 128.86951716786768,
+        "a_fraction": 4.423771847176832e-09,
+        "muK_over_2piT": 2.904726489349494e-06,
+        "interval_width_m": 0.8593518464135868,
+        "derivative_n": -8.600876450490214e-17,
+        "rhs_n": -8.638078442135851e-17,
+        "derivative_j": -4.980559373464299e-22,
+        "rhs_j": -4.961153172220799e-22,
+        "density_term_normalized": 3.3631164848460086e-07,
+        "fraction_table_relative": 4.369971051687571e-11,
+        "rate_table_relative": 0.0039109949266553645
+      },
+      "density_global": {
+        "index": 380,
+        "x_m": 0.0004187468398822593,
+        "a_fraction": 0.4158590899123993,
+        "muK_over_2piT": 273.2295384752489,
+        "interval_width_m": 2.3745243125176313e-05,
+        "derivative_n": -0.00010955993340833063,
+        "rhs_n": -0.00010956079882702815,
+        "derivative_j": -3.4757691782121773e-09,
+        "rhs_j": -3.475830429160966e-09,
+        "density_term_normalized": 4.052112821064537e-06,
+        "fraction_table_relative": -5.668798763736049e-13,
+        "rate_table_relative": -7.792465561706763e-10
+      },
+      "reaction_global": {
+        "index": 360,
+        "x_m": 0.0002865720557874601,
+        "a_fraction": 0.5068557683960542,
+        "muK_over_2piT": 333.1170088941054,
+        "interval_width_m": 1.6800127808103546e-05,
+        "derivative_n": -0.00016641984270377347,
+        "rhs_n": -0.00016641904463301154,
+        "derivative_j": -6.291857508925141e-09,
+        "rhs_j": -6.29178857924102e-09,
+        "density_term_normalized": 2.721846637339852e-06,
+        "fraction_table_relative": -4.795053243356051e-13,
+        "rate_table_relative": -4.4680070754310464e-10
+      }
+    },
+    "returned_profile_reconstruction_global": {
+      "nK": 2.8138603978215258e-15,
+      "muK": 3.432079470930736e-16,
+      "muB": 1.9020382762713888e-16,
+      "jK": 0.0
+    },
+    "density_term_normalized_max": 6.502532184143251e-06,
+    "density_local_with_table_fraction_max": 0.008599651007703605,
+    "sign_counts": {
+      "density_derivative_positive": 0,
+      "density_rhs_positive": 0,
+      "current_derivative_positive": 0
+    },
+    "derivative_uncertainty_methods": "seven-point step 0.04 interval versus seven-point half-step and five-point same-step",
+    "derivative_primary": "seven-point centered differences of independently evaluated nK and captured J_K, off nodes"
+  },
+  {
+    "id": "lowT-0-14",
+    "index": [
+      0,
+      14
+    ],
+    "T": 0.01,
+    "density": 3.5744821873566743,
+    "options": {
+      "tail_eps": 1e-08,
+      "n_mesh": 300,
+      "tol_bvp": 0.0001,
+      "max_nodes": 50000,
+      "kappa_factor": 1.0,
+      "path_rtol": 1e-06,
+      "initial_guess_mode": "auto",
+      "return_profile": true
+    },
+    "saved_speed": 56363.20431535911,
+    "method": "collocation",
+    "success": true,
+    "speed_m_s": 56363.20431535911,
+    "saved_speed_relative_difference": 0.0,
+    "jB": 826.1660948635233,
+    "compact_scale": 870280820019942.5,
+    "current_scale": 499.70544755739525,
+    "r_scale": 181301068482.93307,
+    "a_inf": 0.0,
+    "a_0plus": 0.5398598503636055,
+    "pressure_upstream": 1018896588.1564257,
+    "seconds": 3.219634000211954,
+    "warnings": [],
+    "samples": 1764,
+    "intervals": 588,
+    "region_definitions": {
+      "core": "a/a_0plus >= 0.01",
+      "weak_tail": "muK <= 2*pi*T",
+      "local_denominator": "max(abs(independent derivative), abs(direct RHS), 1e-14 * max(abs(direct RHS)))"
+    },
+    "residuals": {
+      "all": {
+        "sample_count": 1764,
+        "density_global": 1.2165717619118203e-06,
+        "reaction_global": 1.329428187162548e-06,
+        "density_local": 1.2832485199413803,
+        "reaction_local": 0.4302279177213878,
+        "density_fd_uncertainty_global": 3.267328374614062e-10,
+        "reaction_fd_uncertainty_global": 3.572809528818111e-11,
+        "density_fd_uncertainty_local": 3.2760208738443184e-10,
+        "reaction_fd_uncertainty_local": 3.587329286425428e-11,
+        "density_local_p50_p95_p99": [
+          3.400803034966675e-05,
+          0.05856414491130166,
+          0.5718408898096097
+        ],
+        "reaction_local_p50_p95_p99": [
+          0.00015075430101919195,
+          0.42490954785625323,
+          0.43021859854103917
+        ]
+      },
+      "core": {
+        "sample_count": 747,
+        "density_global": 1.2165717619118203e-06,
+        "reaction_global": 1.329428187162548e-06,
+        "density_local": 2.469707720618388e-05,
+        "reaction_local": 0.00028379781762498656,
+        "density_fd_uncertainty_global": 3.267328374614062e-10,
+        "reaction_fd_uncertainty_global": 3.572809528818111e-11,
+        "density_fd_uncertainty_local": 3.2760208738443184e-10,
+        "reaction_fd_uncertainty_local": 3.587329286425428e-11,
+        "density_local_p50_p95_p99": [
+          6.386608303489565e-08,
+          2.2893206649367424e-05,
+          2.4101420746902324e-05
+        ],
+        "reaction_local_p50_p95_p99": [
+          4.0465762615746823e-07,
+          4.216903542273888e-05,
+          0.00020491645942887423
+        ]
+      },
+      "intermediate": {
+        "sample_count": 537,
+        "density_global": 7.526141123466163e-11,
+        "reaction_global": 3.7881912511121833e-10,
+        "density_local": 0.005853997113845305,
+        "reaction_local": 0.26466004623265493,
+        "density_fd_uncertainty_global": 1.1060086260402913e-17,
+        "reaction_fd_uncertainty_global": 6.711733082028835e-19,
+        "density_fd_uncertainty_local": 1.5119171816639658e-11,
+        "reaction_fd_uncertainty_local": 2.566978190578755e-12,
+        "density_local_p50_p95_p99": [
+          0.000724887165706984,
+          0.004760955004363209,
+          0.005437068924022506
+        ],
+        "reaction_local_p50_p95_p99": [
+          0.03416592613072292,
+          0.22959745144813584,
+          0.257746070649094
+        ]
+      },
+      "weak_tail": {
+        "sample_count": 480,
+        "density_global": 3.6862165681193154e-12,
+        "reaction_global": 5.398351420170634e-11,
+        "density_local": 1.2832485199413803,
+        "reaction_local": 0.4302279177213878,
+        "density_fd_uncertainty_global": 8.67993668050275e-22,
+        "reaction_fd_uncertainty_global": 6.534342478419667e-23,
+        "density_fd_uncertainty_local": 2.059645044460899e-12,
+        "reaction_fd_uncertainty_local": 4.988431189496909e-13,
+        "density_local_p50_p95_p99": [
+          0.006995825370512162,
+          0.48798030405449105,
+          0.9182869803621055
+        ],
+        "reaction_local_p50_p95_p99": [
+          0.27615470553252786,
+          0.43021504911371994,
+          0.43022478973216927
+        ]
+      }
+    },
+    "eos_and_microphysics": {
+      "nB": 5.068269460705941e-16,
+      "nK": 7.640520122940129e-16,
+      "P": 1.4039810229915836e-15,
+      "h": 8.295992213804793e-16,
+      "a": 7.395575902688074e-16,
+      "nK_local_above_1e-8_fraction": 6.467389032396003e-08,
+      "Gamma_relative": 2.220446049250313e-16,
+      "invD_relative": 6.661338147750939e-16
+    },
+    "conservation": {
+      "pressure": 3.12393222401397e-10,
+      "temperature": 0.0,
+      "baryon_flux_returned": 5.551115123125783e-16,
+      "neutrality": 1.4446261711005825e-15
+    },
+    "derivative_current_vs_polynomial_global": 2.0292462303059284e-11,
+    "rate_table_vs_direct_global": 3.86145623745742e-09,
+    "rate_table_vs_direct_local": 0.7550794016775679,
+    "fraction_table_vs_direct_local": 7.640518734841353e-09,
+    "raw_polynomial_domain": {
+      "minimum_r_fraction": 5.653420238867059e-18,
+      "maximum_r_fraction": 0.9997596756095393,
+      "negative_r_samples": 0,
+      "above_interface_samples": 0,
+      "maximum_sampled_nK_increase_over_interface": -5.676390892742259e-19,
+      "maximum_composition_fraction_with_positive_derivative": null
+    },
+    "worst_points": {
+      "density_local": {
+        "index": 1539,
+        "x_m": 1071.9838706145154,
+        "a_fraction": 9.88079760722991e-09,
+        "muK_over_2piT": 2.360488906067519e-05,
+        "interval_width_m": 27.959176238286116,
+        "derivative_n": -7.907026372849078e-17,
+        "rhs_n": 2.5951925362578046e-17,
+        "derivative_j": -8.887518222203806e-21,
+        "rhs_j": -5.0638549684421015e-21,
+        "density_term_normalized": 5.667195803853667e-07,
+        "fraction_table_relative": 7.640511334727762e-09,
+        "rate_table_relative": 0.7550785899286432
+      },
+      "reaction_local": {
+        "index": 1524,
+        "x_m": 932.187989423098,
+        "a_fraction": 4.123568602034766e-08,
+        "muK_over_2piT": 9.851064990329514e-05,
+        "interval_width_m": 27.959176238283582,
+        "derivative_n": -3.2998484933163233e-16,
+        "rhs_n": -9.433936057406431e-17,
+        "derivative_j": -3.709038296134295e-20,
+        "rhs_j": -2.113306473239553e-20,
+        "density_term_normalized": 3.046947329980489e-07,
+        "fraction_table_relative": 7.640488020044245e-09,
+        "rate_table_relative": 0.755076008424485
+      },
+      "density_global": {
+        "index": 371,
+        "x_m": 0.00012637767114016292,
+        "a_fraction": 0.4485548113630438,
+        "muK_over_2piT": 1081.2116610202463,
+        "interval_width_m": 7.159156546204589e-06,
+        "derivative_n": -0.0013109929332346078,
+        "rhs_n": -0.0013110028897650567,
+        "derivative_j": -2.623124033577514e-07,
+        "rhs_j": -2.623158438406762e-07,
+        "density_term_normalized": 1.0199550752452113e-06,
+        "fraction_table_relative": -1.0125478233646845e-10,
+        "rate_table_relative": -1.0461258193039669e-08
+      },
+      "reaction_global": {
+        "index": 351,
+        "x_m": 8.652055934364033e-05,
+        "a_fraction": 0.5322942696880754,
+        "muK_over_2piT": 1287.9555919816953,
+        "interval_width_m": 5.067017514349958e-06,
+        "derivative_n": -0.001971490625715612,
+        "rhs_n": -0.0019714813295982434,
+        "derivative_j": -4.3730122576852536e-07,
+        "rhs_j": -4.3729744007601015e-07,
+        "density_term_normalized": 7.734656300457057e-07,
+        "fraction_table_relative": -4.124545149863934e-11,
+        "rate_table_relative": -3.0731228672919997e-09
+      }
+    },
+    "returned_profile_reconstruction_global": {
+      "nK": 7.640520122940129e-16,
+      "muK": 3.599958000764379e-16,
+      "muB": 0.0,
+      "jK": 0.0
+    },
+    "density_term_normalized_max": 0.006035504443690253,
+    "density_local_with_table_fraction_max": 1.2918988971304517,
+    "sign_counts": {
+      "density_derivative_positive": 0,
+      "density_rhs_positive": 77,
+      "current_derivative_positive": 0
+    },
+    "derivative_uncertainty_methods": "seven-point step 0.04 interval versus seven-point half-step and five-point same-step",
+    "derivative_primary": "seven-point centered differences of independently evaluated nK and captured J_K, off nodes"
+  },
+  {
+    "id": "lowT-0-26",
+    "index": [
+      0,
+      26
+    ],
+    "T": 0.01,
+    "density": 5.068136008603933,
+    "options": {
+      "tail_eps": 1e-08,
+      "n_mesh": 300,
+      "tol_bvp": 0.0001,
+      "max_nodes": 50000,
+      "kappa_factor": 1.0,
+      "path_rtol": 1e-06,
+      "initial_guess_mode": "auto",
+      "return_profile": true
+    },
+    "saved_speed": 971944.0108530009,
+    "method": "collocation",
+    "success": true,
+    "speed_m_s": 971944.0108530009,
+    "saved_speed_relative_difference": 0.0,
+    "jB": 20199.84628118387,
+    "compact_scale": 9662345448807020.0,
+    "current_scale": 3075.8556288414234,
+    "r_scale": 476727921574.2104,
+    "a_inf": 0.0,
+    "a_0plus": 0.9623343327715523,
+    "pressure_upstream": 2611423823.8787127,
+    "seconds": 4.336771042086184,
+    "warnings": [],
+    "samples": 1863,
+    "intervals": 621,
+    "region_definitions": {
+      "core": "a/a_0plus >= 0.01",
+      "weak_tail": "muK <= 2*pi*T",
+      "local_denominator": "max(abs(independent derivative), abs(direct RHS), 1e-14 * max(abs(direct RHS)))"
+    },
+    "residuals": {
+      "all": {
+        "sample_count": 1863,
+        "density_global": 1.0700928273926892e-06,
+        "reaction_global": 1.0594263821324973e-06,
+        "density_local": 1.0530305686583208,
+        "reaction_local": 0.6457838054916698,
+        "density_fd_uncertainty_global": 3.3883424415077595e-10,
+        "reaction_fd_uncertainty_global": 8.319334853479105e-11,
+        "density_fd_uncertainty_local": 3.4144889332175283e-10,
+        "reaction_fd_uncertainty_local": 8.392331775041541e-11,
+        "density_local_p50_p95_p99": [
+          0.00010062743651599586,
+          0.6240511324108493,
+          0.6416185778705265
+        ],
+        "reaction_local_p50_p95_p99": [
+          2.083360257157754e-05,
+          0.6325845953746059,
+          0.645717143457873
+        ]
+      },
+      "core": {
+        "sample_count": 765,
+        "density_global": 1.0700928273926892e-06,
+        "reaction_global": 1.0594263821324973e-06,
+        "density_local": 6.778536186422565e-05,
+        "reaction_local": 4.009190629707161e-05,
+        "density_fd_uncertainty_global": 3.3883424415077595e-10,
+        "reaction_fd_uncertainty_global": 8.319334853479105e-11,
+        "density_fd_uncertainty_local": 3.4144889332175283e-10,
+        "reaction_fd_uncertainty_local": 8.392331775041541e-11,
+        "density_local_p50_p95_p99": [
+          9.207995953995704e-07,
+          3.997295622909461e-05,
+          6.289961247313434e-05
+        ],
+        "reaction_local_p50_p95_p99": [
+          8.308988524513084e-07,
+          2.1247605006583885e-05,
+          3.6269369445616685e-05
+        ]
+      },
+      "intermediate": {
+        "sample_count": 594,
+        "density_global": 6.112032697249845e-10,
+        "reaction_global": 1.3534567713274345e-10,
+        "density_local": 0.5530661006091014,
+        "reaction_local": 0.46630167806862327,
+        "density_fd_uncertainty_global": 1.803909450638395e-18,
+        "reaction_fd_uncertainty_global": 3.8304670517420747e-19,
+        "density_fd_uncertainty_local": 1.4120103524531515e-11,
+        "reaction_fd_uncertainty_local": 3.941541524455313e-12,
+        "density_local_p50_p95_p99": [
+          0.10481791659152026,
+          0.5200017497957928,
+          0.5466689721971131
+        ],
+        "reaction_local_p50_p95_p99": [
+          0.04345839478586553,
+          0.4088687786446452,
+          0.4549717092198656
+        ]
+      },
+      "weak_tail": {
+        "sample_count": 504,
+        "density_global": 6.276177536436946e-11,
+        "reaction_global": 1.4771897286170614e-11,
+        "density_local": 1.0530305686583208,
+        "reaction_local": 0.6457838054916698,
+        "density_fd_uncertainty_global": 5.616050157272288e-23,
+        "reaction_fd_uncertainty_global": 1.65195163422751e-23,
+        "density_fd_uncertainty_local": 6.005280775737845e-13,
+        "reaction_fd_uncertainty_local": 5.606974448971341e-13,
+        "density_local_p50_p95_p99": [
+          0.1611075645684661,
+          0.6373369048884399,
+          0.960568964129615
+        ],
+        "reaction_local_p50_p95_p99": [
+          0.00407899983022506,
+          0.6456352524990443,
+          0.6457760334835279
+        ]
+      }
+    },
+    "eos_and_microphysics": {
+      "nB": 5.122973604611397e-16,
+      "nK": 9.894505041266918e-16,
+      "P": 1.0955797071164598e-15,
+      "h": 7.351700598936026e-16,
+      "a": 1.2690447441176168e-15,
+      "nK_local_above_1e-8_fraction": 2.8263237322319567e-08,
+      "Gamma_relative": 2.220446049250313e-16,
+      "invD_relative": 5.551115123125783e-16
+    },
+    "conservation": {
+      "pressure": 7.896978626575901e-10,
+      "temperature": 0.0,
+      "baryon_flux_returned": 5.551115123125783e-16,
+      "neutrality": 1.5040434255582929e-15
+    },
+    "derivative_current_vs_polynomial_global": 2.943814962789927e-11,
+    "rate_table_vs_direct_global": 1.3986121002896724e-08,
+    "rate_table_vs_direct_local": 1.82313397986148,
+    "fraction_table_vs_direct_local": 1.3982598691039604e-08,
+    "raw_polynomial_domain": {
+      "minimum_r_fraction": -6.005287590679888e-22,
+      "maximum_r_fraction": 0.999703501778204,
+      "negative_r_samples": 26,
+      "above_interface_samples": 0,
+      "maximum_sampled_nK_increase_over_interface": 1.9520584772573405e-21,
+      "maximum_composition_fraction_with_positive_derivative": 4.5471716420052944e-20
+    },
+    "worst_points": {
+      "density_local": {
+        "index": 1593,
+        "x_m": 7245.489087196619,
+        "a_fraction": 7.80562962303907e-09,
+        "muK_over_2piT": 3.7914540425104844e-05,
+        "interval_width_m": 310.41844547624623,
+        "derivative_n": -2.3939137966304283e-17,
+        "rhs_n": 4.514214833437972e-16,
+        "derivative_j": -4.433302727728384e-20,
+        "rhs_j": -1.570362159311655e-20,
+        "density_term_normalized": 8.147655591162427e-08,
+        "fraction_table_relative": 1.3982582203198035e-08,
+        "rate_table_relative": 1.8231316140460545
+      },
+      "reaction_local": {
+        "index": 1577,
+        "x_m": 5561.93501747271,
+        "a_fraction": 9.441055180077645e-08,
+        "muK_over_2piT": 0.0004585834654826143,
+        "interval_width_m": 310.4184454762452,
+        "derivative_n": -2.89551142887971e-16,
+        "rhs_n": -7.676807088617103e-16,
+        "derivative_j": -5.362213419324635e-19,
+        "rhs_j": -1.8993828315346736e-19,
+        "density_term_normalized": 6.7755167984945474e-09,
+        "fraction_table_relative": 1.3982403235246466e-08,
+        "rate_table_relative": 1.8231050132904234
+      },
+      "density_global": {
+        "index": 347,
+        "x_m": 0.00013029351862605852,
+        "a_fraction": 0.5016678350745831,
+        "muK_over_2piT": 2533.9425626330294,
+        "interval_width_m": 7.390017375511249e-06,
+        "derivative_n": -0.002810813186909714,
+        "rhs_n": -0.0028108309106267496,
+        "derivative_j": -5.862655107017811e-06,
+        "rhs_j": -5.862703817662626e-06,
+        "density_term_normalized": 4.604137413223033e-08,
+        "fraction_table_relative": -1.9651325011693643e-10,
+        "rate_table_relative": -6.2270649747731e-09
+      },
+      "reaction_global": {
+        "index": 327,
+        "x_m": 8.915936211793224e-05,
+        "a_fraction": 0.575286597596104,
+        "muK_over_2piT": 2948.6757714216737,
+        "interval_width_m": 5.228163914978821e-06,
+        "derivative_n": -0.004074138879332778,
+        "rhs_n": -0.004074123370246339,
+        "derivative_j": -8.797293832254972e-06,
+        "rhs_j": -8.797241596972248e-06,
+        "density_term_normalized": 3.4834786385015284e-08,
+        "fraction_table_relative": -1.8324364248201164e-10,
+        "rate_table_relative": -4.888026317040328e-09
+      }
+    },
+    "returned_profile_reconstruction_global": {
+      "nK": 9.894505041266918e-16,
+      "muK": 5.406646013885437e-16,
+      "muB": 1.593220645415312e-16,
+      "jK": 0.0
+    },
+    "density_term_normalized_max": 1.0000000050890818,
+    "density_local_with_table_fraction_max": 1.0486359318900038,
+    "sign_counts": {
+      "density_derivative_positive": 37,
+      "density_rhs_positive": 153,
+      "current_derivative_positive": 0
+    },
+    "derivative_uncertainty_methods": "seven-point step 0.04 interval versus seven-point half-step and five-point same-step",
+    "derivative_primary": "seven-point centered differences of independently evaluated nK and captured J_K, off nodes"
+  },
+  {
+    "id": "lowT-1-20",
+    "index": [
+      1,
+      20
+    ],
+    "T": 0.011937766417144363,
+    "density": 4.263860856313786,
+    "options": {
+      "tail_eps": 1e-08,
+      "n_mesh": 300,
+      "tol_bvp": 0.0001,
+      "max_nodes": 50000,
+      "kappa_factor": 1.0,
+      "path_rtol": 1e-06,
+      "initial_guess_mode": "auto",
+      "return_profile": true
+    },
+    "saved_speed": 179517.72320240788,
+    "method": "shooting",
+    "success": true,
+    "speed_m_s": 179517.72320240788,
+    "saved_speed_relative_difference": 0.0,
+    "jB": 3138.8380654591847,
+    "compact_scale": 1600677328860567.5,
+    "current_scale": 1223.8693956992656,
+    "r_scale": 233507643070.2726,
+    "a_inf": 0.0,
+    "a_0plus": 0.7804052546788235,
+    "pressure_upstream": 1664439457.666635,
+    "seconds": 7.225928000174463,
+    "warnings": [],
+    "samples": 25524,
+    "intervals": 8508,
+    "region_definitions": {
+      "core": "a/a_0plus >= 0.01",
+      "weak_tail": "muK <= 2*pi*T",
+      "local_denominator": "max(abs(independent derivative), abs(direct RHS), 1e-14 * max(abs(direct RHS)))"
+    },
+    "residuals": {
+      "all": {
+        "sample_count": 25524,
+        "density_global": 0.000340630342510096,
+        "reaction_global": 0.0003402806749494087,
+        "density_local": 1.9326132329049017,
+        "reaction_local": 0.17086936511265655,
+        "density_fd_uncertainty_global": 3.618880676909358e-10,
+        "reaction_fd_uncertainty_global": 6.253249533157616e-11,
+        "density_fd_uncertainty_local": 3.030482265818702e-08,
+        "reaction_fd_uncertainty_local": 7.707483625663432e-09,
+        "density_local_p50_p95_p99": [
+          2.2220569002052375e-05,
+          0.050347732342002474,
+          1.0001280902272998
+        ],
+        "reaction_local_p50_p95_p99": [
+          4.556193360652917e-05,
+          0.17034158390164356,
+          0.17086153882927693
+        ]
+      },
+      "core": {
+        "sample_count": 11352,
+        "density_global": 0.000340630342510096,
+        "reaction_global": 0.0003402806749494087,
+        "density_local": 0.00034091296302993864,
+        "reaction_local": 0.00034070132632348023,
+        "density_fd_uncertainty_global": 3.618880676909358e-10,
+        "reaction_fd_uncertainty_global": 6.253249533157616e-11,
+        "density_fd_uncertainty_local": 1.3279454497040055e-08,
+        "reaction_fd_uncertainty_local": 5.2720521579105715e-09,
+        "density_local_p50_p95_p99": [
+          2.2744308582091251e-07,
+          8.58005190196579e-06,
+          3.4602690979903644e-05
+        ],
+        "reaction_local_p50_p95_p99": [
+          7.309004059689679e-07,
+          8.642069898658989e-06,
+          3.463846695480617e-05
+        ]
+      },
+      "intermediate": {
+        "sample_count": 8217,
+        "density_global": 4.099910652938778e-11,
+        "reaction_global": 3.306820778496386e-11,
+        "density_local": 0.1660987356482377,
+        "reaction_local": 0.08786142723009346,
+        "density_fd_uncertainty_global": 3.9818115358606185e-15,
+        "reaction_fd_uncertainty_global": 2.9009052928601713e-16,
+        "density_fd_uncertainty_local": 3.030482265818702e-08,
+        "reaction_fd_uncertainty_local": 7.707483625663432e-09,
+        "density_local_p50_p95_p99": [
+          0.0004138608679061158,
+          0.008694981567468636,
+          0.01486276101408621
+        ],
+        "reaction_local_p50_p95_p99": [
+          0.0031911353168202635,
+          0.0688427555165222,
+          0.08388311124271411
+        ]
+      },
+      "weak_tail": {
+        "sample_count": 5955,
+        "density_global": 2.1096286447759458e-10,
+        "reaction_global": 6.8215630498167476e-12,
+        "density_local": 1.9326132329049017,
+        "reaction_local": 0.17086936511265655,
+        "density_fd_uncertainty_global": 4.578542321841231e-19,
+        "reaction_fd_uncertainty_global": 3.601348949373811e-20,
+        "density_fd_uncertainty_local": 7.61474875698457e-09,
+        "reaction_fd_uncertainty_local": 1.2146909244097115e-09,
+        "density_local_p50_p95_p99": [
+          0.01999936717558782,
+          0.999985280234906,
+          1.2203686749339218
+        ],
+        "reaction_local_p50_p95_p99": [
+          0.1423829941171101,
+          0.1708592135251862,
+          0.1708678763170763
+        ]
+      }
+    },
+    "eos_and_microphysics": {
+      "nB": 6.314595241813455e-16,
+      "nK": 8.671940229131037e-16,
+      "P": 1.432425661273955e-15,
+      "h": 8.09663257618483e-16,
+      "a": 8.535742305441573e-16,
+      "nK_local_above_1e-8_fraction": 4.426137811510297e-08,
+      "Gamma_relative": 2.220446049250313e-16,
+      "invD_relative": 4.440892098500626e-16
+    },
+    "conservation": {
+      "pressure": 1.8734513940188435e-10,
+      "temperature": 0.0,
+      "baryon_flux_returned": 7.771561172376096e-16,
+      "neutrality": 1.7823374691568447e-15
+    },
+    "derivative_current_vs_polynomial_global": 2.424359125128317e-11,
+    "rate_table_vs_direct_global": 1.8344166461637713e-08,
+    "rate_table_vs_direct_local": 0.2060839363782237,
+    "fraction_table_vs_direct_local": 1.6512154672436951e-09,
+    "raw_polynomial_domain": {
+      "minimum_r_fraction": 3.984681825681393e-13,
+      "maximum_r_fraction": 0.9999734247431706,
+      "negative_r_samples": 0,
+      "above_interface_samples": 0,
+      "maximum_sampled_nK_increase_over_interface": 1.316394798211302e-16,
+      "maximum_composition_fraction_with_positive_derivative": 9.179322773379507e-11
+    },
+    "worst_points": {
+      "density_local": {
+        "index": 22021,
+        "x_m": 689.4203800293043,
+        "a_fraction": 2.595138095926706e-05,
+        "muK_over_2piT": 0.07986472317830406,
+        "interval_width_m": 1.535777172373702,
+        "derivative_n": -1.3565898377586675e-13,
+        "rhs_n": 1.4546113971953457e-13,
+        "derivative_j": -4.810879077358836e-17,
+        "rhs_j": -3.9967520549168775e-17,
+        "density_term_normalized": 8.144730392993655e-08,
+        "fraction_table_relative": 1.644210101403587e-09,
+        "rate_table_relative": 0.20369734906657566
+      },
+      "reaction_local": {
+        "index": 23650,
+        "x_m": 2214.3229880856616,
+        "a_fraction": 7.666688533830603e-08,
+        "muK_over_2piT": 0.00023594041425863347,
+        "interval_width_m": 5.784185632698255,
+        "derivative_n": -3.989396819023317e-16,
+        "rhs_n": -4.0729785052282163e-16,
+        "derivative_j": -1.4150452263830547e-19,
+        "rhs_j": -1.1732573469452868e-19,
+        "density_term_normalized": 8.196878992970749e-10,
+        "fraction_table_relative": 1.6511947364961088e-09,
+        "rate_table_relative": 0.20608070821158275
+      },
+      "density_global": {
+        "index": 10,
+        "x_m": 3.006631518436225e-08,
+        "a_fraction": 0.9994518194792283,
+        "muK_over_2piT": 3515.615166810026,
+        "interval_width_m": 8.826541473540518e-09,
+        "derivative_n": -0.019831727863024663,
+        "rhs_n": -0.019824966969916875,
+        "derivative_j": -1.4025184739575829e-05,
+        "rhs_j": -1.4020406340533124e-05,
+        "density_term_normalized": 4.20401086385636e-05,
+        "fraction_table_relative": 3.239337686977706e-10,
+        "rate_table_relative": 5.502813760216441e-09
+      },
+      "reaction_global": {
+        "index": 10,
+        "x_m": 3.006631518436225e-08,
+        "a_fraction": 0.9994518194792283,
+        "muK_over_2piT": 3515.615166810026,
+        "interval_width_m": 8.826541473540518e-09,
+        "derivative_n": -0.019831727863024663,
+        "rhs_n": -0.019824966969916875,
+        "derivative_j": -1.4025184739575829e-05,
+        "rhs_j": -1.4020406340533124e-05,
+        "density_term_normalized": 4.20401086385636e-05,
+        "fraction_table_relative": 3.239337686977706e-10,
+        "rate_table_relative": 5.502813760216441e-09
+      }
+    },
+    "returned_profile_reconstruction_global": {
+      "nK": 8.671940229131037e-16,
+      "muK": 4.3079297554373387e-16,
+      "muB": 1.7082459214190428e-16,
+      "jK": 0.0
+    },
+    "density_term_normalized_max": 0.012253215054047046,
+    "density_local_with_table_fraction_max": 1.9147686332187788,
+    "sign_counts": {
+      "density_derivative_positive": 12,
+      "density_rhs_positive": 376,
+      "current_derivative_positive": 0
+    },
+    "derivative_uncertainty_methods": "seven-point step 0.04 interval versus seven-point half-step and five-point same-step",
+    "derivative_primary": "seven-point centered differences of independently evaluated nK and captured J_K, off nodes"
+  },
+  {
+    "id": "lowT-5-26",
+    "index": [
+      5,
+      26
+    ],
+    "T": 0.024244620170823284,
+    "density": 5.06813583554238,
+    "options": {
+      "tail_eps": 1e-08,
+      "n_mesh": 300,
+      "tol_bvp": 0.0001,
+      "max_nodes": 50000,
+      "kappa_factor": 1.0,
+      "path_rtol": 1e-07,
+      "initial_guess_mode": "auto",
+      "return_profile": true
+    },
+    "saved_speed": 461371.1908455682,
+    "method": "shooting",
+    "success": true,
+    "speed_m_s": 461371.1908455682,
+    "saved_speed_relative_difference": 0.0,
+    "jB": 9588.645756694312,
+    "compact_scale": 780298452997910.8,
+    "current_scale": 1460.2928441759875,
+    "r_scale": 107478026862.14685,
+    "a_inf": 0.0,
+    "a_0plus": 0.9623343331307438,
+    "pressure_upstream": 2611423585.1000705,
+    "seconds": 7.399174999911338,
+    "warnings": [],
+    "samples": 26880,
+    "intervals": 8960,
+    "region_definitions": {
+      "core": "a/a_0plus >= 0.01",
+      "weak_tail": "muK <= 2*pi*T",
+      "local_denominator": "max(abs(independent derivative), abs(direct RHS), 1e-14 * max(abs(direct RHS)))"
+    },
+    "residuals": {
+      "all": {
+        "sample_count": 26880,
+        "density_global": 5.734463340060792e-05,
+        "reaction_global": 5.720847584692702e-05,
+        "density_local": 1.9904759970461703,
+        "reaction_local": 0.23758753300704616,
+        "density_fd_uncertainty_global": 3.2728099189202877e-10,
+        "reaction_fd_uncertainty_global": 5.195656039075134e-11,
+        "density_fd_uncertainty_local": 3.7665829855060076e-08,
+        "reaction_fd_uncertainty_local": 1.2714663174970507e-08,
+        "density_local_p50_p95_p99": [
+          0.000421576929815987,
+          0.8068889335532217,
+          1.0562409856700765
+        ],
+        "reaction_local_p50_p95_p99": [
+          4.763766605841356e-05,
+          0.23704122920171053,
+          0.23741923706928755
+        ]
+      },
+      "core": {
+        "sample_count": 12829,
+        "density_global": 5.734463340060792e-05,
+        "reaction_global": 5.720847584692702e-05,
+        "density_local": 0.00019580401248618412,
+        "reaction_local": 5.7374915639594944e-05,
+        "density_fd_uncertainty_global": 3.2728099189202877e-10,
+        "reaction_fd_uncertainty_global": 5.195656039075134e-11,
+        "density_fd_uncertainty_local": 2.6346403959272733e-08,
+        "reaction_fd_uncertainty_local": 7.361127229154867e-09,
+        "density_local_p50_p95_p99": [
+          4.327393001613162e-07,
+          6.22258642472687e-05,
+          6.701899965082493e-05
+        ],
+        "reaction_local_p50_p95_p99": [
+          2.8110371184779444e-07,
+          1.877329523876181e-05,
+          1.9710515152119523e-05
+        ]
+      },
+      "intermediate": {
+        "sample_count": 7319,
+        "density_global": 2.980594394034695e-09,
+        "reaction_global": 1.343359052284794e-10,
+        "density_local": 1.6228575565484602,
+        "reaction_local": 0.1251254024991765,
+        "density_fd_uncertainty_global": 3.3079825216003496e-15,
+        "reaction_fd_uncertainty_global": 6.489893122503992e-16,
+        "density_fd_uncertainty_local": 1.3234237727791607e-08,
+        "reaction_fd_uncertainty_local": 3.883269328343961e-09,
+        "density_local_p50_p95_p99": [
+          0.018512398757779394,
+          0.22383379387895333,
+          0.253058746071837
+        ],
+        "reaction_local_p50_p95_p99": [
+          0.00678278867199425,
+          0.10093259576119218,
+          0.12025277886474879
+        ]
+      },
+      "weak_tail": {
+        "sample_count": 6732,
+        "density_global": 7.365313215314415e-09,
+        "reaction_global": 3.417508252973215e-11,
+        "density_local": 1.9904759970461703,
+        "reaction_local": 0.23758753300704616,
+        "density_fd_uncertainty_global": 1.5590527144657872e-17,
+        "reaction_fd_uncertainty_global": 2.315103060343288e-18,
+        "density_fd_uncertainty_local": 3.7665829855060076e-08,
+        "reaction_fd_uncertainty_local": 1.2714663174970507e-08,
+        "density_local_p50_p95_p99": [
+          0.38897151061791513,
+          1.013305052746251,
+          1.3917222841897188
+        ],
+        "reaction_local_p50_p95_p99": [
+          0.199757563639689,
+          0.2374163939976871,
+          0.23743398979570426
+        ]
+      }
+    },
+    "eos_and_microphysics": {
+      "nB": 6.830631859802672e-16,
+      "nK": 1.5831208930012345e-15,
+      "P": 1.460773076389267e-15,
+      "h": 9.802268066681883e-16,
+      "a": 1.7305155595144715e-15,
+      "nK_local_above_1e-8_fraction": 3.380454066877473e-08,
+      "Gamma_relative": 2.220446049250313e-16,
+      "invD_relative": 6.661338147750939e-16
+    },
+    "conservation": {
+      "pressure": 3.8348524356024427e-10,
+      "temperature": 0.0,
+      "baryon_flux_returned": 7.771561172376096e-16,
+      "neutrality": 1.8404659629722284e-15
+    },
+    "derivative_current_vs_polynomial_global": 2.0388812821366346e-11,
+    "rate_table_vs_direct_global": 1.1816783017441941e-08,
+    "rate_table_vs_direct_local": 0.3113492758715378,
+    "fraction_table_vs_direct_local": 1.4413717464547403e-08,
+    "raw_polynomial_domain": {
+      "minimum_r_fraction": 2.6522765793435433e-13,
+      "maximum_r_fraction": 0.9999703417461636,
+      "negative_r_samples": 0,
+      "above_interface_samples": 0,
+      "maximum_sampled_nK_increase_over_interface": 4.274672314195651e-17,
+      "maximum_composition_fraction_with_positive_derivative": 8.730142080805822e-11
+    },
+    "worst_points": {
+      "density_local": {
+        "index": 25114,
+        "x_m": 1168.1853477289508,
+        "a_fraction": 2.7788196294749377e-08,
+        "muK_over_2piT": 5.5672769263620704e-05,
+        "interval_width_m": 1.0030471409701287,
+        "derivative_n": -4.891264597377362e-16,
+        "rhs_n": 4.938296952136396e-16,
+        "derivative_j": -4.309258169662489e-19,
+        "rhs_j": -3.2861164396508253e-19,
+        "density_term_normalized": 2.248038085365497e-08,
+        "fraction_table_relative": 1.4413658044887256e-08,
+        "rate_table_relative": 0.31134783868372184
+      },
+      "reaction_local": {
+        "index": 24902,
+        "x_m": 1003.9428288943899,
+        "a_fraction": 1.1252764436328334e-07,
+        "muK_over_2piT": 0.0002254455637914002,
+        "interval_width_m": 2.2248732195388357,
+        "derivative_n": -1.97671415919803e-15,
+        "rhs_n": -1.90183278918823e-11,
+        "derivative_j": -1.74538745033493e-18,
+        "rhs_j": -1.3307051518683958e-18,
+        "density_term_normalized": 0.00010738687091563708,
+        "fraction_table_relative": 1.4413477078534243e-08,
+        "rate_table_relative": 0.31134344408186077
+      },
+      "density_global": {
+        "index": 10,
+        "x_m": 2.9191725132011136e-08,
+        "a_fraction": 0.9992648197194081,
+        "muK_over_2piT": 2754.1231010601323,
+        "interval_width_m": 8.334613579782504e-09,
+        "derivative_n": -0.03486605796713765,
+        "rhs_n": -0.0348680611786732,
+        "derivative_j": -4.924108769662887e-05,
+        "rhs_j": -4.924391306198656e-05,
+        "density_term_normalized": 1.101996720073047e-06,
+        "fraction_table_relative": 1.1530820742677861e-10,
+        "rate_table_relative": 5.6278448568036765e-09
+      },
+      "reaction_global": {
+        "index": 10,
+        "x_m": 2.9191725132011136e-08,
+        "a_fraction": 0.9992648197194081,
+        "muK_over_2piT": 2754.1231010601323,
+        "interval_width_m": 8.334613579782504e-09,
+        "derivative_n": -0.03486605796713765,
+        "rhs_n": -0.0348680611786732,
+        "derivative_j": -4.924108769662887e-05,
+        "rhs_j": -4.924391306198656e-05,
+        "density_term_normalized": 1.101996720073047e-06,
+        "fraction_table_relative": 1.1530820742677861e-10,
+        "rate_table_relative": 5.6278448568036765e-09
+      }
+    },
+    "returned_profile_reconstruction_global": {
+      "nK": 2.3017914852364004e-09,
+      "muK": 1.0039492839206943e-08,
+      "muB": 2.8469886588184032e-09,
+      "jK": 0.0
+    },
+    "density_term_normalized_max": 0.027421302480072858,
+    "density_local_with_table_fraction_max": 1.995966625389899,
+    "sign_counts": {
+      "density_derivative_positive": 12,
+      "density_rhs_positive": 796,
+      "current_derivative_positive": 0
+    },
+    "derivative_uncertainty_methods": "seven-point step 0.04 interval versus seven-point half-step and five-point same-step",
+    "derivative_primary": "seven-point centered differences of independently evaluated nK and captured J_K, off nodes"
+  },
+  {
+    "id": "lowT-26-24",
+    "index": [
+      26,
+      24
+    ],
+    "T": 1.0,
+    "density": 4.792092493593088,
+    "options": {
+      "tail_eps": 1e-08,
+      "n_mesh": 300,
+      "tol_bvp": 0.0001,
+      "max_nodes": 50000,
+      "kappa_factor": 1.0,
+      "path_rtol": 1e-06,
+      "initial_guess_mode": "auto",
+      "return_profile": true
+    },
+    "saved_speed": 10296.827006096604,
+    "method": "collocation",
+    "success": true,
+    "speed_m_s": 10296.827006096604,
+    "saved_speed_relative_difference": 0.0,
+    "jB": 202.34252431093645,
+    "compact_scale": 11138778707.931894,
+    "current_scale": 48.91522454614737,
+    "r_scale": 169999405.89290106,
+    "a_inf": 0.0,
+    "a_0plus": 0.9084117841607522,
+    "pressure_upstream": 2263941318.7047405,
+    "seconds": 2.4845354999415576,
+    "warnings": [],
+    "samples": 1824,
+    "intervals": 608,
+    "region_definitions": {
+      "core": "a/a_0plus >= 0.01",
+      "weak_tail": "muK <= 2*pi*T",
+      "local_denominator": "max(abs(independent derivative), abs(direct RHS), 1e-14 * max(abs(direct RHS)))"
+    },
+    "residuals": {
+      "all": {
+        "sample_count": 1824,
+        "density_global": 1.0896605137312386e-06,
+        "reaction_global": 1.126552721996296e-06,
+        "density_local": 0.004461359504733659,
+        "reaction_local": 9.934673509306732e-05,
+        "density_fd_uncertainty_global": 3.438997822170176e-10,
+        "reaction_fd_uncertainty_global": 6.981061879543225e-11,
+        "density_fd_uncertainty_local": 3.456101625681358e-10,
+        "reaction_fd_uncertainty_local": 7.017367351759575e-11,
+        "density_local_p50_p95_p99": [
+          3.496540495331434e-06,
+          0.0015952107702453615,
+          0.003209404082824064
+        ],
+        "reaction_local_p50_p95_p99": [
+          3.0712049166069118e-06,
+          9.902630723684306e-05,
+          9.916100395521801e-05
+        ]
+      },
+      "core": {
+        "sample_count": 1078,
+        "density_global": 1.0896605137312386e-06,
+        "reaction_global": 1.126552721996296e-06,
+        "density_local": 3.000561827772564e-05,
+        "reaction_local": 1.9664835708855125e-05,
+        "density_fd_uncertainty_global": 3.438997822170176e-10,
+        "reaction_fd_uncertainty_global": 6.981061879543225e-11,
+        "density_fd_uncertainty_local": 3.456101625681358e-10,
+        "reaction_fd_uncertainty_local": 7.017367351759575e-11,
+        "density_local_p50_p95_p99": [
+          4.753653161644235e-07,
+          1.0184453526840954e-05,
+          1.7837405973016803e-05
+        ],
+        "reaction_local_p50_p95_p99": [
+          5.484087717996525e-07,
+          9.534180004360595e-06,
+          1.728217372124326e-05
+        ]
+      },
+      "intermediate": {
+        "sample_count": 0,
+        "density_global": null,
+        "reaction_global": null,
+        "density_local": null,
+        "reaction_local": null,
+        "density_fd_uncertainty_global": null,
+        "reaction_fd_uncertainty_global": null,
+        "density_fd_uncertainty_local": null,
+        "reaction_fd_uncertainty_local": null
+      },
+      "weak_tail": {
+        "sample_count": 846,
+        "density_global": 7.507176686069502e-10,
+        "reaction_global": 8.23002837851702e-11,
+        "density_local": 0.004461359504733659,
+        "reaction_local": 9.934673509306732e-05,
+        "density_fd_uncertainty_global": 4.151122058744616e-17,
+        "reaction_fd_uncertainty_global": 8.43317889456317e-18,
+        "density_fd_uncertainty_local": 2.312621493237744e-12,
+        "reaction_fd_uncertainty_local": 4.1504660069899477e-13,
+        "density_local_p50_p95_p99": [
+          0.00018697319797007753,
+          0.0023094371585018966,
+          0.003652983550072065
+        ],
+        "reaction_local_p50_p95_p99": [
+          9.877830865004947e-05,
+          9.908345486474317e-05,
+          9.923047850695677e-05
+        ]
+      }
+    },
+    "eos_and_microphysics": {
+      "nB": 5.49536712683003e-16,
+      "nK": 7.766699558908325e-16,
+      "P": 1.2637354709396701e-15,
+      "h": 8.072487337112301e-16,
+      "a": 6.110791625467795e-16,
+      "nK_local_above_1e-8_fraction": 3.550442083044793e-08,
+      "Gamma_relative": 2.220446049250313e-16,
+      "invD_relative": 5.551115123125783e-16
+    },
+    "conservation": {
+      "pressure": 4.977761536295588e-10,
+      "temperature": 0.0,
+      "baryon_flux_returned": 6.661338147750939e-16,
+      "neutrality": 1.5930575591244829e-15
+    },
+    "derivative_current_vs_polynomial_global": 2.6359254092792083e-11,
+    "rate_table_vs_direct_global": 6.377891168211118e-09,
+    "rate_table_vs_direct_local": 9.893698597195782e-05,
+    "fraction_table_vs_direct_local": 7.958431371956042e-09,
+    "raw_polynomial_domain": {
+      "minimum_r_fraction": 2.5392990318164005e-10,
+      "maximum_r_fraction": 0.9997144045515511,
+      "negative_r_samples": 0,
+      "above_interface_samples": 0,
+      "maximum_sampled_nK_increase_over_interface": -3.1332306088358576e-12,
+      "maximum_composition_fraction_with_positive_derivative": null
+    },
+    "worst_points": {
+      "density_local": {
+        "index": 1823,
+        "x_m": 0.0404678760758987,
+        "a_fraction": 2.251833225470271e-10,
+        "muK_over_2piT": 1.0086471725892879e-08,
+        "interval_width_m": 9.507126754823942e-05,
+        "derivative_n": -1.867578659460123e-13,
+        "rhs_n": -1.8759479376220185e-13,
+        "derivative_j": -3.716656139646372e-18,
+        "rhs_j": -3.716286901993434e-18,
+        "density_term_normalized": 2.0980654594142202e-07,
+        "fraction_table_relative": 7.958430803256533e-09,
+        "rate_table_relative": 9.893698597185363e-05
+      },
+      "reaction_local": {
+        "index": 1823,
+        "x_m": 0.0404678760758987,
+        "a_fraction": 2.251833225470271e-10,
+        "muK_over_2piT": 1.0086471725892879e-08,
+        "interval_width_m": 9.507126754823942e-05,
+        "derivative_n": -1.867578659460123e-13,
+        "rhs_n": -1.8759479376220185e-13,
+        "derivative_j": -3.716656139646372e-18,
+        "rhs_j": -3.716286901993434e-18,
+        "density_term_normalized": 2.0980654594142202e-07,
+        "fraction_table_relative": 7.958430803256533e-09,
+        "rate_table_relative": 9.893698597185363e-05
+      },
+      "density_global": {
+        "index": 359,
+        "x_m": 2.042216750874469e-06,
+        "a_fraction": 0.48888163510159977,
+        "muK_over_2piT": 22.619626125380385,
+        "interval_width_m": 1.1571230154916762e-07,
+        "derivative_n": -0.1626897447435858,
+        "rhs_n": -0.16269082062321738,
+        "derivative_j": -3.802898299375824e-06,
+        "rhs_j": -3.8029326652027965e-06,
+        "density_term_normalized": 1.1995305132022233e-07,
+        "fraction_table_relative": -4.0966341430248576e-11,
+        "rate_table_relative": -1.4625264332934762e-09
+      },
+      "reaction_global": {
+        "index": 336,
+        "x_m": 1.3980707929993188e-06,
+        "a_fraction": 0.5639960311093187,
+        "muK_over_2piT": 26.420598044545674,
+        "interval_width_m": 8.18827506894961e-08,
+        "derivative_n": -0.2380202233601566,
+        "rhs_n": -0.2380192351856866,
+        "derivative_j": -5.807277832906598e-06,
+        "rhs_j": -5.807240663616569e-06,
+        "density_term_normalized": 9.447657958764696e-08,
+        "fraction_table_relative": -5.2335358269317567e-11,
+        "rate_table_relative": -1.4957363125844836e-09
+      }
+    },
+    "returned_profile_reconstruction_global": {
+      "nK": 8.8762280673238e-16,
+      "muK": 4.797787879736533e-16,
+      "muB": 1.6309503437188322e-16,
+      "jK": 0.0
+    },
+    "density_term_normalized_max": 2.0980654594142202e-07,
+    "density_local_with_table_fraction_max": 0.004377119169509729,
+    "sign_counts": {
+      "density_derivative_positive": 0,
+      "density_rhs_positive": 0,
+      "current_derivative_positive": 0
+    },
+    "derivative_uncertainty_methods": "seven-point step 0.04 interval versus seven-point half-step and five-point same-step",
+    "derivative_primary": "seven-point centered differences of independently evaluated nK and captured J_K, off nodes"
+  },
+  {
+    "id": "lowT-39-23",
+    "index": [
+      39,
+      23
+    ],
+    "T": 10.0,
+    "density": 4.624260851505236,
+    "options": {
+      "tail_eps": 1e-08,
+      "n_mesh": 300,
+      "tol_bvp": 0.0001,
+      "max_nodes": 50000,
+      "kappa_factor": 1.0,
+      "path_rtol": 1e-06,
+      "initial_guess_mode": "auto",
+      "return_profile": true
+    },
+    "saved_speed": 1088.4479645563183,
+    "method": "collocation",
+    "success": true,
+    "speed_m_s": 1088.4479645563183,
+    "saved_speed_relative_difference": 0.0,
+    "jB": 20.639945745610753,
+    "compact_scale": 12685852.801168226,
+    "current_scale": 5.953313556262512,
+    "r_scale": 2838517.059706644,
+    "a_inf": 0.0,
+    "a_0plus": 0.8784016515620254,
+    "pressure_upstream": 2067142423.286314,
+    "seconds": 1.8252134579233825,
+    "warnings": [],
+    "samples": 1377,
+    "intervals": 459,
+    "region_definitions": {
+      "core": "a/a_0plus >= 0.01",
+      "weak_tail": "muK <= 2*pi*T",
+      "local_denominator": "max(abs(independent derivative), abs(direct RHS), 1e-14 * max(abs(direct RHS)))"
+    },
+    "residuals": {
+      "all": {
+        "sample_count": 1377,
+        "density_global": 6.917076955217637e-07,
+        "reaction_global": 1.3958860291745022e-07,
+        "density_local": 1.04649138344657e-06,
+        "reaction_local": 7.720431124370549e-07,
+        "density_fd_uncertainty_global": 2.428343820880307e-09,
+        "reaction_fd_uncertainty_global": 1.4995984153385906e-10,
+        "density_fd_uncertainty_local": 8.730507382233018e-09,
+        "reaction_fd_uncertainty_local": 6.298912419176437e-10,
+        "density_local_p50_p95_p99": [
+          6.782087266013941e-08,
+          5.159545255545316e-07,
+          5.847532863732055e-07
+        ],
+        "reaction_local_p50_p95_p99": [
+          6.544046782477846e-08,
+          7.470030895722196e-07,
+          7.490891066947321e-07
+        ]
+      },
+      "core": {
+        "sample_count": 1093,
+        "density_global": 6.917076955217637e-07,
+        "reaction_global": 1.3958860291745022e-07,
+        "density_local": 6.917072170625585e-07,
+        "reaction_local": 7.720431124370549e-07,
+        "density_fd_uncertainty_global": 2.428343820880307e-09,
+        "reaction_fd_uncertainty_global": 1.4995984153385906e-10,
+        "density_fd_uncertainty_local": 8.730507382233018e-09,
+        "reaction_fd_uncertainty_local": 6.298912419176437e-10,
+        "density_local_p50_p95_p99": [
+          3.294719514640492e-08,
+          5.294354326199824e-07,
+          5.863861327556275e-07
+        ],
+        "reaction_local_p50_p95_p99": [
+          2.5256839235122344e-08,
+          6.412038437599763e-07,
+          7.379383371015261e-07
+        ]
+      },
+      "intermediate": {
+        "sample_count": 0,
+        "density_global": null,
+        "reaction_global": null,
+        "density_local": null,
+        "reaction_local": null,
+        "density_fd_uncertainty_global": null,
+        "reaction_fd_uncertainty_global": null,
+        "density_fd_uncertainty_local": null,
+        "reaction_fd_uncertainty_local": null
+      },
+      "weak_tail": {
+        "sample_count": 518,
+        "density_global": 2.2025455206145568e-08,
+        "reaction_global": 1.687491409369803e-08,
+        "density_local": 1.04649138344657e-06,
+        "reaction_local": 7.720431124370549e-07,
+        "density_fd_uncertainty_global": 8.785323869117411e-13,
+        "reaction_fd_uncertainty_global": 1.7908787294454474e-13,
+        "density_fd_uncertainty_local": 3.312440019282217e-11,
+        "reaction_fd_uncertainty_local": 8.315168045310268e-12,
+        "density_local_p50_p95_p99": [
+          4.39425960800086e-07,
+          5.438311189538548e-07,
+          6.109042982535802e-07
+        ],
+        "reaction_local_p50_p95_p99": [
+          6.368758725329247e-07,
+          7.47117691908599e-07,
+          7.506424189220704e-07
+        ]
+      }
+    },
+    "eos_and_microphysics": {
+      "nB": 7.665755572896521e-16,
+      "nK": 9.536164641880694e-16,
+      "P": 1.2687100511784894e-15,
+      "h": 8.547086290771001e-16,
+      "a": 7.583476346959681e-16,
+      "nK_local_above_1e-8_fraction": 2.6585409705244278e-08,
+      "Gamma_relative": 0.0,
+      "invD_relative": 4.440892098500626e-16
+    },
+    "conservation": {
+      "pressure": 4.1137415696113067e-10,
+      "temperature": 0.0,
+      "baryon_flux_returned": 6.661338147750939e-16,
+      "neutrality": 1.7248973802187643e-15
+    },
+    "derivative_current_vs_polynomial_global": 2.1829421689619245e-10,
+    "rate_table_vs_direct_global": 2.574467612608667e-08,
+    "rate_table_vs_direct_local": 7.47037120127276e-07,
+    "fraction_table_vs_direct_local": 6.2672491820789285e-09,
+    "raw_polynomial_domain": {
+      "minimum_r_fraction": 2.7936216472547615e-09,
+      "maximum_r_fraction": 0.9997559447755568,
+      "negative_r_samples": 0,
+      "above_interface_samples": 0,
+      "maximum_sampled_nK_increase_over_interface": -1.341900916847285e-10,
+      "maximum_composition_fraction_with_positive_derivative": null
+    },
+    "worst_points": {
+      "density_local": {
+        "index": 1376,
+        "x_m": 4.60199387803769e-05,
+        "a_fraction": 2.4958512409923615e-09,
+        "muK_over_2piT": 1.0665149938710353e-08,
+        "interval_width_m": 4.075534777741992e-07,
+        "derivative_n": -1.6796839483103667e-09,
+        "rhs_n": -1.679685706086985e-09,
+        "derivative_j": -3.616257365936905e-15,
+        "rhs_j": -3.616254650803471e-15,
+        "density_term_normalized": 7.1785385687841594e-09,
+        "fraction_table_relative": 6.267248942037895e-09,
+        "rate_table_relative": 7.470371201634407e-07
+      },
+      "reaction_local": {
+        "index": 893,
+        "x_m": 1.124563163728894e-06,
+        "a_fraction": 0.19856142964151524,
+        "muK_over_2piT": 0.8523938867830969,
+        "interval_width_m": 2.9438939792984983e-08,
+        "derivative_n": -0.21993463055377205,
+        "rhs_n": -0.2199347442934276,
+        "derivative_j": -4.905586402762441e-07,
+        "rhs_j": -4.90559019008956e-07,
+        "density_term_normalized": 5.797824713485245e-09,
+        "fraction_table_relative": -1.3083764072163717e-09,
+        "rate_table_relative": -1.0407575679050041e-07
+      },
+      "density_global": {
+        "index": 0,
+        "x_m": 5.448375206269826e-11,
+        "a_fraction": 0.9996758748147753,
+        "muK_over_2piT": 5.234341881449587,
+        "interval_width_m": 2.5783035475293465e-10,
+        "derivative_n": -7.415920436206067,
+        "rhs_n": -7.41591530656038,
+        "derivative_j": -2.701016772404418e-05,
+        "rhs_j": -2.7010167265934035e-05,
+        "density_term_normalized": 4.4764823878090096e-08,
+        "fraction_table_relative": 5.281177717364471e-10,
+        "rate_table_relative": 1.0514685566676008e-08
+      },
+      "reaction_global": {
+        "index": 315,
+        "x_m": 2.6323877256563807e-08,
+        "a_fraction": 0.8721285615861566,
+        "muK_over_2piT": 4.23214738623035,
+        "interval_width_m": 1.3870009925067977e-09,
+        "derivative_n": -5.448822487638531,
+        "rhs_n": -5.448822130765865,
+        "derivative_j": -1.794494495950363e-05,
+        "rhs_j": -1.7944941189192117e-05,
+        "density_term_normalized": 3.7181183983584873e-09,
+        "fraction_table_relative": -8.879441626419293e-11,
+        "rate_table_relative": -1.8376140609177583e-09
+      }
+    },
+    "returned_profile_reconstruction_global": {
+      "nK": 9.536164641880694e-16,
+      "muK": 5.182073593147456e-16,
+      "muB": 1.6582741183964732e-16,
+      "jK": 0.0
+    },
+    "density_term_normalized_max": 4.4764823878090096e-08,
+    "density_local_with_table_fraction_max": 6.955234028163005e-07,
+    "sign_counts": {
+      "density_derivative_positive": 0,
+      "density_rhs_positive": 0,
+      "current_derivative_positive": 0
+    },
+    "derivative_uncertainty_methods": "seven-point step 0.04 interval versus seven-point half-step and five-point same-step",
+    "derivative_primary": "seven-point centered differences of independently evaluated nK and captured J_K, off nodes"
+  },
+  {
+    "id": "note-cold-3p5",
+    "T": 0.01,
+    "density": 3.5,
+    "options": {
+      "tail_eps": 1e-08,
+      "n_mesh": 300,
+      "tol_bvp": 0.0001,
+      "max_nodes": 50000,
+      "kappa_factor": 1.0,
+      "path_rtol": 1e-06,
+      "initial_guess_mode": "auto",
+      "return_profile": true
+    },
+    "saved_speed": 46578.83380768195,
+    "method": "collocation",
+    "success": true,
+    "speed_m_s": 46578.83380768195,
+    "saved_speed_relative_difference": 0.0,
+    "jB": 668.5212410187871,
+    "compact_scale": 732719929320853.0,
+    "current_scale": 423.21340684013154,
+    "r_scale": 166340056382.23355,
+    "a_inf": 0.0,
+    "a_0plus": 0.5049386137053407,
+    "pressure_upstream": 958881926.5391166,
+    "seconds": 2.7488719162065536,
+    "warnings": [],
+    "samples": 2367,
+    "intervals": 789,
+    "region_definitions": {
+      "core": "a/a_0plus >= 0.01",
+      "weak_tail": "muK <= 2*pi*T",
+      "local_denominator": "max(abs(independent derivative), abs(direct RHS), 1e-14 * max(abs(direct RHS)))"
+    },
+    "residuals": {
+      "all": {
+        "sample_count": 2367,
+        "density_global": 1.227514498097014e-06,
+        "reaction_global": 1.3450630666879408e-06,
+        "density_local": 1.9623717752412377,
+        "reaction_local": 0.35643278642911463,
+        "density_fd_uncertainty_global": 5.072200456768527e-10,
+        "reaction_fd_uncertainty_global": 5.414240515349469e-11,
+        "density_fd_uncertainty_local": 5.08627122113909e-10,
+        "reaction_fd_uncertainty_local": 5.434322244566982e-11,
+        "density_local_p50_p95_p99": [
+          0.0002138089700428186,
+          0.8400254035495621,
+          1.4834936622590562
+        ],
+        "reaction_local_p50_p95_p99": [
+          0.0003842649192382441,
+          0.3564090455344509,
+          0.3564297194837323
+        ]
+      },
+      "core": {
+        "sample_count": 743,
+        "density_global": 1.227514498097014e-06,
+        "reaction_global": 1.3450630666879408e-06,
+        "density_local": 2.4701949857965715e-05,
+        "reaction_local": 0.0002371409330772743,
+        "density_fd_uncertainty_global": 5.072200456768527e-10,
+        "reaction_fd_uncertainty_global": 5.414240515349469e-11,
+        "density_fd_uncertainty_local": 5.08627122113909e-10,
+        "reaction_fd_uncertainty_local": 5.434322244566982e-11,
+        "density_local_p50_p95_p99": [
+          1.5958435478407455e-07,
+          2.3366566222603404e-05,
+          2.4611435034491143e-05
+        ],
+        "reaction_local_p50_p95_p99": [
+          3.6887246003794514e-07,
+          3.7219352066658146e-05,
+          0.0001732739115784293
+        ]
+      },
+      "intermediate": {
+        "sample_count": 534,
+        "density_global": 6.999236145144997e-11,
+        "reaction_global": 3.1958445842785496e-10,
+        "density_local": 0.009943874321148106,
+        "reaction_local": 0.2082587151848482,
+        "density_fd_uncertainty_global": 2.027973723182392e-17,
+        "reaction_fd_uncertainty_global": 1.4835900598310984e-18,
+        "density_fd_uncertainty_local": 1.355591526708062e-11,
+        "reaction_fd_uncertainty_local": 2.686562386996219e-12,
+        "density_local_p50_p95_p99": [
+          0.000354960254270421,
+          0.0037389466579116097,
+          0.007946799237432555
+        ],
+        "reaction_local_p50_p95_p99": [
+          0.026622519759383678,
+          0.1795596124107062,
+          0.20229293859725744
+        ]
+      },
+      "weak_tail": {
+        "sample_count": 1090,
+        "density_global": 1.7535963660174593e-11,
+        "reaction_global": 4.916657634936161e-11,
+        "density_local": 1.9623717752412377,
+        "reaction_local": 0.35643278642911463,
+        "density_fd_uncertainty_global": 1.0053275018036398e-21,
+        "reaction_fd_uncertainty_global": 1.1256718213904233e-22,
+        "density_fd_uncertainty_local": 1.723844506791784e-12,
+        "reaction_fd_uncertainty_local": 5.028537715875383e-13,
+        "density_local_p50_p95_p99": [
+          0.006762957891261797,
+          1.1888616658960696,
+          1.704445451209288
+        ],
+        "reaction_local_p50_p95_p99": [
+          0.01063938752673275,
+          0.35642764479692496,
+          0.35643062045377805
+        ]
+      }
+    },
+    "eos_and_microphysics": {
+      "nB": 6.462269161886525e-16,
+      "nK": 9.21780109117415e-16,
+      "P": 1.491853620992341e-15,
+      "h": 6.38876200882203e-16,
+      "a": 7.695550470330268e-16,
+      "nK_local_above_1e-8_fraction": 6.346267516434666e-08,
+      "Gamma_relative": 0.0,
+      "invD_relative": 4.440892098500626e-16
+    },
+    "conservation": {
+      "pressure": 2.781517238759079e-10,
+      "temperature": 0.0,
+      "baryon_flux_returned": 6.661338147750939e-16,
+      "neutrality": 1.488910519437326e-15
+    },
+    "derivative_current_vs_polynomial_global": 2.3059662787962423e-11,
+    "rate_table_vs_direct_global": 2.606315389998407e-08,
+    "rate_table_vs_direct_local": 0.553835868807957,
+    "fraction_table_vs_direct_local": 5.678623690384258e-09,
+    "raw_polynomial_domain": {
+      "minimum_r_fraction": 2.2216800118718693e-16,
+      "maximum_r_fraction": 0.9997624285682253,
+      "negative_r_samples": 0,
+      "above_interface_samples": 0,
+      "maximum_sampled_nK_increase_over_interface": -4.8745874665079205e-18,
+      "maximum_composition_fraction_with_positive_derivative": null
+    },
+    "worst_points": {
+      "density_local": {
+        "index": 1620,
+        "x_m": 711.8709154061198,
+        "a_fraction": 2.718673396240287e-07,
+        "muK_over_2piT": 0.0006034659536998839,
+        "interval_width_m": 11.291371680912704,
+        "derivative_n": -2.0976973766671785e-15,
+        "rhs_n": 2.1797162288361467e-15,
+        "derivative_j": -1.9461370656922797e-19,
+        "rhs_j": -1.25248731807543e-19,
+        "density_term_normalized": 1.1034283673210066e-06,
+        "fraction_table_relative": 5.678472581038818e-09,
+        "rate_table_relative": 0.5538191734165379
+      },
+      "reaction_local": {
+        "index": 1694,
+        "x_m": 906.7062682295026,
+        "a_fraction": 3.349690049749777e-08,
+        "muK_over_2piT": 7.43533189115957e-05,
+        "interval_width_m": 11.291371680908428,
+        "derivative_n": -2.5846173726923057e-16,
+        "rhs_n": -1.4303520992384556e-15,
+        "derivative_j": -2.3978767472308292e-20,
+        "rhs_j": -1.543194856701763e-20,
+        "density_term_normalized": 2.4535829788896793e-06,
+        "fraction_table_relative": 5.678604475534144e-09,
+        "rate_table_relative": 0.5538338335350785
+      },
+      "density_global": {
+        "index": 371,
+        "x_m": 0.00013265400243441878,
+        "a_fraction": 0.4484280632785061,
+        "muK_over_2piT": 1003.1658385636305,
+        "interval_width_m": 7.522583973295263e-06,
+        "derivative_n": -0.0011602509978798233,
+        "rhs_n": -0.0011602597544613988,
+        "derivative_j": -2.0355476063004158e-07,
+        "rhs_j": -2.0355747879474676e-07,
+        "density_term_normalized": 1.1553033530000326e-06,
+        "fraction_table_relative": -5.346123543858994e-11,
+        "rate_table_relative": -6.245683414896064e-09
+      },
+      "reaction_global": {
+        "index": 351,
+        "x_m": 9.078075989189276e-05,
+        "a_fraction": 0.5330772006600994,
+        "muK_over_2piT": 1196.5212912480536,
+        "interval_width_m": 5.322276870439035e-06,
+        "derivative_n": -0.0017440090678157779,
+        "rhs_n": -0.0017440009485019485,
+        "derivative_j": -3.412216777485242e-07,
+        "rhs_j": -3.4121869792784923e-07,
+        "density_term_normalized": 8.648951038915392e-07,
+        "fraction_table_relative": -1.6292522886374172e-12,
+        "rate_table_relative": -1.4386214441941547e-10
+      }
+    },
+    "returned_profile_reconstruction_global": {
+      "nK": 1.2509872909450633e-14,
+      "muK": 1.4440655635586202e-14,
+      "muB": 9.146620360157645e-16,
+      "jK": 0.0
+    },
+    "density_term_normalized_max": 0.002014417348243536,
+    "density_local_with_table_fraction_max": 1.9659420486705645,
+    "sign_counts": {
+      "density_derivative_positive": 0,
+      "density_rhs_positive": 259,
+      "current_derivative_positive": 0
+    },
+    "derivative_uncertainty_methods": "seven-point step 0.04 interval versus seven-point half-step and five-point same-step",
+    "derivative_primary": "seven-point centered differences of independently evaluated nK and captured J_K, off nodes"
+  }
+]

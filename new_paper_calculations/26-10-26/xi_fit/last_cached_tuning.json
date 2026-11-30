@@ -1,0 +1,96 @@
+{
+  "results": [
+    {
+      "xi": 0.74,
+      "anchor_m_s": 100.0,
+      "fit": {
+        "xi": 0.7377830452390742,
+        "rms": 0.0015572762001621774,
+        "success": true,
+        "near_bound": false
+      },
+      "complete": true,
+      "evaluation_seconds": 0.031201916048303246,
+      "directly_validated": true,
+      "per_level": {
+        "50": {
+          "mean_signed_offset": -0.0033857452668086983,
+          "rms_offset": 0.0034217552616191355
+        },
+        "100": {
+          "mean_signed_offset": -0.0004071640540055784,
+          "rms_offset": 0.0015574843125739752
+        },
+        "200": {
+          "mean_signed_offset": 0.022387812143578524,
+          "rms_offset": 0.02377745535733513
+        },
+        "500": {
+          "mean_signed_offset": 0.07588623420065749,
+          "rms_offset": 0.07635226225932355
+        },
+        "1000": {
+          "mean_signed_offset": 0.06908719909773903,
+          "rms_offset": 0.0691326308001715
+        },
+        "2000": {
+          "mean_signed_offset": 0.031699230963865205,
+          "rms_offset": 0.03234885461936633
+        },
+        "5000": {
+          "mean_signed_offset": -0.012755800452390546,
+          "rms_offset": 0.013569144803462638
+        }
+      },
+      "output": "/Users/janshao/NSM_related/new_paper_calculations/26-10-26/xi_fit/cached-anchor-100.npy"
+    },
+    {
+      "xi": 0.07,
+      "anchor_m_s": 200.0,
+      "fit": {
+        "xi": 0.07491152144618433,
+        "rms": 0.003124682012374311,
+        "success": true,
+        "near_bound": false
+      },
+      "complete": true,
+      "evaluation_seconds": 0.02179045812226832,
+      "directly_validated": true,
+      "per_level": {
+        "50": {
+          "mean_signed_offset": -0.004848288750091885,
+          "rms_offset": 0.004939171247393254
+        },
+        "100": {
+          "mean_signed_offset": -0.007251451241175996,
+          "rms_offset": 0.007283262453042504
+        },
+        "200": {
+          "mean_signed_offset": -0.0008369343365551655,
+          "rms_offset": 0.0031292777455981407
+        },
+        "500": {
+          "mean_signed_offset": 0.03790978304749855,
+          "rms_offset": 0.038707450341157475
+        },
+        "1000": {
+          "mean_signed_offset": 0.04802126495731364,
+          "rms_offset": 0.04804762499799136
+        },
+        "2000": {
+          "mean_signed_offset": 0.02467062475661549,
+          "rms_offset": 0.02515792326536773
+        },
+        "5000": {
+          "mean_signed_offset": -0.013991071599108862,
+          "rms_offset": 0.014645850100474674
+        }
+      },
+      "output": "/Users/janshao/NSM_related/new_paper_calculations/26-10-26/xi_fit/cached-anchor-200.npy"
+    }
+  ],
+  "total_seconds_including_imports": 0.626081416150555,
+  "eos_calls": 0,
+  "cache": "/Users/janshao/NSM_related/new_paper_calculations/26-10-26/xi_fit/reusable_xi_cache.npy",
+  "cache_bytes": 1399134
+}

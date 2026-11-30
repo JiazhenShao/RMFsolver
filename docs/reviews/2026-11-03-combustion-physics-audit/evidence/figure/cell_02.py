@@ -1,0 +1,3 @@
+# Numerical adiabatic boundary profile
+
+The four panels show the current nonrelativistic solution, including the interface jumps. T(0+) is solved from the conserved pressure and enthalpy per baryon; it is not set to 10 MeV. Density and speed are constant on the quark side for this massless adiabatic EOS. All numerical samples are retained; the axis shows the first 600 nm, not an artificial equilibrium endpoint. This overwrites `Plots/boundary_schematic_real.pdf` used by Main.tex.
