@@ -1,7 +1,7 @@
 ---
 summary: Catalog of every wiki page. Read this first; drill down from here.
 status: current
-updated: 2026-11-22
+updated: 2026-12-04
 tags: [meta, index]
 ---
 
@@ -35,6 +35,7 @@ The nuclear→quark combustion front project. **This is the only page loaded by 
 | [[unequal-flavor-weak-rate]] | General massless collision integral and neutral T=0 checks: full/Eq. (23) rate is 0.932 at a=0.146 and 0.359 at a=0.9 |
 | [[massless-finite-temperature-weak-rate]] | Exact cold/T-squared derivation, 192-state grid, isothermal sensitivity, and 2026-10-15 collaborator CSVs for 60 freshly calculated states |
 | [[adiabatic-weak-rate-sensitivity]] | Conserved cold-interface trajectories: universal ratios audited with six independent dimensional integrations, 153 upstream states, diffusion weighting and hot-slice limits |
+| [[ouyed-burning-speed-comparison]] | Ouyed-group $0.001$–$0.04c$ speeds: $ud$-quark fuel removes our phase-boundary bottleneck, and their unresolved, cutoff-regulated fronts set the speed ($\Delta x/t_b$ in a toy check); same $D,\tau$ give $\sqrt{D/\tau}\approx30$ m/s; referee/talk answer |
 | [[interface-closure]] | Why a fourth relation is needed and which one is authoritative |
 | [[thermal-transparent-closure]] | The baseline $T(0^+)=T(0^-)$ — and why "adiabatic" is the wrong word |
 | [[lte-composition-bound]] | $\beta_{\rm LTE}=5u(0^-)\lambda_n$, the exact-local-isobar correction, the coefficient trap |

@@ -1355,3 +1355,6 @@ Expanded the existing JS comment in `Latex_writting/Main.tex` to derive the chem
 Explicitly noted that fixed temperature alone does not justify dropping the thermal contribution to the energy change.
 Rebuilt `Main.pdf` and visually verified page 6; the inserted equations fit the column, with no new overfull boxes or unresolved references/citations relative to the pre-edit build.
 See [[near-threshold-front-speed]].
+
+## [2026-12-04] ingest | Why Ouyed-group burning speeds are $10^3$–$10^5$ times ours
+Read Niebergal, Ouyed, Jaikumar (2010) in full and Ouyed, Ouyed, Jaikumar (2018). Their fuel is already-deconfined $(u,d)$ quark matter, so the weak-interaction bottleneck at our first-order phase boundary is assumed away. With their own $D$ and $\tau$, $\sqrt{D/\tau}\approx30$ m/s, consistent with ours. A toy front with their $p_F(s)^2$ rate and $0.1$ MeV cutoff gives $0.013c$ and $0.0055c$ on their grids but $2.4\times10^4$ m/s when resolved. See [[ouyed-burning-speed-comparison]].
