@@ -26,6 +26,7 @@ The nuclear→quark combustion front project. **This is the only page loaded by 
 | [[isothermal-analytic-front-speed]] | Fixed-$T$ speed, local-fraction current jump, and separately verified chemical-potential/density drifts along the saved isobar |
 | [[isothermal-maximum-speed]] | Static-isobar ceiling and speed scaling; the claimed 1% Taylor accuracy fails for 113/292 checked targets, reaching 8.48% |
 | [[near-threshold-front-speed]] | Small-$\Delta n_B$ speeds: isothermal needs $9(1-\lambda)c_s^2$, with the density-to-chemical-potential Taylor expansion and low-$T$ assumption now explicit; adiabatic threshold is higher, $u\propto\Delta n_B^{7/12}$, second law fails near it |
+| [[small-amplitude-heat-conduction]] | For interface modes isothermal is the correct small-amplitude limit: conduction over the slab $u/f$ beats $1/f$ below $\Delta n_B/n_B^{\rm crit}\sim10^{-5}$ at 1 MeV; $L_{\rm conv}^2/\chi$ is not the criterion; adiabatic compression path leaves Eq. (F5) unchanged |
 | [[front-speed-phenomenology]] | Fixed-$T(0^+)$ numerical contour, zero-speed boundary, and tail-dominated $z(t)$ evolution |
 | [[quark-matter-eos]] | Neutral bag-model EOS, verified exact free-gas citation, former non-neutral basis and quadratic analytic limit |
 | [[bag-model-thermal-gluons]] | Appendix A cites Madsen and Buballa reviews for thermal gluons; combustion precedents, effective-model exceptions and distinction from interaction corrections |

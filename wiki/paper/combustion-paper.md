@@ -1,7 +1,7 @@
 ---
 summary: The front-speed paper — where the files live, house conventions, and what still blocks submission.
 status: current
-updated: 2026-11-12
+updated: 2026-12-08
 tags: [paper, writing, hub]
 ---
 
@@ -63,6 +63,8 @@ The nuclear→quark deflagration front, its speed, and what closes the interface
 The active manuscript is still a collaborative draft: its abstract is `Place holder`, and it contains author comments, hidden diagnostics and formal inconsistencies documented on [[diffusion-limited-front]], [[analytic-front-speed]], [[quark-matter-eos]] and [[steady-front-bvp]]. Author comments, `\hide{...}` / `\iffalse` bodies and the ignored duplicate are evidence of work in progress, not current manuscript claims.
 
 The Conclusions section was rewritten on 2026-11-09 (JS, Alford-style recipe, marked `\JS{}`): recap of the weak-interaction-limited mechanism, speeds of order 100 to 1000 m/s at most for $T\gtrsim1$ MeV in both limits, the isothermal low-$T$ rise and adiabatic $T$-independence, the take-home that instantaneous conversion in merger simulations is unjustified, and five caveats as next steps (beta-equilibrated nuclear matter with Urca, pairing at low $T$, breakdown of local thermal equilibrium, finite thermal conductivity, reverse conversion and phase-conversion dissipation). Dropped from the old bullet list: neutrinos, upstream disturbances, the steady-state assumption, ideal-fluid dissipation, surface tension and the collapse speculation; the old draft stays in an `\iffalse` block. MGA's earlier line that inspiral speeds "may be slow enough to allow interface modes" was not carried over, because Sec. V D argues the speeds overlap the resonant range instead. Full text and selection rationale: [[conclusions-section]].
+
+Small-amplitude limits were restructured on 2026-12-07/08 (JS, `\JS{}`): the body keeps only the speed formulas, isothermal Eq. (27) in Sec. III C 1 and adiabatic `eq:speed-adb-small` (Eq. 33, $174\,{\rm m/s}\,\alpha_s^{-5/6}[\Delta n_B/n_B^{\rm crit}-5.3\times10^{-5}(T/{\rm MeV})^2]^{7/12}$) in Sec. IV B 1, plus a time-scale argument that isothermal is the correct small-amplitude limit for interface modes ([[small-amplitude-heat-conduction]]). Both derivations moved to Appendix F, "Small amplitude limit" (F 1 isothermal, MGA's text unchanged; F 2 adiabatic, with Fig. `adiabatic-small-amplitude`). The latent-heat wording was replaced by the enthalpy-per-baryon argument. Open: Eq. (27) has no $\alpha_s$ dependence although $u_{\rm iso}\propto\alpha_s^{-5/6}$; the F 2 figure still has legend boxes; F 2 still says the adiabatic curves depart from the isothermal ones only near threshold, which the 2026-12-04 audit in [[near-threshold-front-speed]] says holds for composition, not speed.
 
 In particular, the long postmerger-GW block in `Main.tex` is inside `\hide{...}` and does not compile. The newer standalone state recorded in [[gw-observables-section]] is authoritative. Likewise, the manuscript's $T(0^+)=0$ maximization/floor discussion is superseded by [[unmax-degeneracy]], [[lte-composition-bound]] and [[thermal-conducting]].
 
