@@ -1367,3 +1367,6 @@ Checked LB's Main.tex comment ($J_S^x=(E-\mu_BJ_B-\mu_KJ_K)/T$, $J_S(0^-)\le J_S
 
 ## [2026-12-15] analysis | Interface second law enforced over the adiabatic contour
 91x51 scan (Mac, 374 s): the $T(0^+)=0.1$ MeV contour violates $J_S(0^-)\le J_S(0^+)$ everywhere; a band beside the "quark matter not favored" region fails even $s/n_B(\infty)\ge s/n_B(0^-)$; saturated interfaces give $10^{-3}$-631 m/s (example 189 to 31 m/s). See [[interface-second-law]].
+
+## [2026-12-15] analysis | Entropy-flux continuity as the adiabatic interface closure
+JS proposed fixing the 0+ state by $J_S(0^+)=J_S(0^-)$ instead of $T(0^+)=0.1$ MeV. 91x51 scan with BVPs (Mac, 484 s + recovery): speeds fall to a median 0.086 of the published contour, $T(0^+)$ becomes 5-60 MeV, 38 near-$a=1$ points unsolved. New page [[entropy-flux-interface-closure]].

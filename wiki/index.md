@@ -43,6 +43,7 @@ The nuclear→quark combustion front project. **This is the only page loaded by 
 | [[interface-temperature-jump]] | The signed observable $\Delta T=T(0^-)-T_{\rm LTE}(0^+)$ and its payload contract |
 | [[deconfinement-quench-temperature]] | Thermalizing newly deconfined matter adds entropy, not energy: n->udd at 3n0, T(0^-)=10 MeV lacks 150 MeV/baryon; full conversion cools 10->6.87 MeV (unsigned) |
 | [[interface-second-law]] | Second law at the flavor-conserving interface is $\mu_n\ge\mu_u+2\mu_d$: caps $a(0^+)$ at 0.0064 and the drop at 3.14 MeV; code isothermal ceiling and the adiabatic BVP examples violate it ($J_S^x/j_B$ falls $0.237\to-722$ at $0^+$ for the 0.1 MeV example); enforced, the global law also excludes a band beside the blue region and speeds cap at 631 m/s (unsigned) |
+| [[entropy-flux-interface-closure]] | Adiabatic closure $J_S(0^+)=J_S(0^-)$ instead of $T(0^+)=0.1$ MeV: fastest second-law-allowed front; speeds median 0.086 of the published contour (189 to 31 m/s at the example), $T(0^+)$ 5–60 MeV, NM-stable band, direct-$udd$ edge moves out at high $T$ (proposed) |
 | [[quark-transport]] | HP93 coefficients — and why $\kappa_{\rm th}$ and $D_K$ do **not** share a relaxation time |
 | [[thermal-limits]] | Current (+---) convention, invariant physical fluxes, and Eckart coefficient 5/2 versus Fourier's 3/2 |
 | [[thermal-limit-ordering]] | Isothermal subsection now isolates pressure and expands in velocity; former Appendix D proof is commented out; finite heat flow survives infinite conductivity |
