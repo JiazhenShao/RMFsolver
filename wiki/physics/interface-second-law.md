@@ -89,6 +89,15 @@ The interface law fails by $\Delta(J_S/j_B)=-722$. It also fails for the $T(0^+)
 So every current example's interface closure ($T(0^+)$ prescribed, or $g(0^+)=g(0^-)$) produces entropy-destroying interfaces. The fault is the closure, not the BVP.
 Files: `local_analysis_results/26-12-15/entropy-flux/` (script, npz, figure).
 
+## Enforced over the adiabatic contour domain (2026-12-15)
+
+`new_paper_calculations/26-12-15-entropy/` scans the manuscript domain ($1$–$5.5\,n_0$, $0.5$–$125$ MeV, 91×51 points). It needs only interface thermodynamics, plus one BVP per point at the saturated interface.
+
+- At the plotted $T(0^+)=0.1$ MeV the interface law fails at all 2454 points with a front; the smallest deficit is $\Delta(J_S/j_B)=-2.7$. The whole published adiabatic contour violates it.
+- 224 points fail even the global law $s/n_B(\infty)\ge s/n_B(0^-)$. At fixed $P$ and $h/n_B$ that is the true stability test, so nuclear matter is stable there. The band hugs the "quark matter not favored" region: thin below 30 MeV (near $2.9n_0$), widening to 62–88 MeV at $1n_0$. The published 50/100/200 m/s contours run through it. The existing blue boundary ($T(\infty)=0$) is not the stability boundary.
+- Elsewhere, saturating $J_S(0^+)=J_S(0^-)$ fixes the largest admissible $a(0^+)$ and the smallest $T(0^+)$. BVP speeds there run from $10^{-3}$ to 631 m/s (2127 solved, 103 failures near the orange boundary). The $3.5n_0$, 10 MeV example falls from 189 to 31 m/s, with $a(0^+)=0.242$ and $T(0^+)=28.5$ MeV. At $3n_0$, 10 MeV, $a(0^+)=0.00641$ reproduces the bound above.
+- Caveat: the orange "direct conversion" region was kept from the $T(0^+)=0.1$ MeV construction. Under the entropy law its edge should be where $udd$ at the same $(P,h/n_B)$ has $s/n_B\ge s/n_B(0^-)$; that has not been computed.
+
 ## Checks
 
 The Euler $s/n_B$ matches `SQMsolver.entropyQM` along the trajectory to $2.3\times10^{-6}$. The quadratic closed forms match the exact numbers above. The isothermal affinity at the code root equals $-(1-a)\mu_K$ to $10^{-15}$.

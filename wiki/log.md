@@ -1364,3 +1364,6 @@ Worked with JS through HP93 Eqs. (61)-(62): $\chi_{\rm th}=\tau_\kappa/3$, $1/\t
 
 ## [2026-12-15] analysis | Entropy flux on the adiabatic BVP: interface second law violated
 Checked LB's Main.tex comment ($J_S^x=(E-\mu_BJ_B-\mu_KJ_K)/T$, $J_S(0^-)\le J_S(0^+)$, isothermal $\mu_B(0^-)\ge\mu_B(0^+)+\mu_K(0^+)$) on `solve_front_adiabatic_slow` at $3.5n_0$, $T(0^+)=0.1$ MeV. Bulk entropy production is positive and matches the analytic form; the interface drops $J_S/j_B$ from 0.237 to $-722$. The 5 MeV and isothermal examples also violate it. Derivation agrees with [[interface-second-law]]; no code changed.
+
+## [2026-12-15] analysis | Interface second law enforced over the adiabatic contour
+91x51 scan (Mac, 374 s): the $T(0^+)=0.1$ MeV contour violates $J_S(0^-)\le J_S(0^+)$ everywhere; a band beside the "quark matter not favored" region fails even $s/n_B(\infty)\ge s/n_B(0^-)$; saturated interfaces give $10^{-3}$-631 m/s (example 189 to 31 m/s). See [[interface-second-law]].
