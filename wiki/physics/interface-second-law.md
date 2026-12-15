@@ -1,7 +1,7 @@
 ---
 summary: The second law across the flavor-conserving interface is the affinity mu_n >= mu_u + 2 mu_d; it caps a(0+) at 0.0064 and the T drop at 3.14 MeV (3n0, 10 MeV), and the code's isothermal ceiling violates it by 33 MeV/baryon.
 status: open-question
-updated: 2026-10-20
+updated: 2026-12-15
 tags: [physics, closure, entropy, interface, bound]
 ---
 
@@ -71,6 +71,23 @@ The interface must be nearly strange-equilibrated ($a(0^+)\lesssim A^2$), so the
 At $3n_0$ and $T=10$ MeV the code returns $a=0.1461$ with affinity $-33.18$ MeV per baryon. The affinity ceiling is $a=0.01075$.
 Quadratic forms, with $\delta=\mu_n-\mu_B(0^+)|_{a=0}=2.834$ MeV: the affinity ceiling is $a\simeq9\delta/(2\mu_B)=0.0107$ and the code's ceiling is $3\sqrt{\delta/\mu_B}=0.146$, both matching the solver.
 Because the speed rises with $a(0^+)$, isothermal maximum speeds built on the code ceiling are overestimates. That ceiling has not been changed in code (solver edits are restricted).
+
+## Numerical check on the adiabatic BVP (2026-12-15)
+
+LB's Main.tex comment (2026-12) derives the same inequality from $\partial_\mu J_S^\mu\ge0$ with $J_S^x=(E-\mu_BJ_B-\mu_KJ_K)/T$. With no heat flux, $J_S^x=su-\mu_K\nu_K/T$, the sign-definite current above.
+It was evaluated on `solve_front_adiabatic_slow` for the manuscript example ($3.5n_0$, $T(0^-)=10$ MeV, $T(0^+)=0.1$ MeV, $a(0^+)=0.5152$, 189.39 m/s).
+
+| quantity | value |
+|---|---|
+| $J_S^x/j_B$ at $0^-$ $(=s/n_B)$ | 0.2370 |
+| $J_S^x/j_B$ at $0^+$ | $-722.2$ ($su$ part 0.0071, diffusion part $-722.2$) |
+| $J_S^x/j_B$ at $\infty$ $(=s/n_B)$ | 2.321 |
+| $\mu_n(0^-)-[\mu_B+\mu_K](0^+)$ | $-74.6$ MeV |
+
+The bulk law holds: $J_S^x$ rises monotonically for $x>0$, and $dJ_S^x/dx$ matches $\mu_K\Gamma_K/T-\nu_K(\mu_K/T)'$ to $2\times10^{-8}$. The global bound $J_S(\infty)\ge J_S(0^-)$ also holds.
+The interface law fails by $\Delta(J_S/j_B)=-722$. It also fails for the $T(0^+)=5$ MeV profile ($-14.3$) and for the isothermal $g$-matched example ($-3.32=-33.18\,\mathrm{MeV}/T$).
+So every current example's interface closure ($T(0^+)$ prescribed, or $g(0^+)=g(0^-)$) produces entropy-destroying interfaces. The fault is the closure, not the BVP.
+Files: `local_analysis_results/26-12-15/entropy-flux/` (script, npz, figure).
 
 ## Checks
 
