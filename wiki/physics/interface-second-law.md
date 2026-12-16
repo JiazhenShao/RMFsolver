@@ -98,6 +98,26 @@ Files: `local_analysis_results/26-12-15/entropy-flux/` (script, npz, figure).
 - Elsewhere, saturating $J_S(0^+)=J_S(0^-)$ fixes the largest admissible $a(0^+)$ and the smallest $T(0^+)$. BVP speeds there run from $10^{-3}$ to 631 m/s (2127 solved, 103 failures near the orange boundary). The $3.5n_0$, 10 MeV example falls from 189 to 31 m/s, with $a(0^+)=0.242$ and $T(0^+)=28.5$ MeV. At $3n_0$, 10 MeV, $a(0^+)=0.00641$ reproduces the bound above.
 - Caveat: the orange "direct conversion" region was kept from the $T(0^+)=0.1$ MeV construction. Under the entropy law its edge should be where $udd$ at the same $(P,h/n_B)$ has $s/n_B\ge s/n_B(0^-)$; that has not been computed.
 
+## Isothermal: bulk production is always positive (2026-12-16)
+
+At constant $T$ and $P$, with $E$, $j_B$ conserved and $J_K'=-\Gamma_K$, Gibbs–Duhem $n_B\mu_B'=-n_K\mu_K'$ gives
+
+$$
+T\,\frac{dJ_S^x}{dx}=\mu_K\Gamma_K-\nu_K\mu_K' = \mu_K\Gamma_K + D_K\,n_K'\,\mu_K' \ge 0,
+$$
+
+because $\Gamma_K$ has the sign of $\mu_K$, and $\partial\mu_K/\partial n_K|_{P,T}>0$ by thermodynamic stability. The heat flux $q=E-hu$ produces nothing in the $\kappa_{\rm th}\to\infty$ limit.
+So the only possible violation is the interface jump, $\Delta J_S/j_B=[\mu_n(0^-)-\mu_B(0^+)-\mu_K(0^+)]/T$.
+The numerical check is on `solve_front_isothermal_slow` at $3n_0$ and 10 MeV, with $J_S$ referenced to $E=hu(\infty)$.
+
+| closure | $a(0^+)$ | $\Delta J_S/j_B$ | $u(0^-)$ |
+|---|---|---|---|
+| $g(0^+)=g(0^-)$ (current code and manuscript) | 0.1461 | $-3.318$ | 16.99 m/s |
+| affinity, $\mu_n=\mu_B+\mu_K$ (zero interface production) | 0.01075 | 0 | 1.066 m/s |
+
+In both rows the bulk $\sigma\ge0$ holds and $dJ_S/dx$ matches the formula to $5\times10^{-7}$. Pressure is constant to $3\times10^{-12}$.
+Script: `local_analysis_results/26-12-15/entropy-flux/isothermal_entropy_flux.py`. The isothermal contour has not been rescanned with the affinity ceiling.
+
 ## Checks
 
 The Euler $s/n_B$ matches `SQMsolver.entropyQM` along the trajectory to $2.3\times10^{-6}$. The quadratic closed forms match the exact numbers above. The isothermal affinity at the code root equals $-(1-a)\mu_K$ to $10^{-15}$.

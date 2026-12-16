@@ -1370,3 +1370,6 @@ Checked LB's Main.tex comment ($J_S^x=(E-\mu_BJ_B-\mu_KJ_K)/T$, $J_S(0^-)\le J_S
 
 ## [2026-12-15] analysis | Entropy-flux continuity as the adiabatic interface closure
 JS proposed fixing the 0+ state by $J_S(0^+)=J_S(0^-)$ instead of $T(0^+)=0.1$ MeV. 91x51 scan with BVPs (Mac, 484 s + recovery): speeds fall to a median 0.086 of the published contour, $T(0^+)$ becomes 5-60 MeV, 38 near-$a=1$ points unsolved. New page [[entropy-flux-interface-closure]].
+
+## [2026-12-16] analysis | Isothermal entropy production: bulk always positive, interface needs the affinity ceiling
+Proved $T J_S'=\mu_K\Gamma_K+D_K n_K'\mu_K'\ge0$ at fixed $P,T$; verified on the 3n0, 10 MeV profile. The $g$-matching ceiling gives an interface jump of $-3.32$ per baryon. The affinity ceiling ($a=0.0108$) gives zero, and the speed drops from 17.0 to 1.07 m/s. See [[interface-second-law]].
