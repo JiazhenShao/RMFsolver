@@ -1,13 +1,14 @@
 ---
 summary: Entropy-flux continuity J_S(0+)=J_S(0-) as the adiabatic fourth interface condition replaces T(0+)=0.1 MeV; it is the fastest second-law-allowed interface, and it lowers speeds to a median 0.086 of the published contour (example 189 to 31 m/s) while moving T(0+) to 5-60 MeV.
 status: open-question
-updated: 2026-12-15
+updated: 2026-12-17
 tags: [physics, closure, entropy, interface, adiabatic, contour]
 ---
 
 # Entropy-flux continuity as the adiabatic interface closure
 
 Proposed by JS on 2026-12-15, building on LB's Main.tex comment and [[interface-second-law]]. It has not yet been adopted in the manuscript.
+The production contour on the published mesh rule, with solver support (`interface_closure="second_law"`), is in [[second-law-contours]] (2026-12-16). It supersedes the grid numbers below where they differ.
 The adiabatic BVP conserves $P$, $h/n_B$, $j_B$, and $J_K(0^+)=j_B$. That leaves one interface unknown; see [[interface-closure]]. The current contour fixes it with $T(0^+)=0.1$ MeV, and that choice violates the second law at every point.
 Instead, impose
 
@@ -49,4 +50,4 @@ The earlier `interface_entropy_scan.py` gives the $T(0^+)=0.1$ MeV violation map
 ## Open
 
 - Whether a reversible interface is physical, or whether the interface microphysics (see [[kapitza-resistance]], [[interface-temperature-jump]]) produces entropy that lowers $a(0^+)$ further. Equality is an upper bound on speed, not a prediction.
-- The isothermal analogue is the affinity ceiling $\mu_n(0^-)=\mu_B(0^+)+\mu_K(0^+)$ in [[interface-second-law]]. It has not been rescanned.
+- The isothermal analogue is the affinity ceiling $\mu_n(0^-)=\mu_B(0^+)+\mu_K(0^+)$ in [[interface-second-law]]. It was rescanned on 2026-12-16; see [[second-law-contours]].

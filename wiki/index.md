@@ -92,6 +92,7 @@ The nuclear→quark combustion front project. **This is the only page loaded by 
 - [[isothermal-log-temperature-contours]] — Downloaded cold run: only 13/427 targets accepted; analytical-proposal timeouts, unconditional continuation and two-density retry termination identified. Includes analytical-envelope comparison and recommendation against an unchanged rerun.
 - [[isothermal-contour-repair]] — Predecessor adaptive repair: preserves 362 baseline successes, supplies numerical roots/profiles for the bounded follow-up, and defines contour connectivity by angular adjacency.
 - [[two-block-contour-scans]] — the adaptive mesh every contour uses, the 80 MeV seam, and why blocks are never concatenated.
+- [[second-law-contours]] — 2026-12-16 numerical contours with second-law interface closures: isothermal speeds 0.22 (high $T$) and 0.094 (low $T$) of $g$ matching on unchanged edges; adiabatic about 0.08 of $T(0^+)=0.1$ MeV between new edges with a neutron-matter-stable band; traps: dead pool workers, thin-band edges, off-branch PNM seeds
 
 ## Paper
 

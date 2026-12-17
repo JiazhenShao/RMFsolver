@@ -1,7 +1,7 @@
 ---
 summary: The second law across the flavor-conserving interface is the affinity mu_n >= mu_u + 2 mu_d; it caps a(0+) at 0.0064 and the T drop at 3.14 MeV (3n0, 10 MeV), and the code's isothermal ceiling violates it by 33 MeV/baryon.
 status: open-question
-updated: 2026-12-15
+updated: 2026-12-17
 tags: [physics, closure, entropy, interface, bound]
 ---
 
@@ -116,7 +116,7 @@ The numerical check is on `solve_front_isothermal_slow` at $3n_0$ and 10 MeV, wi
 | affinity, $\mu_n=\mu_B+\mu_K$ (zero interface production) | 0.01075 | 0 | 1.066 m/s |
 
 In both rows the bulk $\sigma\ge0$ holds and $dJ_S/dx$ matches the formula to $5\times10^{-7}$. Pressure is constant to $3\times10^{-12}$.
-Script: `local_analysis_results/26-12-15/entropy-flux/isothermal_entropy_flux.py`. The isothermal contour has not been rescanned with the affinity ceiling.
+Script: `local_analysis_results/26-12-15/entropy-flux/isothermal_entropy_flux.py`. Both contours were rescanned with second-law closures on 2026-12-16: [[second-law-contours]].
 
 ## Checks
 

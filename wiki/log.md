@@ -1373,3 +1373,10 @@ JS proposed fixing the 0+ state by $J_S(0^+)=J_S(0^-)$ instead of $T(0^+)=0.1$ M
 
 ## [2026-12-16] analysis | Isothermal entropy production: bulk always positive, interface needs the affinity ceiling
 Proved $T J_S'=\mu_K\Gamma_K+D_K n_K'\mu_K'\ge0$ at fixed $P,T$; verified on the 3n0, 10 MeV profile. The $g$-matching ceiling gives an interface jump of $-3.32$ per baryon. The affinity ceiling ($a=0.0108$) gives zero, and the speed drops from 17.0 to 1.07 m/s. See [[interface-second-law]].
+
+## [2026-12-17] calculation | Second-law contours: isothermal affinity ceiling, adiabatic entropy-flux continuity
+Added `interface_closure="second_law"` to `solve_front_isothermal_slow` and `solve_front_adiabatic_slow` (defaults unchanged), with `entropy_flux_jump_per_baryon` on every slow result. Recomputed both numerical contours on jshaopc with the published mesh rules.
+- Isothermal: edges unchanged (to $10^{-11}$); 2291/2291 and 1393/1400 points accepted; speeds have median 0.22 (high $T$) and 0.094 (low $T$) of $g$ matching.
+- Adiabatic: new edges with a neutron-matter-stable band on 29 of 30 rays; 623 accepted; median 0.081 of the published contour; the edges reproduce the 2026-12-15 grid exactly.
+- Fixed `_validated_pnm_state_from_nB`, which could return an off-branch root that two seeds agreed on; it now takes the lowest-free-energy agreed branch. No saved mesh state changed.
+New page [[second-law-contours]]; notebook `26-12-16.ipynb`.
