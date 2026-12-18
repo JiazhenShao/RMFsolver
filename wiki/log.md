@@ -1389,3 +1389,8 @@ Cancelled the deadlocked jshaopc run `20261216-170852-dh1j` and pushed `codex/sl
 - Leading order $Y_K^{\rm iso,SL}\simeq(Y_K^{\rm iso,Gibbs})^2/2$ (median ratio 1.001–1.007 on the meshes); analytic speed 0.063× (10 MeV) and 0.0067× (1 MeV) of Gibbs at $3n_0$.
 - Second-law analytic payloads on the 26-12-16 meshes (jshaopc, 3691/3691 accepted); analytic/numerical at $\xi=0$ has median 1.37 (high $T$) and 1.01 (low $T$), as good as under Gibbs (1.35, 0.87). Figures in `26-12-18.ipynb`.
 Pages: [[isothermal-maximum-speed]], [[second-law-contours]], [[analytic-slow-front-solvers]], [[slow-front-solvers]], [[isothermal-analytic-front-speed]], [[interface-second-law]].
+
+## [2026-12-18] run | Adiabatic second-law contour extended to 170 MeV
+The direct-$udd$ edge meets the $1n_0$ axis at $T(0^-)=160.11$ MeV, just above the old 160 MeV edge-search ceiling. `adiabatic/extend_highT.py` (jshaopc, 14 min) raised the window to 200 MeV and the panel to 170 MeV, with the mesh rule unchanged. It reused 616 points on rays whose edges matched to $\le1.9\times10^{-10}$ and solved 74 new points, all accepted (0.52–1048 m/s, $|\Delta J_S/j_B|\le5\times10^{-11}$, contour spot solves within 0.10%).
+⚠ The hadronic side is nucleons and antinucleons only, so the corner near 160 MeV is a model statement at or past the QCD crossover. Figures in `26-12-16.ipynb` (cells 3 and 4 to 170 MeV).
+Pages: [[second-law-contours]].

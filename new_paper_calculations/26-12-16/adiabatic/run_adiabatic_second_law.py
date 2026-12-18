@@ -29,8 +29,10 @@ THETA_DEG = tuple(float(v) for v in __import__("numpy").linspace(0.0, 90.0, 30))
 FRACTIONS = (0.005, 0.02, 0.06, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50,
              0.55, 0.60, 0.66, 0.72, 0.78, 0.84, 0.86, 0.93, 0.97, 0.99, 0.997)
 POLAR = dict(x_origin=1.0, x_scale=4.5, T_scale=120.0)
-WINDOW = dict(x_max=6.0, T_max=160.0)          # boundary search window
-PANEL = dict(x_max=5.5, T_max=125.0)           # figure window; points beyond are outside_panel
+# 2026-12-18 (extend_highT.py): T_max 160 -> 200 and 125 -> 170. The outer edge meets the
+# 1 n0 axis at 160.11 MeV, just above the old 160 MeV search ceiling.
+WINDOW = dict(x_max=6.0, T_max=200.0)          # boundary search window
+PANEL = dict(x_max=5.5, T_max=170.0)           # figure window; points beyond are outside_panel
 PHYSICS = dict(B_one_forth=189.1565957288247, ms=0.0, NM_type="PNM")
 N0_MEV3 = 1229360.5098323745
 COARSE_SAMPLES = 64

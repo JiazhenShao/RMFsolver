@@ -1,5 +1,5 @@
 ---
-summary: The 2026-12-16 numerical contours with second-law interface closures (the solver default since v4.11.0). Isothermal speeds fall to a median 0.22 (high T) and 0.094 (low T) of the g-matching contour, on unchanged edges; the second-law analytic speed (xi=0) tracks them as well as the Gibbs analytic tracked the Gibbs numerics. Adiabatic speeds fall to about 0.1 of the T(0+)=0.1 MeV contour, between new edges that add a neutron-matter-stable band.
+summary: The 2026-12-16 numerical contours with second-law interface closures (the solver default since v4.11.0). Isothermal speeds fall to a median 0.22 (high T) and 0.094 (low T) of the g-matching contour, on unchanged edges; the second-law analytic speed (xi=0) tracks them as well as the Gibbs analytic tracked the Gibbs numerics. Adiabatic speeds fall to about 0.1 of the T(0+)=0.1 MeV contour, between new edges that add a neutron-matter-stable band; the adiabatic panel now reaches 170 MeV, where the direct-udd edge meets the 1 n0 axis at 160.11 MeV (a model statement: nucleons-only hadronic side).
 status: current
 updated: 2026-12-18
 tags: [methods, contour, closure, entropy, isothermal, adiabatic, second-law]
@@ -49,16 +49,31 @@ Not done: the $\xi$ fits ([[isothermal-xi-fit]]) and the A4 analytic grid are st
 - **Edges.** Each edge is a separate bisection of the outcome along the ray, on 30 mesh rays and 91 dense rays.
   - The blue edge is $T(\infty)=0$: 60.4 MeV at $1n_0$.
   - The inner edge is $s/n_B(\infty)=s/n_B(0^-)$: 88.2 MeV at $1n_0$. On the $T=0$ axis it coincides with the blue edge at $3.0n_0$.
-  - The outer edge is $udd$ matter on the adiabat reaching $J_S=s/n_B(0^-)$. It sits at $5.298n_0$ on the axis and crosses the 125 MeV panel top near $3.3n_0$.
+  - The outer edge is $udd$ matter on the adiabat reaching $J_S=s/n_B(0^-)$. It sits at $5.298n_0$ on the $T=0$ axis and meets the $1n_0$ axis at 160.11 MeV (extension below).
   - The neutron-matter-stable band between blue and inner is present on 29 of 30 rays.
   - The edges reproduce all 4641 outcomes of the 2026-12-15 grid (802 no endpoint, 224 NM stable, 2752 front, 863 direct).
-- **Coverage.** All 628 panel points accepted, 62 outside the panel. The five $f\ge0.99$ failures on rays 0–4 were recovered on 2026-12-18 (below).
-- **Speeds.** From 0.32 m/s to $2.5\times10^4$ m/s, with $T(0^+)$ of 4.2–60.7 MeV and $a(0^+)$ of 0.0027–0.998. Against the published $T(0^+)=0.1$ MeV contour, interpolated at the 439 new points inside its domain, new/old has median 0.081 (10–90%: 0.012–0.17, maximum 0.20). The example $3.5n_0$, 10 MeV gives 31.07 m/s.
+- **Coverage.** All 690 points accepted on the 170 MeV panel (628 on the original 125 MeV panel). The five $f\ge0.99$ failures on rays 0–4 were recovered on 2026-12-18 (below).
+- **Speeds.** From 0.32 m/s to $2.5\times10^4$ m/s, with $T(0^+)$ of 4.2–65.4 MeV and $a(0^+)$ of 0.0027–0.998. Against the published $T(0^+)=0.1$ MeV contour, interpolated at the 439 new points inside its domain, new/old has median 0.081 (10–90%: 0.012–0.17, maximum 0.20). The example $3.5n_0$, 10 MeV gives 31.07 m/s.
 - **Checks.**
   - Every accepted point has $|\Delta J_S/j_B|\le7.5\times10^{-10}$, and $J_S$ is nondecreasing along all 623 saved profiles.
   - All 48 points above 1000 m/s are verified at tight tolerance (2026-12-18). Each is re-solved from its own solution at `tol_bvp` $10^{-5}\to10^{-8}$, then on a 4000-node starting mesh. Speeds move by at most $4.1\times10^{-8}$. `tol_bvp` reached: $10^{-8}$ at 20 points, $10^{-7}$ at 20, $10^{-6}$ at 7, and $10^{-5}$ at $(1,22)$, 15584 m/s. Past that, the direct physical validation fails on its $10^{-7}$ residual bound even with `path_rtol` $10^{-8}$.
   - ⚠ The earlier "tight solve fails past $a(0^+)\approx0.92$–$0.98$" came from continuing *outward along a ray* at tight tolerance. Seeding the tight solve from the point's own production solution works at every point.
 - The 5000 m/s contour is back in the figure (2026-12-18). It is one segment from $T=0$ to about 35 MeV and ends where the $f=0.997$ speeds fall below 5000 m/s, the same mesh limit that ends 2000 m/s near 85 MeV.
+
+## Extension to 170 MeV (2026-12-18)
+
+The first run searched edges only up to 160 MeV, and the outer edge meets the $1n_0$ axis at $T(0^-)=160.11$ MeV, so the 90° ray never found it. `adiabatic/extend_highT.py` (jshaopc, 14 min) raised the search window to 200 MeV and the panel to 170 MeV, with the mesh rule unchanged.
+- **Edges.** Rays 0–28 reproduce the old edges to $\le1.9\times10^{-10}$ in $\rho$, so their old edge values and 616 points are reused bitwise. Ray 29 moves from the window value to 160.109 MeV. Above the edge, $1n_0$ stays direct $udd$ to at least 220 MeV.
+- **New points: 74 of 74 accepted.** These are the 51 points on rays 21–28 above 125 MeV plus all 23 on ray 29. Speeds run 0.52–1048 m/s, with $T(0^+)$ 42–65 MeV and $a(0^+)\le0.985$. Only $(22,22)$ needed the $a(0^+)$ ladder.
+- **Checks.**
+  - Each extended ray first re-solved its last reused point without continuation, reproducing the stored speed to $\le1.3\times10^{-9}$.
+  - New points have $|\Delta J_S/j_B|\le5\times10^{-11}$, and $J_S$ is nondecreasing on every new profile (minimum step $-4\times10^{-15}$, round-off).
+  - The one new point above 1000 m/s, $(21,22)$ at 1048 m/s, reached `tol_bvp` $10^{-8}$ with a speed change of $1.4\times10^{-12}$.
+  - The outer edge separates `interior` from `direct_udd` at $\rho(1\pm10^{-6})$ on the dense rays at 88°, 89° and 90°.
+  - Six points read off the drawn 100, 200 and 500 m/s contours between 128 and 159 MeV solve directly within 0.10% of their level.
+- ⚠ **Model caveat above about 150 MeV.** The hadronic side is QMC-RMF3 neutron matter with nucleons and antinucleons only: no pions, $\Delta$s or hyperons. At 160 MeV and $\mu_B\approx665$ MeV ($1n_0$) that is at or past the QCD crossover, where a hadron gas carries much more entropy. So where the $udd$ region meets the $1n_0$ axis is a property of this model (QMC-RMF3 PNM with the massless bag, $B^{1/4}=189.16$ MeV), not of QCD.
+- **Upstream branch is safe there.** At 1–2 $n_0$ and 100–220 MeV the PNM equations have a second root with $\sigma\approx175$ MeV. It has negative pressure and $f/n_B$ higher by 1500–2900 MeV, so the lowest-$f$ rule in `_validated_pnm_state_from_nB` picks the physical branch ($\sigma=25$–45 MeV) at every state checked. $M^*$ does not collapse thermally up to 220 MeV.
+- Figures: the speed contour and the $T(0^+)$ map run to 170 MeV, with $T(0^+)$ levels to 70 MeV. The comparison with $T(0^+)=0.1$ MeV stays at 125 MeV, where the old contour ends. The previous payload is `adiabatic-second-law-T125.npy`, and the replaced ray-29 profiles are in `profiles-T125/`.
 
 ## Recovery of the failures (2026-12-18)
 
@@ -82,7 +97,7 @@ Scripts `adiabatic/recover_and_verify.py` and `isothermal/lowT/recover_failures.
 ## Files
 
 - `new_paper_calculations/26-12-16/isothermal/`: copy of the 26-10-27 pipeline with `NUMERICAL["interface_closure"]="second_law"`. Payloads are `{highT,lowT}/isothermal-*-numerical.npy`; the old caches are kept as `*-26-10-27.*`.
-- `new_paper_calculations/26-12-16/adiabatic/run_adiabatic_second_law.py`, giving `adiabatic-second-law.npy`, `profiles/` and `rays/`.
+- `new_paper_calculations/26-12-16/adiabatic/run_adiabatic_second_law.py`, giving `adiabatic-second-law.npy`, `profiles/` and `rays/`. The extension script is `extend_highT.py`, with outputs in `extension/` (`plan.pkl`, `rays/`, edge cache).
 - `26-12-16.ipynb` (root) with helpers in `new_paper_calculations/26-12-16/second_law_plot.py`, written by `build_notebook.py`. Figures go to `local_analysis_results/26-12-16/`.
 - Recovery: `adiabatic/recover_and_verify.py` (`recovery/`, `recovery-rays-0-4/`), `isothermal/lowT/recover_failures.py` (`recovery*/`), `merge_recovery.py`. Payload fields: `tight_verification` (adiabatic), `repairs` (isothermal).
 - Tests: `tests/test_phase_velocity_second_law.py` (numerical closures, defaults and their resolution, and the analytic second-law ceiling).

@@ -74,11 +74,15 @@ Regions, from the 91-ray edge scan:
 - **Neutron matter stable**: an endpoint exists, but $s/n_B(\infty)<s/n_B(0^-)$, so any conversion lowers the entropy flux.
 - **Direct conversion to $udd$**: $udd$ matter on the adiabat already has $J_S\ge s/n_B(0^-)$.
 
-The star is the Fig. 5 upstream state, $3.5n_0$ and 10 MeV."""
+The star is the Fig. 5 upstream state, $3.5n_0$ and 10 MeV.
+
+The panel reaches 170 MeV (extended 2026-12-18): the direct-$udd$ edge meets the $1n_0$ axis at $T(0^-)=160.11$ MeV.
+⚠ **Model caveat above about 150 MeV.** The hadronic side is QMC-RMF3 neutron matter with nucleons and antinucleons only (no pions, $\Delta$s or hyperons). Near 160 MeV and $\mu_B\approx665$ MeV this is at or past the QCD crossover, where a hadron gas would carry much more entropy. So where the $udd$ region meets the $1n_0$ axis is a property of this model (with the massless bag, $B^{1/4}=189.16$ MeV), not of QCD."""
 
 ADB_CONTOUR = r"""# Tunable plotting parameters
 # Text at the 10 pt manuscript body size (21.07 pt at 7.2 in), contour labels 17 pt (user, 2026-11-06).
 # 5000 m/s restored (2026-12-18): the five f >= 0.99 failures were recovered by an a(0+) continuation ladder.
+# Panel to 170 MeV (2026-12-18, extend_highT.py): the direct-udd edge meets the 1 n0 axis at 160.11 MeV.
 VELOCITY_CONTOUR_LEVELS_M_S = (1.0, 10.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0)
 VELOCITY_CONTOUR_COLORS = ('#6a2c91', '#3d3d9e', '#192b84', '#0063b8', '#007155', '#7d841e', '#c86100',
                            '#b31a40', '#631b3d')
@@ -105,7 +109,7 @@ NM_STABLE_TEXT = "Neutron matter\nstable"
 NM_STABLE_TEXT_POSITION = (1.70, 64.0)   # inside the band, along it
 NM_STABLE_TEXT_ROTATION = -32.0
 DIRECT_UDD_TEXT = "Direct\nconversion\nto $udd$\nquark matter"
-DIRECT_UDD_TEXT_POSITION = (4.80, 109.0)
+DIRECT_UDD_TEXT_POSITION = (4.30, 140.0)
 SHOW_FAILED_POINTS = True
 FAILED_MARKER = "x"
 FAILED_MARKER_SIZE = 7
@@ -119,9 +123,9 @@ FIGURE_SIZE = (7.2, 7.2)
 FIGURE_DPI = 160
 EXPORT_DPI = 220
 X_LIMITS = (1.0, 5.5)
-Y_LIMITS_MEV = (0.0, 125.0)
+Y_LIMITS_MEV = (0.0, 170.0)
 X_TICKS = (1.0, 2.0, 3.0, 4.0, 5.0)
-Y_TICKS_MEV = (0.0, 20.0, 40.0, 60.0, 80.0, 100.0, 120.0)
+Y_TICKS_MEV = (0.0, 40.0, 80.0, 120.0, 160.0)
 TITLE = 'Adiabatic speed, second law [$\\mathrm{m\\,s^{-1}}$]'
 X_LABEL = "Neutron matter $n_B$ [$n_0$]"
 Y_LABEL = "Neutron matter temperature [MeV]"
@@ -164,7 +168,7 @@ with plt.rc_context({"mathtext.fontset": MATH_FONTSET, "axes.unicode_minus": Fal
     plt.show()"""
 
 ADB_T0PLUS = r"""# Tunable plotting parameters
-T0PLUS_LEVELS_MEV = tuple(np.arange(0.0, 66.0, 5.0))
+T0PLUS_LEVELS_MEV = tuple(np.arange(0.0, 71.0, 5.0))   # T(0+) reaches 65.4 MeV near (1 n0, 145 MeV)
 T0PLUS_COLORMAP = "viridis"
 RADIAL_UPSAMPLE = 8
 EXCLUDED_REGION_COLOR = "0.88"
@@ -179,9 +183,9 @@ EXPORT_DPI = 220
 X_LIMITS = (1.0, 5.5)
 X_TICKS = (1.0, 2.0, 3.0, 4.0, 5.0)
 TITLE = "Quark-side interface temperature"
-# Rays leave the 125 MeV panel at different radii, so above ~117 MeV the filled map is saw-toothed.
-Y_LIMITS_MEV = (0.0, 117.0)
-Y_TICKS_MEV = (0.0, 20.0, 40.0, 60.0, 80.0, 100.0)
+# Every ray now ends at its outer edge inside the panel (extend_highT.py, 2026-12-18), so the map reaches 170 MeV.
+Y_LIMITS_MEV = (0.0, 170.0)
+Y_TICKS_MEV = (0.0, 40.0, 80.0, 120.0, 160.0)
 X_LABEL = "Neutron matter $n_B$ [$n_0$]"
 Y_LABEL = "Neutron matter temperature [MeV]"
 AXIS_LABEL_FONT_SIZE = 21.0732
