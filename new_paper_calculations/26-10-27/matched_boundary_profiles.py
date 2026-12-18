@@ -72,7 +72,8 @@ for closure, solver in (("adiabatic", phase_velocity.solve_front_adiabatic_slow)
                         ("isothermal", phase_velocity.solve_front_isothermal_slow)):
     started = time.perf_counter()
     # NaN selects the solver's isothermal chemical-potential matching ceiling.
-    interface = dict(T_0plus=T_0PLUS_MEV) if closure == "adiabatic" else dict(a_0plus=np.nan)
+    interface = (dict(T_0plus=T_0PLUS_MEV) if closure == "adiabatic"
+                 else dict(a_0plus=np.nan, interface_closure="gibbs"))   # published Gibbs ceiling; v4.11.0 default is second_law
     density_ratio = ADIABATIC_NB_0MINUS_OVER_N0 if closure == "adiabatic" else NB_0MINUS_OVER_N0
     front = solver(T_0MINUS_MEV, nB_0minus=density_ratio * n0_mev3, **common, **interface)
     if not front.get("success"):

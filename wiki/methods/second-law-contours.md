@@ -1,5 +1,5 @@
 ---
-summary: The 2026-12-16 numerical contours with second-law interface closures. Isothermal speeds fall to a median 0.22 (high T) and 0.094 (low T) of the g-matching contour, on unchanged edges. Adiabatic speeds fall to about 0.1 of the T(0+)=0.1 MeV contour, between new edges that add a neutron-matter-stable band.
+summary: The 2026-12-16 numerical contours with second-law interface closures (the solver default since v4.11.0). Isothermal speeds fall to a median 0.22 (high T) and 0.094 (low T) of the g-matching contour, on unchanged edges; the second-law analytic speed (xi=0) tracks them as well as the Gibbs analytic tracked the Gibbs numerics. Adiabatic speeds fall to about 0.1 of the T(0+)=0.1 MeV contour, between new edges that add a neutron-matter-stable band.
 status: current
 updated: 2026-12-18
 tags: [methods, contour, closure, entropy, isothermal, adiabatic, second-law]
@@ -15,7 +15,7 @@ The manuscript is unchanged. Physics, meshes and acceptance follow the published
 | isothermal, affinity ceiling | $\mu_n(0^-)=\mu_B(0^+)+\mu_K(0^+)$ | `solve_front_isothermal_slow(..., interface_closure="second_law")` |
 | adiabatic, entropy-flux continuity | $(h/n_B-\mu_B-\mu_K)/T\,\vert_{0^+}=s/n_B\,\vert_{0^-}$ | `solve_front_adiabatic_slow(..., interface_closure="second_law")` |
 
-The defaults (`"gibbs"`, `"prescribed"`) reproduce every legacy payload. Every slow result now reports `entropy_flux_jump_per_baryon`.
+⚠ Since [v4.11.0] (2026-12-18) `"second_law"` is the **default** of both numerical APIs and of `analytic_velocity_isothermal_slow`. A call that leaves the interface free gets the second law; one that fixes it (explicit `a_0plus` or `T_0plus`) resolves to the legacy `"gibbs"`/`"prescribed"` and is unchanged. Published Gibbs results need `interface_closure="gibbs"` (the 26-10-27 pipeline, `matched_boundary_profiles.py` and the tests pin it). The second law needs `NM_type="PNM"`. Every slow result reports `entropy_flux_jump_per_baryon`. API details: [[slow-front-solvers]], [[analytic-slow-front-solvers]].
 
 ## Isothermal
 
@@ -23,6 +23,25 @@ The defaults (`"gibbs"`, `"prescribed"`) reproduce every legacy payload. Every s
 - **Coverage.** High $T$: 2291 of 2291 points accepted (the $g$-matching run left 9 unresolved). Low $T$: 1396 of 1400 accepted after the 2026-12-18 recovery (below). The 4 left are $f=0.9999$ at $T(0^-)=0.010$–$0.017$ MeV, rows 0–3. All speeds there are above $2\times10^6$ m/s, beyond the top drawn level ($10^6$), so no contour changes.
 - **Speeds.** Over common accepted points, new/old has median 0.221 (10–90%: 0.070–0.386, maximum 0.475) at high $T$. At low $T$ the median is 0.094 (10–90%: 0.0023–0.25, minimum $1.7\times10^{-4}$). The cut is deepest next to the inner edge at low $T$, where $a(0^+)\to0$ and the affinity root sits far below the Gibbs one.
 - **Checks.** Every accepted point has $|\Delta J_S/j_B|\le1.9\times10^{-8}$ (the recovered $(0,33)$ sets the maximum). Points read off four drawn contours solve directly to within 0.16% of their level. Tight tolerances change speeds by $\le6\times10^{-9}$ at 9 of 10 spot points; the extreme corner $(5.293n_0, 0.01\,\mathrm{MeV})$ did not converge at the tight setting.
+
+## Isothermal analytic speed with the second-law ceiling (2026-12-18)
+
+`analytic_velocity_isothermal_slow(..., interface_closure="second_law")` on the same polar and row meshes (`_iso_common.ANALYTIC`), run on jshaopc (runs 20261218-152951-q7k7, -153426-ymwy, -160018-8ypx).
+Payloads: `new_paper_calculations/26-12-16/isothermal/{highT,lowT}/isothermal-*-analytic.npy` (stored at $\xi=-0.85$ with $I_2$, $\lambda_n$, $y_K(0^+)$, so any $\xi$ is an exact rescale). Figures at $\xi=0$: `26-12-18.ipynb`, built by `new_paper_calculations/26-12-18/build_notebook.py`, exported to `local_analysis_results/26-12-18/`.
+- **Coverage.** 2291/2291 (high $T$) and 1400/1400 (low $T$) accepted. $|\Delta J_S/j_B|\le1.5\times10^{-9}$; ceiling residual $\le6\times10^{-11}$ MeV.
+- **Same interface as the numerics.** Analytic and numerical second-law $y_K(0^+)$ agree to $3.3\times10^{-9}$ at every common point.
+- **Leading order.** Where $Y_K^{\rm iso,Gibbs}<0.3$, $Y_K^{\rm iso,SL}/[(Y_K^{\rm iso,Gibbs})^2/2]$ has median 1.007 (high $T$) and 1.001 (low $T$), maximum 1.032 ([[isothermal-maximum-speed]]).
+- **Analytic second law / analytic Gibbs** speed: median 0.227 (10–90%: 0.070–0.40) at high $T$, 0.126 (0.0027–0.32, minimum $1.7\times10^{-4}$) at low $T$; close to the numerical cut (0.221, 0.094 above).
+
+Analytic/numerical speed ratio at $\xi=0$, over common accepted points:
+
+| panel | second law: median (10–90%; range) | Gibbs: median (10–90%; range) |
+|---|---|---|
+| high $T$ (8–100 MeV) | 1.37 (1.05–1.71; 0.50–2.56) | 1.35 (0.94–1.91; 0.49–2.60) |
+| low $T$ (0.01–10 MeV) | 1.01 (0.51–1.13; 0.44–1.20) | 0.87 (0.47–1.10; 0.42–1.20) |
+
+So the closed-form estimate is as good under the second law as it was under Gibbs. It is about 1 below 10 MeV and overestimates by 1.4–2.6 above it, rising toward the $udd$ edge near 100 MeV.
+Not done: the $\xi$ fits ([[isothermal-xi-fit]]) and the A4 analytic grid are still Gibbs-only, and All_Plots_new/Main.tex are unchanged.
 
 ## Adiabatic
 
@@ -66,4 +85,4 @@ Scripts `adiabatic/recover_and_verify.py` and `isothermal/lowT/recover_failures.
 - `new_paper_calculations/26-12-16/adiabatic/run_adiabatic_second_law.py`, giving `adiabatic-second-law.npy`, `profiles/` and `rays/`.
 - `26-12-16.ipynb` (root) with helpers in `new_paper_calculations/26-12-16/second_law_plot.py`, written by `build_notebook.py`. Figures go to `local_analysis_results/26-12-16/`.
 - Recovery: `adiabatic/recover_and_verify.py` (`recovery/`, `recovery-rays-0-4/`), `isothermal/lowT/recover_failures.py` (`recovery*/`), `merge_recovery.py`. Payload fields: `tight_verification` (adiabatic), `repairs` (isothermal).
-- Tests: `tests/test_phase_velocity_second_law.py`.
+- Tests: `tests/test_phase_velocity_second_law.py` (numerical closures, defaults and their resolution, and the analytic second-law ceiling).

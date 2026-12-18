@@ -7,8 +7,8 @@ import numpy as np
 from RMFsolver import phase_velocity as pv
 n0 = 1229360.5098323745; B14 = 189.1565957288247
 cases = {
-    "iso_T10_3.5": lambda: pv.solve_front_isothermal_slow(10.0, 3.5 * n0, B14, return_profile=True),
-    "iso_T0.03_3.05": lambda: pv.solve_front_isothermal_slow(0.03, 3.05 * n0, B14, return_profile=True),
+    "iso_T10_3.5": lambda: pv.solve_front_isothermal_slow(10.0, 3.5 * n0, B14, return_profile=True, interface_closure="gibbs"),
+    "iso_T0.03_3.05": lambda: pv.solve_front_isothermal_slow(0.03, 3.05 * n0, B14, return_profile=True, interface_closure="gibbs"),
     "iso_test_state": lambda: pv.solve_front_isothermal_slow(10.0, 3 * 0.16 * 197.32696**3, 180.0, a_0plus=0.6,
                                                              n_mesh=120, return_profile=True),
     "adi_example_profile": lambda: pv.solve_front_adiabatic_slow(0.1, 3.5 * n0, B14, T_0plus=0.1,

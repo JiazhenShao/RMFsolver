@@ -18,7 +18,8 @@ TABLE_FAILURE = "Slow-front EOS/diffusion table did not converge"
 TABLE_LADDER = (0.5, 0.2, 0.1)   # path_rtol factors, as in the 26-10-24 adiabatic wrapper
 ENDPOINTS = ("P_0minus", "muB_0minus", "nB_0minus", "muB_0plus", "muK_0plus", "nB_0plus",
              "muB_inf", "nB_inf")
-ANALYTIC_FIELDS = ("I2", "lambda_n", "eta", "D_K", "invD_K", "gamma_K", "qD", "delta_muB")
+ANALYTIC_FIELDS = ("I2", "lambda_n", "eta", "D_K", "invD_K", "gamma_K", "qD", "delta_muB",
+                   "interface_closure", "entropy_flux_jump_per_baryon", "a_0plus_max_residual")
 NUMERICAL_FIELDS = ("solution_method", "initial_guess_used", "bvp_status", "bvp_max_rms_residual",
                     "shooting_flux_change", "shooting_mismatch", "closure_error_max",
                     "lambda_inf", "jB", "u_0minus", "bvp_nodes", "interface_closure",
@@ -42,7 +43,7 @@ def _analytic(x, T):
     record["attempts"] = 1
     try:
         result = pv.analytic_velocity_isothermal_slow(
-            T, x * common.N0_MEV3, common.PHYSICS["B_one_forth"], xi=common.XI)
+            T, x * common.N0_MEV3, common.PHYSICS["B_one_forth"], xi=common.XI, **common.ANALYTIC)
     except (RuntimeError, ValueError, FloatingPointError) as exc:
         return dict(record, message=str(exc)), None
     record["message"] = result.get("message", "")

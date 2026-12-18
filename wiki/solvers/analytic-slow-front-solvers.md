@@ -1,7 +1,7 @@
 ---
 summary: The quadratic adiabatic endpoint now matches pressure and heat consistently to second order; the old leading-density endpoint underestimated the ceiling by roughly sqrt(3).
 status: current
-updated: 2026-10-26
+updated: 2026-12-18
 tags: [solver, analytic, isothermal, adiabatic, verification]
 ---
 
@@ -13,7 +13,7 @@ See [[analytic-slow-front-audit]] for the historical audit, [[slow-front-solvers
 
 | API | Thermodynamic prescription | Diffusion and integral |
 |---|---|---|
-| `analytic_velocity_isothermal_slow` | Static full-EOS endpoints at fixed pressure and temperature; prescribed local fraction or exact automatic ceiling | Leading Landau term, frozen coefficients, closed cubic integral |
+| `analytic_velocity_isothermal_slow` | Static full-EOS endpoints at fixed pressure and temperature; prescribed local fraction or exact automatic ceiling (second law by default since v4.11.0) | Leading Landau term, frozen coefficients, closed cubic integral |
 | `analytic_velocity_adiabatic_slow` | Quadratic pressure and second-order equilibrium heat matching; conserved density from exact massless enthalpy | Quadratic ceiling/ellipse, leading Landau term, closed fractional-power integral |
 | `semi_analytic_velocity_adiabatic_slow` | Full EOS curve at fixed pressure and enthalpy per baryon | Full two-term diffusion, local modified Madsen rate, regular numerical integral |
 
@@ -26,12 +26,17 @@ Input density is in MeV cubed, temperature and bag fourth root in MeV; returned 
 
 ## Isothermal recipe
 
-Use the exact neutral EOS for the two static endpoints and for the automatic composition ceiling:
+Use the exact neutral EOS for the two static endpoints and for the automatic composition ceiling $Y_K^{\rm iso}$.
+Since [v4.11.0] (2026-12-18) `interface_closure` selects the ceiling condition, as in `solve_front_isothermal_slow`:
 
-$$
-\mu_B(0^-)=\mu_B(0^+)+a(0^+)\mu_K(0^+).
-$$
+| `interface_closure` | ceiling condition |
+|---|---|
+| `"second_law"` (default with `a_0plus=np.nan`) | $\mu_n(0^-)=\mu_B(0^+)+\mu_K(0^+)$, zero interface entropy production ([[interface-second-law]]) |
+| `"gibbs"` (legacy; the published analytic curves) | $\mu_n(0^-)=\mu_B(0^+)+y_K(0^+)\mu_K(0^+)$ |
 
+The default `None` resolves to `"second_law"` for `a_0plus=np.nan` and to `"gibbs"` for an explicit fraction, which imposes no ceiling, so explicit-fraction calls are unchanged; `"second_law"` with an explicit fraction raises.
+Every front result reports `interface_closure` and `entropy_flux_jump_per_baryon` $=[\mu_n(0^-)-\mu_B(0^+)-\mu_K(0^+)]/T$; `a_0plus_max_residual` is the residual of the selected condition.
+The speed formula is unchanged; $\mu_B(0^+)$, $n_B(0^+)$ and the frozen transport follow the new $y_K(0^+)$. Numbers are in [[isothermal-maximum-speed]].
 This is not the displayed Taylor approximation to the ceiling.
 Prescribed composition retains the comparison API's semantics: it does not silently enforce the automatic ceiling.
 Freeze transport and the analytical weak coefficient at the interface chemical potential, while the density ratio uses the actual equilibrium density, `lambda_n=nB_0minus/nB_inf`.

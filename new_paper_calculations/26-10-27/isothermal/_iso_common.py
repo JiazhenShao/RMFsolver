@@ -22,7 +22,8 @@ DENSITY_WINDOW = (1.0, 5.5)            # n_B(0-)/n_0
 # X = (x - 1)/4.5 = rho cos(theta), Y = T/120 MeV = rho sin(theta).
 POLAR = dict(x_origin=1.0, x_scale=4.5, T_scale=120.0)
 NUMERICAL = dict(tail_eps=1e-8, n_mesh=300, tol_bvp=1e-4, max_nodes=50000,
-                 kappa_factor=1.0, path_rtol=1e-6, initial_guess_mode="auto")
+                 kappa_factor=1.0, path_rtol=1e-6, initial_guess_mode="auto",
+                 interface_closure="gibbs")   # v4.11.0 default is second_law; this pipeline is the published Gibbs contour
 LEVELS_HIGH = (50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0)
 LEVELS_LOW = LEVELS_HIGH + (1e4, 2e4, 5e4, 1e5, 2e5, 5e5, 1e6)
 

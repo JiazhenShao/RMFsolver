@@ -11,11 +11,11 @@ rows = []
 for T in (10., 3., 1., 0.3, 0.1, 0.03, 0.01):
     for x in (3.05, 3.2, 3.5, 4.0, 4.8):
         t = time.perf_counter()
-        an = pv.analytic_velocity_isothermal_slow(T, x * n0, B14, xi=-0.85)
+        an = pv.analytic_velocity_isothermal_slow(T, x * n0, B14, xi=-0.85, interface_closure="gibbs")
         if not an["success"] or not an.get("front_exists"):
             print(f"T={T:6g} nB={x}: analytic status {an['status']}", flush=True)
             continue
-        r = pv.solve_front_isothermal_slow(T, x * n0, B14, jB_guess=an["jB"])
+        r = pv.solve_front_isothermal_slow(T, x * n0, B14, jB_guess=an["jB"], interface_closure="gibbs")
         dt = time.perf_counter() - t
         muK0 = r.get("muK_0plus", np.nan)
         ratio = muK0 * np.sqrt(3) / (2 * np.pi * T)

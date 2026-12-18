@@ -10,8 +10,8 @@ n0 = 1229360.5098323745; B14 = 189.1565957288247; T = 0.01; c = const.c_km * 1e3
 nm = const.MeV_fm * 1e-6
 
 def layer_profile(x_n0):
-    an = pv.analytic_velocity_isothermal_slow(T, x_n0 * n0, B14, xi=-0.85)
-    r0 = pv.solve_front_isothermal_slow(T, x_n0 * n0, B14, jB_guess=an["jB"])   # fails; gives endpoints
+    an = pv.analytic_velocity_isothermal_slow(T, x_n0 * n0, B14, xi=-0.85, interface_closure="gibbs")
+    r0 = pv.solve_front_isothermal_slow(T, x_n0 * n0, B14, jB_guess=an["jB"], interface_closure="gibbs")   # fails; gives endpoints
     p = pv._slow_front_path("isothermal", float(r0["P_0minus"]), float(r0["h_0minus"] / r0["nB_0minus"]),
                             T, B14, 0.0, float(r0["a_0plus"]), None, 1e-6)
     F = p.rate.antiderivative()
@@ -51,7 +51,7 @@ for x_n0 in (3.05, 3.5, 4.8):
     for n_mesh in (300, 3000):
         t = time.perf_counter()
         r = pv.solve_front_isothermal_slow(T, x_n0 * n0, B14, continuation_guess=guess,
-                                           n_mesh=n_mesh, max_nodes=400000, return_profile=True)
+                                           n_mesh=n_mesh, max_nodes=400000, return_profile=True, interface_closure="gibbs")
         dt = time.perf_counter() - t
         u = r["u_0minus"] * c if r["success"] else np.nan
         print(f"  layer guess, n_mesh={n_mesh}: success={r['success']} u={u:.6g} m/s nodes={len(r['s_coord']) if r['success'] else '-'} "

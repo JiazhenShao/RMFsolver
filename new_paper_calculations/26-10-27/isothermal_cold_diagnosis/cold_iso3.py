@@ -8,8 +8,8 @@ import numpy as np
 from RMFsolver import phase_velocity as pv
 from cold_iso import path_for, direct_derivs, n0, B14, T, c
 x = 3.05
-an = pv.analytic_velocity_isothermal_slow(T, x * n0, B14, xi=-0.85)
-kw = dict(jB_guess=an["jB"], n_mesh=3000, max_nodes=200000, return_profile=True)
+an = pv.analytic_velocity_isothermal_slow(T, x * n0, B14, xi=-0.85, interface_closure="gibbs")
+kw = dict(jB_guess=an["jB"], n_mesh=3000, max_nodes=200000, return_profile=True, interface_closure="gibbs")
 base = pv.solve_front_isothermal_slow(T, x * n0, B14, **kw)
 p = path_for(base)
 gd, _ = direct_derivs(p)

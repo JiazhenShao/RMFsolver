@@ -12,7 +12,7 @@ rows = []
 for old in before:
     T, x = old["T"], old["nB"]
     t = time.perf_counter()
-    r = pv.solve_front_isothermal_slow(T, x * n0, B14, initial_guess_mode="auto")
+    r = pv.solve_front_isothermal_slow(T, x * n0, B14, initial_guess_mode="auto", interface_closure="gibbs")
     dt = time.perf_counter() - t
     u = r["u_0minus"] * c if r["success"] else np.nan
     agree = abs(u / old["u"] - 1) if old["ok"] and r["success"] else np.nan
@@ -28,9 +28,9 @@ json.dump(rows, open(os.path.join(HERE, "verify_fix_map.json"), "w"), indent=1, 
 
 print("\nIndependence (auto mode):", flush=True)
 for T, x in ((0.01, 3.05), (0.01, 3.5), (0.01, 4.8), (0.1, 3.5)):
-    base = pv.solve_front_isothermal_slow(T, x * n0, B14, initial_guess_mode="auto")
+    base = pv.solve_front_isothermal_slow(T, x * n0, B14, initial_guess_mode="auto", interface_closure="gibbs")
     for changed in (dict(n_mesh=600), dict(tol_bvp=2e-5), dict(tail_eps=1e-9), dict(path_rtol=2e-7),
                     dict(kappa_factor=2.0)):
-        r = pv.solve_front_isothermal_slow(T, x * n0, B14, initial_guess_mode="auto", **changed)
+        r = pv.solve_front_isothermal_slow(T, x * n0, B14, initial_guess_mode="auto", interface_closure="gibbs", **changed)
         rel = abs(r["jB"] / base["jB"] - 1) if r["success"] and base["success"] else np.nan
         print(f"  T={T} nB={x} {changed}: ok={r['success']} {r['solution_method']} rel change {rel:.1e}", flush=True)

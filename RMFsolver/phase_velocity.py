@@ -2480,7 +2480,9 @@ def _solve_a_0plus_max(
     since each neutron carries B = K = 1 and J_K(0+) = jB.  Along the isobar
     d(muB + muK) = (1 - a) dmuK > 0, so this residual is monotone too.  The
     two criteria coincide at a(0+) -> 0 (muK = 0) and a(0+) -> 1, so the
-    ``stable`` and ``saturated`` boundaries are the same.
+    ``stable`` and ``saturated`` boundaries are the same.  The returned
+    ``gibbs_residual`` key (legacy name) holds the residual of the selected
+    criterion.
 
     Eliminating the first two leaves a scalar residual in a(0+) alone.  That
     residual is monotone, so it is bracketed and solved with brentq rather
@@ -10344,6 +10346,32 @@ def _slow_layer_mesh(base, s, z):
     return np.unique(np.concatenate([base, extra[extra < base[-1]]])), s_half
 
 
+def _resolve_interface_closure(closure, interface_closure, explicit_interface, NM_type):
+    """Resolve the interface closure; the second law is the default since v4.11.0.
+
+    interface_closure=None selects "second_law" when the caller leaves the
+    interface free, and the legacy closure ("gibbs" for the isothermal
+    branches, "prescribed" for the adiabatic one) when the caller fixes it
+    with an explicit a_0plus or T_0plus, so explicit-interface calls keep
+    their pre-v4.11 results. The second law needs the PNM upstream state
+    (mu_n = muB(0-), J_K = J_B); other NM_type values must fix the interface
+    explicitly.
+    """
+    legacy = "gibbs" if closure == "isothermal" else "prescribed"
+    allowed = (legacy, "second_law")
+    if interface_closure is None:
+        interface_closure = legacy if explicit_interface else "second_law"
+    if interface_closure not in allowed:
+        raise ValueError(f"interface_closure for the {closure} closure must be one of {allowed}")
+    if interface_closure == "second_law" and explicit_interface:
+        raise ValueError("interface_closure='second_law' sets the interface; omit a_0plus and T_0plus "
+                         "(pass interface_closure=%r to prescribe it)" % legacy)
+    if interface_closure == "second_law" and NM_type != "PNM":
+        raise ValueError("The second-law interface closure (the default) requires NM_type='PNM'; "
+                         "for %s pass a_0plus or T_0plus with interface_closure=%r" % (NM_type, legacy))
+    return interface_closure
+
+
 def _solve_front_slow(closure, T, nB_0minus, B_one_forth, a_0plus, T_0plus,
                       ms, param, NM_type, tail_eps, n_mesh, tol_bvp, max_nodes,
                       jB_guess, kappa_factor, return_profile, verb,
@@ -10372,18 +10400,9 @@ def _solve_front_slow(closure, T, nB_0minus, B_one_forth, a_0plus, T_0plus,
         raise ValueError("a_0plus must lie strictly between zero and one")
     if auto and NM_type != "PNM":
         raise ValueError("Automatic isothermal interface ceiling requires NM_type='PNM'")
-    if interface_closure is None:
-        interface_closure = "gibbs" if closure == "isothermal" else "prescribed"
-    allowed = ("gibbs", "second_law") if closure == "isothermal" else ("prescribed", "second_law")
-    if interface_closure not in allowed:
-        raise ValueError(f"interface_closure for the {closure} closure must be one of {allowed}")
+    explicit = (not auto) if closure == "isothermal" else (a_0plus is not None or T_0plus is not None)
+    interface_closure = _resolve_interface_closure(closure, interface_closure, explicit, NM_type)
     second_law = interface_closure == "second_law"
-    if second_law and NM_type != "PNM":
-        raise ValueError("The second-law interface closure requires NM_type='PNM'")
-    if second_law and closure == "isothermal" and not auto:
-        raise ValueError("interface_closure='second_law' sets a_0plus; pass a_0plus=np.nan")
-    if second_law and closure == "adiabatic" and (a_0plus is not None or T_0plus is not None):
-        raise ValueError("interface_closure='second_law' sets the interface; omit a_0plus and T_0plus")
     result = {
         "success": False, "status": "thermodynamic_path_failed", "message": "",
         "hydrodynamic_model": "nonrelativistic_isobaric", "closure": closure,
@@ -10728,7 +10747,7 @@ def solve_front_isothermal_slow(
     tol_bvp=1e-4, max_nodes=50000, jB_guess=None, kappa_factor=1.0,
     return_profile=False, verb=False, continuation_guess=None,
     return_continuation=False, path_rtol=1e-6, initial_guess_mode="default",
-    interface_closure="gibbs",
+    interface_closure=None,
 ):
     """Numerical isobaric fixed-T front, with massless or massive quark EOS.
 
@@ -10743,17 +10762,21 @@ def solve_front_isothermal_slow(
     shoots when the predicted cold layer is unresolved or the default fails.
     Both use the direct equilibrium rate slope in the tail condition.
 
-    With a_0plus=NaN, interface_closure selects the automatic ceiling:
-    "gibbs" (default, legacy) imposes muB(0-) = muB(0+) + a(0+) muK(0+);
-    "second_law" imposes J_S(0+) = J_S(0-), i.e. muB(0-) = muB(0+) + muK(0+)
-    for PNM, the largest a(0+) the interface second law allows. Every result
-    reports entropy_flux_jump_per_baryon = [J_S(0+) - J_S(0-)]/jB.
+    With a_0plus=NaN, interface_closure selects the automatic ceiling Y_K^iso:
+    "second_law" (the default since v4.11.0) imposes J_S(0+) = J_S(0-), i.e.
+    muB(0-) = muB(0+) + muK(0+) for PNM, the largest y_K(0+) the interface
+    second law allows; "gibbs" (legacy, the published contours) imposes
+    muB(0-) = muB(0+) + y_K(0+) muK(0+). interface_closure=None resolves to
+    "second_law" for NaN a_0plus and to "gibbs" for an explicit a_0plus, which
+    imposes no ceiling; "second_law" with an explicit a_0plus raises. The
+    second law needs NM_type="PNM". Every result reports
+    entropy_flux_jump_per_baryon = [J_S(0+) - J_S(0-)]/jB.
     """
     return _solve_front_slow("isothermal", float(T), float(nB_0minus), float(B_one_forth),
         float(a_0plus), None, float(ms), param, NM_type, float(tail_eps), int(n_mesh),
         float(tol_bvp), int(max_nodes), jB_guess, float(kappa_factor), return_profile,
         verb, continuation_guess, return_continuation, float(path_rtol),
-        str(initial_guess_mode), str(interface_closure))
+        str(initial_guess_mode), interface_closure)
 
 
 def solve_front_adiabatic_slow(
@@ -10761,18 +10784,21 @@ def solve_front_adiabatic_slow(
     param=para.paraQMCRMF3, NM_type="PNM", tail_eps=1e-8, n_mesh=300,
     tol_bvp=1e-4, max_nodes=50000, jB_guess=None, kappa_factor=1.0,
     return_profile=False, verb=False, continuation_guess=None,
-    return_continuation=False, path_rtol=1e-6, interface_closure="prescribed",
+    return_continuation=False, path_rtol=1e-6, interface_closure=None,
 ):
     """Numerical isobaric adiabatic front conserving u*nB, h*u and P.
 
-    With interface_closure="prescribed" (default, legacy), exactly one of local
-    a_0plus or T_0plus must be supplied. T_0plus=0 is an exact endpoint of the
+    interface_closure=None (default) resolves to "second_law" when neither
+    a_0plus nor T_0plus is given and to "prescribed" (legacy, the published
+    T(0+) = 0.1 MeV contour) when one is. With "prescribed", exactly one of
+    local a_0plus or T_0plus must be supplied. T_0plus=0 is an exact endpoint of the
     existing EOS, evaluated through a regular integral of D_K dnK, not a small
     positive temperature floor. For ms>0 this retains SQMsolver's low-T
     strange-quark cutoff approximation. Returned D_K is infinite there,
     invD_K is zero, and the evolved density integral is finite.
 
-    interface_closure="second_law" (PNM only) omits both: the interface is the
+    interface_closure="second_law" (the default since v4.11.0; PNM only, other
+    NM_type values must prescribe the interface) omits both: the interface is the
     state on the fixed-(P, h/nB) quark adiabat with J_S(0+) = J_S(0-), i.e.
     [h/nB - muB(0+) - muK(0+)]/T(0+) = s/nB(0-), the largest a(0+) the
     interface second law allows. Upstream states with no front return
@@ -10780,10 +10806,9 @@ def solve_front_adiabatic_slow(
     s/nB(0-)) or "direct_udd" (udd matter on the adiabat already satisfies
     the second law). Every result reports entropy_flux_jump_per_baryon.
     """
-    if interface_closure == "second_law":
-        if a_0plus is not None or T_0plus is not None:
-            raise ValueError("interface_closure='second_law' sets the interface; omit a_0plus and T_0plus")
-    elif (a_0plus is None) == (T_0plus is None):
+    interface_closure = _resolve_interface_closure(
+        "adiabatic", interface_closure, a_0plus is not None or T_0plus is not None, NM_type)
+    if interface_closure == "prescribed" and (a_0plus is None) == (T_0plus is None):
         raise ValueError("Supply exactly one of a_0plus or T_0plus")
     if T_0plus is not None:
         T_0plus = float(T_0plus)
@@ -10889,15 +10914,26 @@ def _analytic_slow_speed(result, I2):
 def analytic_velocity_isothermal_slow(
     T, nB_0minus, B_one_forth, a_0plus=np.nan, *, xi=0.0, ms=0.0,
     param=para.paraQMCRMF3, NM_type="PNM", delta_muB_tol=1e-6,
+    interface_closure=None,
 ):
     """Static-isobar isothermal estimate with leading Landau diffusion.
 
-    Massless quarks/PNM only. NaN composition selects the exact average-
-    chemical-potential ceiling, muB(0-)=muB(0+)+a(0+)*muK(0+). Explicit
-    fractions retain the comparison API's semantics and do not impose that
-    ceiling. Transport is frozen at muB(0+), while the density ratio uses
-    nB(inf); both physical endpoint densities are returned. I2 is the cubic
-    manuscript integral, not the integral of the full EOS local rate.
+    Massless quarks/PNM only. a_0plus is y_K(0+) = nK(0+)/nB(0+). NaN
+    composition selects the exact ceiling Y_K^iso; interface_closure picks
+    the condition that fixes it, as in solve_front_isothermal_slow:
+    "second_law" (the default since v4.11.0) imposes J_S(0+) = J_S(0-), i.e.
+    muB(0-) = muB(0+) + muK(0+) for PNM, the largest y_K(0+) the interface
+    second law allows; "gibbs" (legacy, the published analytic curves)
+    imposes muB(0-) = muB(0+) + y_K(0+)*muK(0+). The speed formula is the
+    same; muB(0+), nB(0+) and the frozen transport follow the new y_K(0+).
+    None resolves to "second_law" for NaN a_0plus and to "gibbs" for an
+    explicit fraction, which keeps the comparison API's semantics and
+    imposes neither ceiling; "second_law" with an explicit fraction raises.
+    Every front result reports entropy_flux_jump_per_baryon = [J_S(0+) - J_S(0-)]/jB
+    = [muB(0-) - muB(0+) - muK(0+)]/T. Transport is frozen at muB(0+), while
+    the density ratio uses nB(inf); both physical endpoint densities are
+    returned. I2 is the cubic manuscript integral, not the integral of the
+    full EOS local rate.
 
     Temperatures are MeV, densities MeV^3 and u is the slow velocity in units
     of c. Positive T is required. No moving momentum/energy matching is done.
@@ -10911,6 +10947,8 @@ def analytic_velocity_isothermal_slow(
         raise ValueError("a_0plus must be NaN (automatic) or satisfy 0 <= a_0plus < 1")
     if not np.isfinite(delta_muB_tol) or delta_muB_tol < 0:
         raise ValueError("delta_muB_tol must be nonnegative and finite")
+    interface_closure = _resolve_interface_closure("isothermal", interface_closure, not auto, NM_type)
+    result.update(interface_closure=interface_closure, entropy_flux_jump_per_baryon=np.nan)
     result.update(a_0plus_source="maximum" if auto else "input", a_0plus_max=np.nan,
                   a_0plus_max_status="not_evaluated", a_0plus_max_residual=np.nan,
                   transport_reference="muB_0plus", delta_muB_tol=float(delta_muB_tol))
@@ -10928,7 +10966,10 @@ def analytic_velocity_isothermal_slow(
             return result
         result["phase_region"] = "quark_matter_favored"
         if auto:
-            ceiling = _solve_a_0plus_max(result["muB_0minus"], result["P_0minus"], T, B_one_forth)
+            ceiling = _solve_a_0plus_max(
+                result["muB_0minus"], result["P_0minus"], T, B_one_forth,
+                criterion="affinity" if interface_closure == "second_law" else "gibbs")
+            # "gibbs_residual" is the residual of the selected criterion.
             result.update(a_0plus_max=ceiling["a_0plus_max"],
                           a_0plus_max_status=ceiling["status"],
                           a_0plus_max_residual=ceiling["gibbs_residual"])
@@ -10955,6 +10996,9 @@ def analytic_velocity_isothermal_slow(
         if abs(result["composition_residual"]) > 1e-8:
             raise RuntimeError("Static interface failed its prescribed composition")
         result["a_0plus"] = a_0plus
+        # PNM: mu_n = muB_0minus and J_B = J_K = jB across the interface.
+        result["entropy_flux_jump_per_baryon"] = float(
+            (result["muB_0minus"] - muB - muK) / T)
         result.update(_analytic_leading_diffusion(muB, T))
         weak = _weak_rate_from_mu_q(muB / 3)
         result.update(gamma_K=weak["gamma"], tau=weak["tau"], tau_seconds=weak["tau_seconds"])

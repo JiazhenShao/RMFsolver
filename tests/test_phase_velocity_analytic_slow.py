@@ -137,7 +137,7 @@ class AnalyticSlowTests(unittest.TestCase):
 
     def test_isothermal_exact_ceiling_and_explicit_equivalence(self):
         function = self.api(NAMES[0])
-        automatic = function(10, 3*N0, 180, xi=-0.5)
+        automatic = function(10, 3*N0, 180, xi=-0.5, interface_closure="gibbs")
         self.assertTrue(automatic["success"], automatic["message"])
         a = automatic["a_0plus"]
         self.assertAlmostEqual(automatic["muB_0plus"] + a*automatic["muK_0plus"],
@@ -327,7 +327,7 @@ class AnalyticSlowTests(unittest.TestCase):
             self.assertEqual(failure["rate_approximation"], "madsen_muB_over_3")
             for key in ("eos_approximation", "diffusion_approximation", "integral_approximation"):
                 self.assertIn(key, failure)
-        stable = self.api(NAMES[0])(20, N0, 180)
+        stable = self.api(NAMES[0])(20, N0, 180, interface_closure="gibbs")
         self.assertEqual(stable["status"], "stable_neutron_matter")
         self.assertEqual(stable["u_0minus"], 0)
         unavailable = self.api(NAMES[1])(10, N0, 180, T_0plus=0)
@@ -381,7 +381,7 @@ class AnalyticSlowTests(unittest.TestCase):
         self.assertTrue(zero["success"], zero["message"])
         self.assertFalse(zero["front_exists"])
         self.assertEqual(zero["jB"], 0)
-        saturated = function(0.01, 5.45*N0, 189.1566)
+        saturated = function(0.01, 5.45*N0, 189.1566, interface_closure="gibbs")
         self.assertFalse(saturated["success"])
         self.assertEqual(saturated["status"], "composition_ceiling_saturated")
         self.assertEqual(saturated["rate_approximation"], "madsen_muB_over_3")

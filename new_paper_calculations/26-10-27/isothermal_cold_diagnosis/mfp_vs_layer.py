@@ -9,7 +9,7 @@ n0 = 1229360.5098323745; B14 = 189.1565957288247; nm = const.MeV_fm * 1e-6
 rows = json.load(open(os.path.join(HERE, "failure_map.json")))
 for row in rows:
     T, x = row["T"], row["nB"]
-    an = pv.analytic_velocity_isothermal_slow(T, x * n0, B14, xi=-0.85)
+    an = pv.analytic_velocity_isothermal_slow(T, x * n0, B14, xi=-0.85, interface_closure="gibbs")
     p = pv._slow_front_path("isothermal", float(an["P_0minus"]), float(an["h_0minus"] / an["nB_0minus"]),
                             T, B14, 0.0, float(an["a_0plus"]), None, 1e-6)
     F = p.rate.antiderivative(); G = lambda z: F(z) - F(0)

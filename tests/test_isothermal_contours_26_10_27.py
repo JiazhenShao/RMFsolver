@@ -37,7 +37,7 @@ class BoundaryTests(unittest.TestCase):
                 for factor, status in ((1 - 1e-4, inside), (1 + 1e-4, outside)):
                     x, T = common.to_physical(rho * factor, ray["theta"])
                     result = pv.analytic_velocity_isothermal_slow(
-                        float(T), float(x) * common.N0_MEV3, common.PHYSICS["B_one_forth"], xi=common.XI)
+                        float(T), float(x) * common.N0_MEV3, common.PHYSICS["B_one_forth"], xi=common.XI, interface_closure="gibbs")
                     with self.subTest(degrees=degrees, factor=factor):
                         self.assertEqual(result["status"], status)
 
@@ -406,7 +406,7 @@ class XiCacheTests(unittest.TestCase):
             for j in range(5):
                 direct = pv.analytic_velocity_isothermal_slow(
                     payload["mesh"]["T"][0, j], payload["mesh"]["x"][0, j] * common.N0_MEV3,
-                    common.PHYSICS["B_one_forth"], xi=xi)["velocity_m_s"]
+                    common.PHYSICS["B_one_forth"], xi=xi, interface_closure="gibbs")["velocity_m_s"]
                 with self.subTest(xi=xi, j=j):
                     self.assertLess(abs(speeds[0, j] / direct - 1), 1e-12)
 

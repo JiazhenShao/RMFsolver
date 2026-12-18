@@ -1,7 +1,7 @@
 ---
 summary: New isobaric slow-front BVPs precompute a flux-independent neutral EOS path and evolve a diffusion-density integral; massless and massive branches share the existing microphysics.
 status: current
-updated: 2026-11-05
+updated: 2026-12-18
 tags: [solver, bvp, isobaric, isothermal, adiabatic, cold-limit]
 ---
 
@@ -11,6 +11,8 @@ tags: [solver, bvp, isobaric, isothermal, adiabatic, cold-limit]
 Collocation remains the primary method. Since 2026-10-27 the isothermal `"auto"` and `"shooting"` initialization modes also use backward shooting to resolve cold layers, with a separately validated shooting solution as fallback; see [[isothermal-slow-shooting-initializer]]. The adiabatic API is unchanged.
 The nuclear RMF model, analytical APIs, thermal-conducting solver, and older moving-flux BVPs remain unchanged; see [[phase-velocity-overview]] and [[steady-front-bvp]].
 The fixed 0.1 MeV adiabatic cluster workflow and its verified 540-point contour are documented in [[nonrelativistic-adiabatic-contour]], including bounded numerical-initialization recovery without solver source changes.
+
+⚠ **Default interface closure (v4.11.0, 2026-12-18).** Both APIs now default to the second law, $J_S(0^+)=J_S(0^-)$ ([[second-law-contours]]). `interface_closure=None` resolves to `"second_law"` when the interface is left free (isothermal `a_0plus=np.nan`; adiabatic with neither `a_0plus` nor `T_0plus`), and to the legacy closure (`"gibbs"`, `"prescribed"`) when it is fixed explicitly, so explicit-interface calls keep their results. The second law requires `NM_type="PNM"`; `SYM` and `Beta_eq` must pass `a_0plus` or `T_0plus`. Reproducing the published Gibbs isothermal contour therefore needs `interface_closure="gibbs"`; the 26-10-27 pipeline, the 26-10-24 adapter and the tests pin it.
 
 ## Closures and branches
 

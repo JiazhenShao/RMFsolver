@@ -26,8 +26,8 @@ def direct_derivs(path):
 if __name__ == "__main__":
   for x in (3.05, 3.5, 4.8):
       t = time.perf_counter()
-      an = pv.analytic_velocity_isothermal_slow(T, x * n0, B14, xi=-0.85)
-      r = pv.solve_front_isothermal_slow(T, x * n0, B14, jB_guess=an["jB"] if an["success"] else None)
+      an = pv.analytic_velocity_isothermal_slow(T, x * n0, B14, xi=-0.85, interface_closure="gibbs")
+      r = pv.solve_front_isothermal_slow(T, x * n0, B14, jB_guess=an["jB"] if an["success"] else None, interface_closure="gibbs")
       dt = time.perf_counter() - t
       print(f"\nnB={x} n0: numerical success={r['success']} status={r['status']} ({dt:.1f}s) msg={r['message'][:90]}")
       if r["success"]:

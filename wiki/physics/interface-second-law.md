@@ -1,7 +1,7 @@
 ---
 summary: The second law across the flavor-conserving interface is the affinity mu_n >= mu_u + 2 mu_d; it caps a(0+) at 0.0064 and the T drop at 3.14 MeV (3n0, 10 MeV), and the code's isothermal ceiling violates it by 33 MeV/baryon.
 status: open-question
-updated: 2026-12-17
+updated: 2026-12-18
 tags: [physics, closure, entropy, interface, bound]
 ---
 
@@ -70,7 +70,7 @@ The interface must be nearly strange-equilibrated ($a(0^+)\lesssim A^2$), so the
 `_solve_a_0plus_max` imposes $\mu_n(0^-)=\mu_B(0^+)+a\,\mu_K(0^+)$. At that root the interface entropy production is exactly $-j(1-a)\mu_K/T<0$.
 At $3n_0$ and $T=10$ MeV the code returns $a=0.1461$ with affinity $-33.18$ MeV per baryon. The affinity ceiling is $a=0.01075$.
 Quadratic forms, with $\delta=\mu_n-\mu_B(0^+)|_{a=0}=2.834$ MeV: the affinity ceiling is $a\simeq9\delta/(2\mu_B)=0.0107$ and the code's ceiling is $3\sqrt{\delta/\mu_B}=0.146$, both matching the solver.
-Because the speed rises with $a(0^+)$, isothermal maximum speeds built on the code ceiling are overestimates. That ceiling has not been changed in code (solver edits are restricted).
+Because the speed rises with $a(0^+)$, isothermal maximum speeds built on the code ceiling are overestimates. The Gibbs ceiling stayed the code default until [v4.11.0] (2026-12-18); it is now `interface_closure="gibbs"`, and the affinity ceiling is the default.
 
 ## Numerical check on the adiabatic BVP (2026-12-15)
 
@@ -117,6 +117,7 @@ The numerical check is on `solve_front_isothermal_slow` at $3n_0$ and 10 MeV, wi
 
 In both rows the bulk $\sigma\ge0$ holds and $dJ_S/dx$ matches the formula to $5\times10^{-7}$. Pressure is constant to $3\times10^{-12}$.
 Script: `local_analysis_results/26-12-15/entropy-flux/isothermal_entropy_flux.py`. Both contours were rescanned with second-law closures on 2026-12-16: [[second-law-contours]].
+Since [v4.11.0] (2026-12-18) the second law is the solvers' default closure, and the analytic isothermal speed uses it too; the leading-order ceiling $Y_K^{\rm iso,SL}\simeq(Y_K^{\rm iso,Gibbs})^2/2$ is in [[isothermal-maximum-speed]].
 
 ## Checks
 

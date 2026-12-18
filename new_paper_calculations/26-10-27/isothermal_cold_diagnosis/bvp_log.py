@@ -6,10 +6,10 @@ import numpy as np
 from RMFsolver import phase_velocity as pv
 n0 = 1229360.5098323745; B14 = 189.1565957288247; T = 0.01
 for x in (3.05, 3.5):
-    an = pv.analytic_velocity_isothermal_slow(T, x * n0, B14, xi=-0.85)
+    an = pv.analytic_velocity_isothermal_slow(T, x * n0, B14, xi=-0.85, interface_closure="gibbs")
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        r = pv.solve_front_isothermal_slow(T, x * n0, B14, jB_guess=an["jB"], verb=True)
+        r = pv.solve_front_isothermal_slow(T, x * n0, B14, jB_guess=an["jB"], verb=True, interface_closure="gibbs")
     print(f"===== nB={x} n0, T={T}: {r['message']}")
     lines = [l for l in buf.getvalue().splitlines() if l.strip()]
     print("\n".join(lines[:40]))

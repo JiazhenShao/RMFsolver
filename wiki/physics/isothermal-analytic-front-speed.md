@@ -1,7 +1,7 @@
 ---
 summary: The slow isothermal analytical speed uses static full-EOS endpoints, leading diffusion frozen at the interface chemical potential, and the downstream density ratio; exact endpoint densities remain distinct.
 status: current
-updated: 2026-10-23
+updated: 2026-12-18
 tags: [physics, analytic, front-speed, isothermal]
 ---
 
@@ -343,7 +343,7 @@ For these branches, neutron matter is stable on the lower-density side of the ta
 `analytic_velocity_isothermal_slow(T, nB_0minus, B_one_forth, a_0plus=np.nan, *, xi=0, ...)` requires $T>0$, massless quarks, and PNM. Its endpoint solve is independent of the final current:
 
 1. Recover the upstream PNM state at the supplied $T,n_B(0^-)$. Solve the full neutral quark EOS at $P=P(0^-)$, the same $T$, and $\mu_K(\infty)=0$ to obtain the equilibrium endpoint and the common-pressure $\Delta\mu_B$ classifier.
-2. At the same $P,T$, solve the full EOS for the requested local $a(0^+)$. With `a_0plus=np.nan`, solve instead the exact ceiling $\mu_B(0^-)=\mu_B(0^+)+a(0^+)\mu_K(0^+)$; the Taylor ceiling is not substituted. Explicit fractions keep their prescribed-composition semantics without imposing this ceiling.
+2. At the same $P,T$, solve the full EOS for the requested local $y_K(0^+)$. With `a_0plus=np.nan`, solve instead the exact ceiling $Y_K^{\rm iso}$; the Taylor ceiling is not substituted. Since [v4.11.0] (2026-12-18) the default `interface_closure` is `"second_law"`, $\mu_n(0^-)=\mu_B(0^+)+\mu_K(0^+)$; `"gibbs"` restores the legacy $\mu_B(0^-)=\mu_B(0^+)+y_K(0^+)\mu_K(0^+)$ of the published curves. See [[isothermal-maximum-speed]] for the two ceilings and [[interface-second-law]] for why. Explicit fractions keep their prescribed-composition semantics without imposing either ceiling (they resolve to the `"gibbs"` label).
 3. Freeze $\gamma_K$, $q_D$, and the leading Landau diffusion term at $\mu_B(0^+)$, set $\eta=81\pi^2T^2/\mu_B^2(0^+)$, and use $\lambda_n=n_B(0^-)/n_B(\infty)$ in the cubic closed $I_2$ and speed formula above.
 
 This prescription intentionally combines interface transport coefficients with the equilibrium density reference. The full-EOS values $n_B(0^+)$ and $n_B(\infty)$ are both returned and need not coincide. The formula treats the local interface fraction as the boundary value of a constant-density reduced problem; it does not impose equality of the exact endpoint densities. The endpoint velocities are recovered afterward as $u=j_B/n_B$ with $j_B=n_B(0^-)u(0^-)$; there is no moving-momentum eigenvalue solve.
@@ -354,6 +354,7 @@ Stable neutron matter and coexistence return zero speed with `front_exists=False
 
 ## Retained moving-flux analytical API
 `analytic_velocity_isothermal(T_0minus, nB_0minus, B_one_forth, a_0plus=np.nan, *, xi=0, ...)` implements the local-fraction formula as a finite-flux scalar eigenvalue.
+It keeps the Gibbs ceiling below and has no `interface_closure` option (decided 2026-12-18: legacy comparison API, out of scope for the second law).
 An explicit finite `a_0plus` evaluates that prescribed interface composition.
 Omitting it activates the PNM-only automatic ceiling defined by
 

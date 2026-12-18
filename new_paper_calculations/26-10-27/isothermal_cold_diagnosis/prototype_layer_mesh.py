@@ -11,7 +11,7 @@ n0 = 1229360.5098323745; B14 = 189.1565957288247; c = const.c_km * 1e3
 original_mesh = pv._thermal_compact_mesh
 
 def layer_setup(T, x_n0):
-    an = pv.analytic_velocity_isothermal_slow(T, x_n0 * n0, B14, xi=-0.85)
+    an = pv.analytic_velocity_isothermal_slow(T, x_n0 * n0, B14, xi=-0.85, interface_closure="gibbs")
     p = pv._slow_front_path("isothermal", float(an["P_0minus"]), float(an["h_0minus"] / an["nB_0minus"]),
                             T, B14, 0.0, float(an["a_0plus"]), None, 1e-6)
     F = p.rate.antiderivative(); G = lambda z: np.maximum(F(z) - F(0), 0)
@@ -47,7 +47,7 @@ for T, x_n0 in cases:
     pv._thermal_compact_mesh = layer_mesh(s_half)
     t = time.perf_counter()
     try:
-        r = pv.solve_front_isothermal_slow(T, x_n0 * n0, B14, continuation_guess=guess, max_nodes=400000)
+        r = pv.solve_front_isothermal_slow(T, x_n0 * n0, B14, continuation_guess=guess, max_nodes=400000, interface_closure="gibbs")
     finally:
         pv._thermal_compact_mesh = original_mesh
     dt = time.perf_counter() - t

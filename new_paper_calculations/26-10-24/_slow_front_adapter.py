@@ -36,6 +36,8 @@ def solve_with_path_refinement(**kwargs):
     All retries run inside the caller's single hard wall-clock deadline.
     """
     from RMFsolver import phase_velocity
+    # v4.11.0 made the second law the default; this pipeline is the published prescribed-T(0+) contour.
+    kwargs = dict(kwargs, interface_closure=kwargs.get('interface_closure', 'prescribed'))
     requested = float(kwargs['path_rtol'])
     attempts = []
     original_seeds = phase_velocity._PNM_BRANCH_SEEDS

@@ -1,7 +1,7 @@
 ---
-summary: The Taylor composition ceiling is not uniformly accurate to 1%; 113 of 292 saved targets exceed it, with up to 8.48% error. The exact ceiling is still solved numerically by the current solver.
+summary: The Gibbs ceiling Y_K^iso violates the interface second law; the second-law ceiling (the solver default since v4.11.0) is (Y_K^iso,Gibbs)^2/2 to leading order, cutting the analytic speed to 0.063 of the Gibbs value at 3n0, 10 MeV. The Gibbs Taylor ceiling is also not uniformly accurate to 1% (up to 8.48%).
 status: current
-updated: 2026-10-16
+updated: 2026-12-18
 tags: [physics, analytic, front-speed, isothermal, bound]
 ---
 
@@ -10,6 +10,47 @@ tags: [physics, analytic, front-speed, isothermal, bound]
 For fixed analytical coefficients, the positive branch of [[isothermal-analytic-front-speed]] increases monotonically with $a(0^+)$.  Its thermodynamic upper estimate is therefore obtained by substituting the static-isobar ceiling $a_{\max}(0^+)$.
 
 ⚠ 2026-10-20 (unsigned): the ceiling below, $\mu_B(0^-)=\mu_B(0^+)+a\mu_K(0^+)$, gives interface entropy production $-j(1-a)\mu_K/T<0$; the second law requires $\mu_n\ge\mu_B+\mu_K$, which caps $a(0^+)$ at 0.0107 instead of 0.146 at $3n_0$, 10 MeV. See [[interface-second-law]].
+Since [v4.11.0] (2026-12-18) the second-law ceiling below is the default of `analytic_velocity_isothermal_slow` and `solve_front_isothermal_slow`; the Gibbs sections that follow describe the legacy `interface_closure="gibbs"` ceiling of the published figures.
+
+## Second-law ceiling (2026-12-18)
+
+At fixed $T$ and $P$ the second law across the interface, at equality ($J_S(0^+)=J_S(0^-)$ with $J_K(0^+)=j_B$), fixes
+
+$$
+\mu_n(0^-)=\mu_B(0^+)+\mu_K(0^+)
+$$
+
+in place of the Gibbs balance $\mu_n(0^-)=\mu_B(0^+)+y_K(0^+)\mu_K(0^+)$. The speed formula is unchanged; it is evaluated at the new $y_K(0^+)$, with $\mu_B(0^+)$, $n_B(0^+)$ and the frozen transport following it.
+With the same quadratic expansion about the equilibrated endpoint as below, write $\chi_K\equiv\partial^2P_{\rm QM}/\partial\mu_K^2|_\infty$ (the susceptibility already used in the Gibbs ceiling). Pressure matching gives $\mu_B(0^+)-\mu_B(\infty)=-\chi_K\mu_K^2/[2n_B(\infty)]$, a second-order shift, so to leading order $\mu_K(0^+)=\mu_B(0^-)-\mu_B(\infty)$ and
+
+$$
+Y_K^{\rm iso,SL}\simeq\frac{\chi_K}{n_B(\infty)}\,[\mu_B(0^-)-\mu_B(\infty)]
+=\frac{\big(Y_K^{\rm iso,Gibbs}\big)^2}{2},
+$$
+
+linear in the distance from the stability edge instead of its square root. For the massless bag model,
+
+$$
+Y_K^{\rm iso,SL}\simeq\frac{9[\mu_B(0^-)-\mu_B(\infty)]}{2\mu_B(\infty)}\,
+\frac{\mu_B^2(\infty)+3\pi^2T^2}{\mu_B^2(\infty)+9\pi^2T^2}.
+$$
+
+Exact full-EOS ceilings at $3n_0$ (`analytic_velocity_isothermal_slow`, $\xi=0$):
+
+| $T$ | $Y_K^{\rm iso,Gibbs}$ | $Y_K^{\rm iso,SL}$ | $Y_K^{\rm iso,SL}/[(Y_K^{\rm iso,Gibbs})^2/2]$ | speed, Gibbs → second law | ratio |
+|---|---|---|---|---|---|
+| 10 MeV | 0.14611 | 0.010749 | 1.0070 | 20.31 → 1.280 m/s | 0.0630 |
+| 1 MeV | 0.014632 | $1.0705\times10^{-4}$ | 1.00007 | 1.305 → 0.00869 m/s | 0.00666 |
+
+The speed ratio follows from the formula with $\eta$, $D_K$ and $\gamma_K$ essentially fixed ($\mu_B(0^+)$ moves by $\sim\delta/\mu_B\sim0.2\%$):
+
+$$
+\frac{u^{\rm SL}(0^-)}{u^{\rm Gibbs}(0^-)}\simeq\frac{Y_K^{\rm iso,SL}}{Y_K^{\rm iso,Gibbs}}
+\sqrt{\frac{(Y_K^{\rm iso,SL})^2+2\eta}{(Y_K^{\rm iso,Gibbs})^2+2\eta}\,\frac{1-Y_K^{\rm iso,Gibbs}}{1-Y_K^{\rm iso,SL}}},
+$$
+
+which gives 0.0628 at 10 MeV ($2\eta=0.114$) against the computed 0.0630. Where $(Y_K^{\rm iso})^2\ll2\eta$ the ratio is $\approx Y_K^{\rm iso,Gibbs}/2$.
+The analytic $Y_K^{\rm iso,SL}$ equals the numerical second-law solver's to $10^{-10}$ (same `_solve_a_0plus_max(..., criterion="affinity")`). Tests: `tests/test_phase_velocity_second_law.py`. Contour-level comparison: [[second-law-contours]].
 
 ## Accuracy of the Taylor ceiling (2026-10-16)
 

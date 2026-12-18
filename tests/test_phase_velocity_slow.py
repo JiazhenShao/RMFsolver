@@ -98,7 +98,9 @@ class SlowFrontTests(unittest.TestCase):
 
     def test_interface_selector_validation(self):
         self.assertTrue(callable(getattr(pv, "solve_front_adiabatic_slow", None)))
-        for options in ({}, dict(a_0plus=0.3, T_0plus=2.0), dict(T_0plus=-1.0)):
+        # Since v4.11.0 omitting both selects the second-law default; "prescribed" still needs one.
+        for options in (dict(interface_closure="prescribed"), dict(a_0plus=0.3, T_0plus=2.0),
+                        dict(T_0plus=-1.0), dict(NM_type="SYM")):
             with self.assertRaises(ValueError):
                 pv.solve_front_adiabatic_slow(10, 3 * N0, 180, **options)
 
@@ -132,19 +134,20 @@ class SlowFrontTests(unittest.TestCase):
                 pv.solve_front_isothermal_slow(10, 3 * N0, 180, a_0plus=.6, **options)
 
     def test_automatic_ceiling_and_continuation(self):
-        automatic = self.solve("isothermal", a_0plus=np.nan, return_continuation=True)
+        automatic = self.solve("isothermal", a_0plus=np.nan, return_continuation=True,
+                               interface_closure="gibbs")
         self.assertEqual(automatic["a_0plus_source"], "maximum")
         explicit = self.solve("isothermal", a_0plus=automatic["a_0plus"],
                               continuation_guess=automatic["continuation_state"])
         self.assertAlmostEqual(explicit["jB"] / automatic["jB"], 1, places=5)
         with self.assertRaises(ValueError):
-            pv.solve_front_isothermal_slow(10, 3 * N0, 180, NM_type="SYM")
+            pv.solve_front_isothermal_slow(10, 3 * N0, 180, NM_type="SYM", interface_closure="gibbs")
         with self.assertRaises(ValueError):
             pv.solve_front_adiabatic_slow(10, 3 * N0, 180, T_0plus=5,
                                          continuation_guess=automatic["continuation_state"])
 
     def test_massive_automatic_ceiling_starts_above_equilibrium_fraction(self):
-        automatic = self.solve("isothermal", 100, a_0plus=np.nan)
+        automatic = self.solve("isothermal", 100, a_0plus=np.nan, interface_closure="gibbs")
         self.check_profile(automatic, "isothermal", 100)
         self.assertGreater(automatic["a_0plus"], automatic["a_inf"])
         self.assertAlmostEqual(automatic["muB_0plus"] +
@@ -231,6 +234,7 @@ class ColdIsothermalSlowTests(unittest.TestCase):
     SPEED = const.c_km * 1e3
 
     def cold(self, nB_ratio, mode, **kwargs):
+        kwargs.setdefault("interface_closure", "gibbs")
         return pv.solve_front_isothermal_slow(0.01, nB_ratio * N0, self.B14,
                                               initial_guess_mode=mode, **kwargs)
 
@@ -273,8 +277,8 @@ class ColdIsothermalSlowTests(unittest.TestCase):
         self.assertAlmostEqual(result["jK"][0] / result["jB"], result["a_0minus"], places=7)
 
     def test_auto_keeps_default_initialization_when_layer_is_resolved(self):
-        default = pv.solve_front_isothermal_slow(10.0, 3.5 * N0, self.B14)
-        auto = pv.solve_front_isothermal_slow(10.0, 3.5 * N0, self.B14, initial_guess_mode="auto")
+        default = pv.solve_front_isothermal_slow(10.0, 3.5 * N0, self.B14, interface_closure="gibbs")
+        auto = pv.solve_front_isothermal_slow(10.0, 3.5 * N0, self.B14, initial_guess_mode="auto", interface_closure="gibbs")
         self.assertTrue(auto["success"], auto.get("message"))
         self.assertEqual(auto["initial_guess_used"], "default")
         # Only the tail condition differs: direct instead of tabulated rate slope.
@@ -310,7 +314,7 @@ class ColdIsothermalSlowTests(unittest.TestCase):
 
     def test_shooting_brackets_flux_next_to_udd_boundary(self):
         # a(0+) = 0.99997: the flux scales as (1-a)^(-1/2), far below an advection-free (1-a)^(-1) centre.
-        result = pv.solve_front_isothermal_slow(29.07, 5.0686 * N0, self.B14, initial_guess_mode="auto")
+        result = pv.solve_front_isothermal_slow(29.07, 5.0686 * N0, self.B14, initial_guess_mode="auto", interface_closure="gibbs")
         self.assertGreater(result["a_0plus"], 0.9999)
         self.check_accepted(result)
         self.assertEqual(result["initial_guess_used"], "shooting")

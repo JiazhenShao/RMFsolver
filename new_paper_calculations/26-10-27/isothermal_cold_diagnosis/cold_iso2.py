@@ -10,8 +10,8 @@ from cold_iso import path_for, direct_derivs, n0, B14, T, c
 
 def run(x, **kw):
     t = time.perf_counter()
-    an = pv.analytic_velocity_isothermal_slow(T, x * n0, B14, xi=-0.85)
-    r = pv.solve_front_isothermal_slow(T, x * n0, B14, jB_guess=an["jB"], **kw)
+    an = pv.analytic_velocity_isothermal_slow(T, x * n0, B14, xi=-0.85, interface_closure="gibbs")
+    r = pv.solve_front_isothermal_slow(T, x * n0, B14, jB_guess=an["jB"], interface_closure="gibbs", **kw)
     u = r['u_0minus'] * c if r["success"] else np.nan
     return r, u, time.perf_counter() - t
 

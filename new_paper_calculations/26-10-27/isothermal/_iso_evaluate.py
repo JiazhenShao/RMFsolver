@@ -41,7 +41,7 @@ def _analytic(x, T):
     record["attempts"] = 1
     try:
         result = pv.analytic_velocity_isothermal_slow(
-            T, x * common.N0_MEV3, common.PHYSICS["B_one_forth"], xi=common.XI)
+            T, x * common.N0_MEV3, common.PHYSICS["B_one_forth"], xi=common.XI, interface_closure="gibbs")
     except (RuntimeError, ValueError, FloatingPointError) as exc:
         return dict(record, message=str(exc)), None
     record["message"] = result.get("message", "")

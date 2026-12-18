@@ -42,7 +42,7 @@ def evaluate(task):
     start = time.perf_counter()
     signal.signal(signal.SIGALRM, alarm)
     signal.setitimer(signal.ITIMER_REAL, 120)
-    options = dict(initial_guess_mode='auto', return_profile=True,
+    options = dict(initial_guess_mode='auto', return_profile=True, interface_closure='gibbs',
                    return_continuation=True, **task.get('options', {}))
     temperature, density = task['T'], task['density']
     bag, n0 = 189.1565957288247, .16 * constants.MeV_fm**3
@@ -52,7 +52,7 @@ def evaluate(task):
             if task.get('continuation_from'):
                 source = task['continuation_from']
                 prior = pv.solve_front_isothermal_slow(source[0], source[1]*n0, bag,
-                    initial_guess_mode='auto', return_continuation=True)
+                    initial_guess_mode='auto', return_continuation=True, interface_closure="gibbs")
                 if not prior['success']:
                     raise RuntimeError('Audit continuation source failed: '+prior['message'])
                 options['continuation_guess'] = prior['continuation_state']
