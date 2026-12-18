@@ -1380,3 +1380,6 @@ Added `interface_closure="second_law"` to `solve_front_isothermal_slow` and `sol
 - Adiabatic: new edges with a neutron-matter-stable band on 29 of 30 rays; 623 accepted; median 0.081 of the published contour; the edges reproduce the 2026-12-15 grid exactly.
 - Fixed `_validated_pnm_state_from_nB`, which could return an off-branch root that two seeds agreed on; it now takes the lowest-free-energy agreed branch. No saved mesh state changed.
 New page [[second-law-contours]]; notebook `26-12-16.ipynb`.
+
+## [2026-12-18] run | Second-law contour failures recovered; adiabatic speeds above 1000 m/s verified tight
+Cancelled the deadlocked jshaopc run `20261216-170852-dh1j` and pushed `codex/slow-front-bvp`. An adaptive $a(0^+)$ continuation ladder from the ray neighbour (`n_mesh=1000`, `max_nodes=400000`) recovered all 5 adiabatic failures (6777–25394 m/s) and 3 of 7 low-$T$ isothermal ones. The 4 left ($f=0.9999$, $T\le0.017$ MeV) need more than 400k collocation nodes, and shooting misses its self-check. All 48 adiabatic points above 1000 m/s re-solve at `tol_bvp` $10^{-6}$–$10^{-8}$ (one at $10^{-5}$) with speed changes $\le4.1\times10^{-8}$. The adiabatic figure has its 5000 m/s contour back. See [[second-law-contours]].

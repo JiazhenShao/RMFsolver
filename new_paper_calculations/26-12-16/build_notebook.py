@@ -78,16 +78,16 @@ The star is the Fig. 5 upstream state, $3.5n_0$ and 10 MeV."""
 
 ADB_CONTOUR = r"""# Tunable plotting parameters
 # Text at the 10 pt manuscript body size (21.07 pt at 7.2 in), contour labels 17 pt (user, 2026-11-06).
-# 5000 m/s is left out: it lies at f ~ 0.99, where the f = 0.997 failures break it into fragments.
-VELOCITY_CONTOUR_LEVELS_M_S = (1.0, 10.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0)
+# 5000 m/s restored (2026-12-18): the five f >= 0.99 failures were recovered by an a(0+) continuation ladder.
+VELOCITY_CONTOUR_LEVELS_M_S = (1.0, 10.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0)
 VELOCITY_CONTOUR_COLORS = ('#6a2c91', '#3d3d9e', '#192b84', '#0063b8', '#007155', '#7d841e', '#c86100',
-                           '#b31a40')
+                           '#b31a40', '#631b3d')
 CONTOUR_LINE_STYLE = "-"
 CONTOUR_LINE_WIDTH = 1.8
 CONTOUR_ZORDER = 3
 RADIAL_UPSAMPLE = 8                      # display-only PCHIP refinement along rays in -ln(1-f)
 CONTOUR_LABEL_TEMPERATURES_MEV = {1.0: 6.0, 10.0: 12.0, 50.0: 25.0, 100.0: 35.0, 200.0: 45.0, 500.0: 55.0,
-                                  1000.0: 62.0, 2000.0: 70.0, 5000.0: 78.0}
+                                  1000.0: 62.0, 2000.0: 70.0, 5000.0: 20.0}
 CONTOUR_LABEL_FONT_SIZE = 17
 CONTOUR_LABEL_BOX_PAD = 0.08
 NO_FRONT_REGION_COLOR = "#dceaf3"

@@ -1,7 +1,7 @@
 ---
 summary: The 2026-12-16 numerical contours with second-law interface closures. Isothermal speeds fall to a median 0.22 (high T) and 0.094 (low T) of the g-matching contour, on unchanged edges. Adiabatic speeds fall to about 0.1 of the T(0+)=0.1 MeV contour, between new edges that add a neutron-matter-stable band.
 status: current
-updated: 2026-12-17
+updated: 2026-12-18
 tags: [methods, contour, closure, entropy, isothermal, adiabatic, second-law]
 ---
 
@@ -20,9 +20,9 @@ The defaults (`"gibbs"`, `"prescribed"`) reproduce every legacy payload. Every s
 ## Isothermal
 
 - **Edges unchanged.** The affinity and Gibbs residuals coincide at $a\to0$ and $a\to1$. Recomputed edges match 26-10-27 to $1.5\times10^{-11}$ on the polar rays and $6\times10^{-13}$ on the rows, so the 26-10-27 meshes are reused as they are.
-- **Coverage.** High $T$: 2291 of 2291 points accepted (the $g$-matching run left 9 unresolved). Low $T$: 1393 of 1400 accepted. The 7 failures are outermost points at $T\le0.03$ MeV and $f\ge0.99$.
+- **Coverage.** High $T$: 2291 of 2291 points accepted (the $g$-matching run left 9 unresolved). Low $T$: 1396 of 1400 accepted after the 2026-12-18 recovery (below). The 4 left are $f=0.9999$ at $T(0^-)=0.010$–$0.017$ MeV, rows 0–3. All speeds there are above $2\times10^6$ m/s, beyond the top drawn level ($10^6$), so no contour changes.
 - **Speeds.** Over common accepted points, new/old has median 0.221 (10–90%: 0.070–0.386, maximum 0.475) at high $T$. At low $T$ the median is 0.094 (10–90%: 0.0023–0.25, minimum $1.7\times10^{-4}$). The cut is deepest next to the inner edge at low $T$, where $a(0^+)\to0$ and the affinity root sits far below the Gibbs one.
-- **Checks.** Every accepted point has $|\Delta J_S/j_B|\le1.3\times10^{-8}$. Points read off four drawn contours solve directly to within 0.16% of their level. Tight tolerances change speeds by $\le6\times10^{-9}$ at 9 of 10 spot points; the extreme corner $(5.293n_0, 0.01\,\mathrm{MeV})$ did not converge at the tight setting.
+- **Checks.** Every accepted point has $|\Delta J_S/j_B|\le1.9\times10^{-8}$ (the recovered $(0,33)$ sets the maximum). Points read off four drawn contours solve directly to within 0.16% of their level. Tight tolerances change speeds by $\le6\times10^{-9}$ at 9 of 10 spot points; the extreme corner $(5.293n_0, 0.01\,\mathrm{MeV})$ did not converge at the tight setting.
 
 ## Adiabatic
 
@@ -33,13 +33,25 @@ The defaults (`"gibbs"`, `"prescribed"`) reproduce every legacy payload. Every s
   - The outer edge is $udd$ matter on the adiabat reaching $J_S=s/n_B(0^-)$. It sits at $5.298n_0$ on the axis and crosses the 125 MeV panel top near $3.3n_0$.
   - The neutron-matter-stable band between blue and inner is present on 29 of 30 rays.
   - The edges reproduce all 4641 outcomes of the 2026-12-15 grid (802 no endpoint, 224 NM stable, 2752 front, 863 direct).
-- **Coverage.** 623 accepted and 62 outside the panel. One point is unresolved and four are `worker_died`, all at $f\ge0.99$ on rays 0–4, at $5.23$–$5.29n_0$ and $T\le25$ MeV.
-- **Speeds.** From 0.32 m/s to $1.1\times10^4$ m/s, with $T(0^+)$ of 4.6–60.7 MeV and $a(0^+)$ of 0.0027–0.996. Against the published $T(0^+)=0.1$ MeV contour, interpolated at the 439 new points inside its domain, new/old has median 0.081 (10–90%: 0.012–0.17, maximum 0.20). The example $3.5n_0$, 10 MeV gives 31.07 m/s.
+- **Coverage.** All 628 panel points accepted, 62 outside the panel. The five $f\ge0.99$ failures on rays 0–4 were recovered on 2026-12-18 (below).
+- **Speeds.** From 0.32 m/s to $2.5\times10^4$ m/s, with $T(0^+)$ of 4.2–60.7 MeV and $a(0^+)$ of 0.0027–0.998. Against the published $T(0^+)=0.1$ MeV contour, interpolated at the 439 new points inside its domain, new/old has median 0.081 (10–90%: 0.012–0.17, maximum 0.20). The example $3.5n_0$, 10 MeV gives 31.07 m/s.
 - **Checks.**
   - Every accepted point has $|\Delta J_S/j_B|\le7.5\times10^{-10}$, and $J_S$ is nondecreasing along all 623 saved profiles.
-  - Re-solving rays 6 and 8 outward with continuation at `tol_bvp=1e-5` reproduces speeds to $1.3\times10^{-8}$ up to 1041 m/s ($a(0^+)=0.958$).
-  - Past $a(0^+)\approx0.92$–$0.98$ the tight solve fails, so the fastest points (about 700–$1.1\times10^4$ m/s) are verified at production tolerance only.
-- The figure omits the 5000 m/s contour: it lies at $f\approx0.99$, where the failures break it into fragments.
+  - All 48 points above 1000 m/s are verified at tight tolerance (2026-12-18). Each is re-solved from its own solution at `tol_bvp` $10^{-5}\to10^{-8}$, then on a 4000-node starting mesh. Speeds move by at most $4.1\times10^{-8}$. `tol_bvp` reached: $10^{-8}$ at 20 points, $10^{-7}$ at 20, $10^{-6}$ at 7, and $10^{-5}$ at $(1,22)$, 15584 m/s. Past that, the direct physical validation fails on its $10^{-7}$ residual bound even with `path_rtol` $10^{-8}$.
+  - ⚠ The earlier "tight solve fails past $a(0^+)\approx0.92$–$0.98$" came from continuing *outward along a ray* at tight tolerance. Seeding the tight solve from the point's own production solution works at every point.
+- The 5000 m/s contour is back in the figure (2026-12-18). It is one segment from $T=0$ to about 35 MeV and ends where the $f=0.997$ speeds fall below 5000 m/s, the same mesh limit that ends 2000 m/s near 85 MeV.
+
+## Recovery of the failures (2026-12-18)
+
+Scripts `adiabatic/recover_and_verify.py` and `isothermal/lowT/recover_failures.py` ran on jshaopc, with one process per ray or row and a checkpoint after each point. `merge_recovery.py` folds them into the payloads.
+- **Adiabatic, 5 of 5 recovered.**
+  - Method: continuation from the accepted ray neighbour, then an adaptive prescribed-$a(0^+)$ ladder uniform in $\log(1-a)$ (16 initial steps, a failed step halves the step) on `n_mesh=1000`, `max_nodes=400000`. Each step and the final solve also walk the `path_rtol` ladder.
+  - Results: $(0,21)$ 7990, $(0,22)$ 25394, $(1,22)$ 15584, $(3,22)$ 8455, $(4,22)$ 6777 m/s.
+  - The old fixed 8-step ladder failed at $(0,21)$. $(0,22)$ also needed `path_rtol` $2\times10^{-7}$ ("EOS/diffusion table did not converge" above $a\approx0.9981$).
+- **Isothermal, 3 of 7 recovered**: $(0,33)$ $4.473\times10^6$, $(1,33)$ $3.854\times10^6$, $(6,34)$ $2.367\times10^6$ m/s, by the same ladder with prescribed $a(0^+)$.
+  - ⚠ **Node wall.** At $T(0^-)\le0.017$ MeV collocation needs about $4\times$ the nodes for each 7% drop in $1-a(0^+)$: 93k nodes at 0.99814, 394k at 0.99828. It passes `max_nodes=400000` near $a(0^+)=0.9983$, below the $f=0.9999$ target of 0.99864. Ladder steps must keep the adapted mesh (`initial_guess_mode="auto"`). `"default"` interpolates onto 1000 nodes and fails at once.
+  - The backward-shooting fallback at `path_rtol` $2\times10^{-7}$–$10^{-8}$ gives speeds consistent to about $10^{-5}$ for the 4 left: $(0,34)$ $5.79\times10^6$, $(1,34)$ $4.99\times10^6$, $(2,34)$ $4.30\times10^6$, $(3,34)$ $3.70\times10^6$ m/s. None passes the $10^{-6}$ shot-flux self-check or the monotone-path check, so they stay unresolved.
+- ⚠ **An address-space cap breaks SuperLU.** `RLIMIT_AS` = 3.5 GB per process made `splu` fail ("malloc fails for local dworkptr") at the outermost points on rays 0 and 4. Without the cap, peak RSS was about 2 GB.
 
 ## Traps
 
@@ -53,4 +65,5 @@ The defaults (`"gibbs"`, `"prescribed"`) reproduce every legacy payload. Every s
 - `new_paper_calculations/26-12-16/isothermal/`: copy of the 26-10-27 pipeline with `NUMERICAL["interface_closure"]="second_law"`. Payloads are `{highT,lowT}/isothermal-*-numerical.npy`; the old caches are kept as `*-26-10-27.*`.
 - `new_paper_calculations/26-12-16/adiabatic/run_adiabatic_second_law.py`, giving `adiabatic-second-law.npy`, `profiles/` and `rays/`.
 - `26-12-16.ipynb` (root) with helpers in `new_paper_calculations/26-12-16/second_law_plot.py`, written by `build_notebook.py`. Figures go to `local_analysis_results/26-12-16/`.
+- Recovery: `adiabatic/recover_and_verify.py` (`recovery/`, `recovery-rays-0-4/`), `isothermal/lowT/recover_failures.py` (`recovery*/`), `merge_recovery.py`. Payload fields: `tight_verification` (adiabatic), `repairs` (isothermal).
 - Tests: `tests/test_phase_velocity_second_law.py`.
