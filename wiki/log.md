@@ -1404,3 +1404,7 @@ Pages: [[second-law-manuscript-figures]], [[second-law-contours]].
 - In the quadratic model the interface is closed form: $J_S(0^+)/j_B=\sqrt2\pi(Y^2-y_K)/\sqrt{Y^2-y_K^2}$ with $Y=Y_K^{\rm adb}$, so a cold upstream gives $y_K(0^+)=Y^2$.
 - On the 690 numerical second-law points (Mac, 4 processes, 33 min; jshaopc unreachable): closed-form/numerical at $\xi=0$ has median 1.35 (10–90% 1.20–1.74); semi-analytic/numerical 0.993; $\xi_{\rm eff}\approx0$ except next to the $udd$ edge. 127 numerical fronts lie beyond the closed-form model's edges.
 Notebook `26-12-19.ipynb`. Pages: [[adiabatic-second-law-analytic-speed]], [[analytic-slow-front-solvers]], [[second-law-contours]].
+
+## [2026-12-19] figures | Fig. 9 redrawn: closed-form adiabatic analytic versus numerical, second law
+New cell `second-law-adiabatic-compare` in `All_Plots_new.ipynb`, a copy of the Gibbs Fig. 9 cell, writes `Contour-diff-meth-0.1(-band).pdf`. Before the swap, the committed Gibbs cell reproduced both committed PDFs pixel-exactly. The dashed curves are the v4.12.0 closed form at $\xi=0$ (563 of 690 fronts) and are left as holes outside the model's edges ($5.06n_0$ at $T=0$). Dashed 2000 and 5000 m/s are absent, 1000 m/s is a stub below 7.5 MeV, and 500 m/s ends at 84 MeV. The levels, axis, region and label positions are those of the second-law Fig. 7, and the legend reads "Numerical"/"Analytical".
+Pages: [[second-law-manuscript-figures]].

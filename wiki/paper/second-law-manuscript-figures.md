@@ -1,5 +1,5 @@
 ---
-summary: Since 2026-12-19 the manuscript contour PDFs (isothermal numerical linear/log T, Fig. 7 adiabatic, Fig. 8 isothermal analytic vs numerical) are second-law figures drawn by copies of the Gibbs cells in All_Plots_new.ipynb with only the data, the 26-12-16 contour levels, a 170 MeV adiabatic axis and a few label positions changed; Fig. 9 still waits for the v4.12.0 adiabatic analytic payload.
+summary: Since 2026-12-19 all manuscript contour PDFs (isothermal numerical linear/log T, Fig. 7 adiabatic, Fig. 8 isothermal and Fig. 9 adiabatic analytic vs numerical) are second-law figures drawn by copies of the Gibbs cells in All_Plots_new.ipynb with only the data, the 26-12-16 contour levels, a 170 MeV adiabatic axis and a few label positions changed; in Fig. 9 the closed-form dashed curves stop at the model's own edges (no 2000 or 5000 m/s, 1000 only a stub).
 status: current
 updated: 2026-12-19
 tags: [paper, figures, contour, second-law, isothermal, adiabatic]
@@ -18,7 +18,7 @@ The Gibbs cells still exist, but now write their manuscript PDFs to `gibbs-backu
 | `Numerical-contour.pdf` (Fig. 7) | `a1d69a14` | `second-law-adiabatic-contour` |
 | `isothermal-analytic-numerical-logT.pdf` (Fig. 8) | `32bca296` | `second-law-isothermal-compare-logT` |
 | `isothermal-analytic-numerical-linear.pdf` (Fig. 8) | `6c71188a` | `second-law-isothermal-compare-linear` |
-| `Contour-diff-meth-0.1(-band).pdf` (Fig. 9) | `t0plus0p1-three-method` | pending |
+| `Contour-diff-meth-0.1(-band).pdf` (Fig. 9) | `t0plus0p1-three-method` | `second-law-adiabatic-compare` |
 
 ## What differs from the Gibbs figures (owner, 2026-12-19)
 
@@ -37,7 +37,7 @@ The Gibbs cells still exist, but now write their manuscript PDFs to `gibbs-backu
 
 ## Checks
 
-- **Gibbs cells reproduce the old figures.** Rerun on the old data, the six Gibbs cells reproduce five backup PDFs with zero differing pixels. The sixth, Fig. 9, differs from git HEAD only by the owner's 2026-12-03 edits (no saturation line, no $\xi$ in the legend).
+- **Gibbs cells reproduce the old figures.** Rerun on the old data, the six Gibbs cells reproduce five backup PDFs with zero differing pixels. The sixth, Fig. 9: its committed cell reproduces both committed Fig. 9 PDFs with zero differing pixels; the working-tree cell differs only by the owner's 2026-12-03 edits (no saturation line, no $\xi$ in the legend).
 - **Side-by-side PNGs.** Old beside new for every figure: `local_analysis_results/26-12-19/second-law-figures/side-by-side/`.
 - **No label collisions.** The label boxes were checked automatically for overlaps and frame crossings, then by eye.
 
@@ -46,6 +46,14 @@ The Gibbs cells still exist, but now write their manuscript PDFs to `gibbs-backu
 - ⚠ **Stale source hashes.** `highT/boundary-curves.npz` and the $\xi$ caches carry a hash of `phase_velocity.py` from before v4.10. `build_boundary_curves.load` and `_iso_xi.retune` therefore refuse them. The cells read the curves directly and call `retune(..., check_source=False)`. The curves depend only on the static EoS and equal the 2026-10-27 ones to $10^{-9}$.
 - ⚠ **Fingerprint mismatch.** The analytic high-$T$ payload has a different mesh fingerprint from the numerical one. The ray edges were rebuilt on another machine, but the points agree to $2\times10^{-10}$ in $x$ and $3.5\times10^{-8}$ MeV in $T$, so the loader compares points instead.
 
-## Fig. 9 (pending)
+## Fig. 9: closed-form analytic versus numerical (2026-12-19)
 
-Fig. 9 waits for the v4.12.0 payloads in `new_paper_calculations/26-12-19/adiabatic/` to be committed, together with a choice between the closed-form `adiabatic-second-law-analytic.npy` (563 of 690 points are fronts) and the full-EoS `adiabatic-second-law-semi.npy` (690 of 690). See [[adiabatic-second-law-analytic-speed]].
+- **Dashed data.** The dashed curves are the v4.12.0 closed-form speed at $\xi=0$, `new_paper_calculations/26-12-19/adiabatic/adiabatic-second-law-analytic.npy` (owner's choice over the full-EoS `-semi` payload). It is evaluated on the 690 numerical mesh points and drawn with the same polar pipeline as the solid curves.
+- **Where the model has no front.** The closed-form model has a front at 563 of the 690 points. Its own direct-$udd$ edge lies at $5.06n_0$ at $T=0$ and 154.9 MeV at $n_0$, inside the numerical edge ($5.30n_0$, 160.1 MeV). Its points beyond that edge (120) and 7 neutron-matter-stable points stay holes, and nothing is extrapolated.
+- **How it looks.**
+  - Dashed 10, 50, 100 and 200 m/s cross the whole panel, at lower density than the solid curves (the closed form is faster).
+  - Dashed 500 m/s runs only from $T=0$ to 84 MeV ($x$ 4.12–4.81).
+  - Dashed 1000 m/s is a stub at $4.97n_0$, $T\le7.5$ MeV.
+  - There is no dashed 2000 or 5000 m/s: the closed-form maximum on the mesh is 1108 m/s.
+  - Dashed 1 m/s breaks between 71 and 81 MeV, where the model's neutron-matter-stable points sit.
+- **Labels.** As in the second-law Fig. 7 cell. Against the old Fig. 9, 1000 m/s moved from 75 to 100 MeV, 2000 from 100 to 84, 5000 from 95 to 30, and the "Direct conversion" text from $(4.35n_0, 112.2)$ to $(4.44n_0, 132)$ MeV. The comparison bands stay off, as before.
