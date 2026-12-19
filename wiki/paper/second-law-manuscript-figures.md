@@ -1,5 +1,5 @@
 ---
-summary: Since 2026-12-19 all manuscript contour PDFs (isothermal numerical linear/log T, Fig. 7 adiabatic, Fig. 8 isothermal and Fig. 9 adiabatic analytic vs numerical) are second-law figures drawn by copies of the Gibbs cells in All_Plots_new.ipynb with only the data, the 26-12-16 contour levels, a 170 MeV adiabatic axis and a few label positions changed; in Fig. 9 the closed-form dashed curves stop at the model's own edges (no 2000 or 5000 m/s, 1000 only a stub).
+summary: Both sets of manuscript contour PDFs are kept side by side (owner, 2026-12-19) — the Gibbs/T(0+) figures under their original names and the second-law figures under *-second-law.pdf names, drawn by copies of the Gibbs cells in All_Plots_new.ipynb with only the data, the 26-12-16 contour levels, a 170 MeV adiabatic axis and a few label positions changed; Main.tex picks the set; in the second-law Fig. 9 the closed-form dashed curves stop at the model's own edges (no 2000 or 5000 m/s, 1000 only a stub).
 status: current
 updated: 2026-12-19
 tags: [paper, figures, contour, second-law, isothermal, adiabatic]
@@ -7,18 +7,24 @@ tags: [paper, figures, contour, second-law, isothermal, adiabatic]
 
 # Second-law manuscript contour figures (2026-12-19)
 
-The manuscript contour PDFs under `Latex_writting/Hydrodynamical combustion/Plots/` now show the second-law contours of [[second-law-contours]].
-They come from the `second-law-*` cells at the end of `All_Plots_new.ipynb`. Each figure cell is a copy of its Gibbs-closure cell with the data swapped, in the style of [[manuscript-figure-standard]].
-The Gibbs cells still exist, but now write their manuscript PDFs to `gibbs-backup-2026-12-19/`. The pre-change PDFs are saved there too.
+Both sets of manuscript contour PDFs are kept in `Latex_writting/Hydrodynamical combustion/Plots/` (owner, 2026-12-19, after a collaborator offered either keeping the Gibbs/$T(0^+)$ figures with added entropy-flux sentences or switching fully to the second law).
+The Gibbs cells of `All_Plots_new.ipynb` write the original file names; the `second-law-*` cells at the end of the notebook write the same names with `-second-law` appended, for both the manuscript PDF and the copies in `local_analysis_results/All_Plots_new/`.
+Each second-law cell is a copy of its Gibbs-closure cell with the data swapped, in the style of [[manuscript-figure-standard]], and shows the contours of [[second-law-contours]].
+`Main.tex` chooses which set it includes; the agents do not edit it.
 
-| PDF | Gibbs cell | second-law cell |
-|---|---|---|
-| `isothermal-numerical-contour.pdf` | `bfa6f5cf` | `second-law-isothermal-linear` |
-| `isothermal-numerical-contour-logT.pdf` | `0c19e2fb` | `second-law-isothermal-logT` |
-| `Numerical-contour.pdf` (Fig. 7) | `a1d69a14` | `second-law-adiabatic-contour` |
-| `isothermal-analytic-numerical-logT.pdf` (Fig. 8) | `32bca296` | `second-law-isothermal-compare-logT` |
-| `isothermal-analytic-numerical-linear.pdf` (Fig. 8) | `6c71188a` | `second-law-isothermal-compare-linear` |
-| `Contour-diff-meth-0.1(-band).pdf` (Fig. 9) | `t0plus0p1-three-method` | `second-law-adiabatic-compare` |
+| Gibbs PDF (original name) | second-law PDF | Gibbs cell | second-law cell |
+|---|---|---|---|
+| `isothermal-numerical-contour.pdf` | `isothermal-numerical-contour-second-law.pdf` | `bfa6f5cf` | `second-law-isothermal-linear` |
+| `isothermal-numerical-contour-logT.pdf` | `isothermal-numerical-contour-logT-second-law.pdf` | `0c19e2fb` | `second-law-isothermal-logT` |
+| `Numerical-contour.pdf` (Fig. 7) | `Numerical-contour-second-law.pdf` | `a1d69a14` | `second-law-adiabatic-contour` |
+| `isothermal-analytic-numerical-logT.pdf` (Fig. 8) | `isothermal-analytic-numerical-logT-second-law.pdf` | `32bca296` | `second-law-isothermal-compare-logT` |
+| `isothermal-analytic-numerical-linear.pdf` (Fig. 8) | `isothermal-analytic-numerical-linear-second-law.pdf` | `6c71188a` | `second-law-isothermal-compare-linear` |
+| `Contour-diff-meth-0.1(-band).pdf` (Fig. 9) | `Contour-diff-meth-0.1(-band)-second-law.pdf` | `t0plus0p1-three-method` | `second-law-adiabatic-compare` |
+
+The local copies follow the same rule: `T0plus0p1-nonrelativistic-contour`, `isothermal-numerical-contour(-logT)`, `isothermal-analytic-numerical-{linear,logT}` and `T0plus0p1-three-method-comparison` (`.pdf`/`.png`) are Gibbs, and their `-second-law` twins are second law.
+
+- ⚠ **Gibbs Fig. 9 is the 2026-12-03 version.** The Gibbs `Contour-diff-meth-0.1(-band).pdf` and `T0plus0p1-three-method-comparison.{pdf,png}` are the owner's uncommitted 2026-12-03 files (no $y_K(0^+)=1$ saturation line, legend "Analytical, $T(0^+)=0$" without $\xi$), not the 2026-11-29 commit `5b25d16d`, which still has both. They were overwritten once on 2026-12-19 and recovered byte-exactly from Orca checkpoint commit `bd5adc1e`; the working-tree Gibbs cell (`ANALYTICAL_SATURATION_SHOW = False`) draws this version.
+- The temporary `gibbs-backup-2026-12-19/` folder and a stray `adiabatic-numerical-contour.pdf` (a byte copy of the second-law Fig. 7, included nowhere) were removed.
 
 ## What differs from the Gibbs figures (owner, 2026-12-19)
 
@@ -37,7 +43,7 @@ The Gibbs cells still exist, but now write their manuscript PDFs to `gibbs-backu
 
 ## Checks
 
-- **Gibbs cells reproduce the old figures.** Rerun on the old data, the six Gibbs cells reproduce five backup PDFs with zero differing pixels. The sixth, Fig. 9: its committed cell reproduces both committed Fig. 9 PDFs with zero differing pixels; the working-tree cell differs only by the owner's 2026-12-03 edits (no saturation line, no $\xi$ in the legend).
+- **Gibbs cells reproduce the old figures.** Rerun on the old data, the six Gibbs cells reproduce the five Gibbs PDFs with zero differing pixels. The sixth, Fig. 9: its committed cell reproduces both committed Fig. 9 PDFs with zero differing pixels; the working-tree cell differs only by the owner's 2026-12-03 edits (no saturation line, no $\xi$ in the legend).
 - **Side-by-side PNGs.** Old beside new for every figure: `local_analysis_results/26-12-19/second-law-figures/side-by-side/`.
 - **No label collisions.** The label boxes were checked automatically for overlaps and frame crossings, then by eye.
 
