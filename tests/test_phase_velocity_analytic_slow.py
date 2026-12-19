@@ -60,7 +60,7 @@ def solve(name, temp=5.0, xi=-0.5, path_rtol=1e-6):
     function = getattr(pv, name)
     if name == NAMES[0]:
         return function(10.0, 3 * N0, 180.0, a_0plus=0.6, xi=xi)
-    options = dict(T_0plus=temp, xi=xi)
+    options = dict(T_0plus=temp, xi=xi, interface_closure="prescribed")
     if name == NAMES[2]:
         options["path_rtol"] = path_rtol
     return function(10.0, 3 * N0, 180.0, **options)
@@ -97,7 +97,7 @@ class AnalyticSlowTests(unittest.TestCase):
             self.assertEqual(signature.parameters["xi"].default, 0.0)
             self.assertEqual(signature.parameters["ms"].default, 0.0)
             self.assertEqual(signature.parameters["NM_type"].default, "PNM")
-            options = {} if name == NAMES[0] else {"T_0plus": 5.0}
+            options = {} if name == NAMES[0] else {"T_0plus": 5.0, "interface_closure": "prescribed"}
             for invalid in ({"ms": 100}, {"NM_type": "SYM"}, {"xi": np.nan}):
                 with self.subTest(name=name, invalid=invalid), self.assertRaises(ValueError):
                     function(10, 3 * N0, 180, **options, **invalid)
@@ -200,7 +200,7 @@ class AnalyticSlowTests(unittest.TestCase):
         bag = 189.1565957288247
         for index, (temp, density, muB, T_inf, A, speed) in enumerate(cases):
             with self.subTest(index=index):
-                result = self.api(NAMES[1])(temp, density*N0, bag, T_0plus=0, xi=-0.85)
+                result = self.api(NAMES[1])(temp, density*N0, bag, T_0plus=0, xi=-0.85, interface_closure="prescribed")
                 self.assertTrue(result["success"], result["message"])
                 np.testing.assert_allclose([result["muB_inf"], result["T_inf"], result["A_adb"]],
                                            [muB, T_inf, A], rtol=1e-6)
@@ -210,7 +210,7 @@ class AnalyticSlowTests(unittest.TestCase):
                                  rounded_rows[index])
                 self.assert_quadratic_endpoint_diagnostics(result, bag)
                 if index < 3:
-                    semi = self.api(NAMES[2])(temp, density*N0, bag, T_0plus=0, xi=-0.85)
+                    semi = self.api(NAMES[2])(temp, density*N0, bag, T_0plus=0, xi=-0.85, interface_closure="prescribed")
                     self.assertTrue(semi["success"], semi["message"])
                     np.testing.assert_allclose(result["A_adb"], semi["a_0plus"], rtol=0.01)
 
@@ -253,7 +253,7 @@ class AnalyticSlowTests(unittest.TestCase):
             pressure = C/(108*np.pi**2) - bag**4
             upstream = {"P_0minus": pressure, "h_0minus": H*density}
             with patch.object(pv, "_isothermal_upstream_nuclear_state", return_value=upstream):
-                result = self.api(NAMES[1])(0, density, bag, T_0plus=0)
+                result = self.api(NAMES[1])(0, density, bag, T_0plus=0, interface_closure="prescribed")
             self.assertTrue(result["success"], result["message"])
             muB_old = np.cbrt(C/H)
             A_old = 1.5*np.sqrt((H-muB_old)/muB_old)
@@ -271,7 +271,7 @@ class AnalyticSlowTests(unittest.TestCase):
             with self.subTest(H=H):
                 upstream = {"P_0minus": pressure, "h_0minus": H*density}
                 with patch.object(pv, "_isothermal_upstream_nuclear_state", return_value=upstream):
-                    result = self.api(NAMES[1])(0, density, bag, T_0plus=0)
+                    result = self.api(NAMES[1])(0, density, bag, T_0plus=0, interface_closure="prescribed")
                 self.assertFalse(result["success"])
                 self.assertFalse(result["front_exists"])
                 self.assertEqual(result["status"], "no_adiabatic_equilibrium")
@@ -316,7 +316,7 @@ class AnalyticSlowTests(unittest.TestCase):
     def test_failure_metadata_and_no_moving_endpoint_calls(self):
         for name in NAMES:
             function = self.api(name)
-            options = {"a_0plus": 0.6} if name == NAMES[0] else {"T_0plus": 5.0}
+            options = {"a_0plus": 0.6} if name == NAMES[0] else {"T_0plus": 5.0, "interface_closure": "prescribed"}
             with patch.object(pv, "_solve_analytic_inf_endpoint_for_u_0minus", side_effect=AssertionError), \
                  patch.object(pv, "solve_bvp", side_effect=AssertionError):
                 result = function(10, 3*N0, 180, **options)
@@ -330,9 +330,9 @@ class AnalyticSlowTests(unittest.TestCase):
         stable = self.api(NAMES[0])(20, N0, 180, interface_closure="gibbs")
         self.assertEqual(stable["status"], "stable_neutron_matter")
         self.assertEqual(stable["u_0minus"], 0)
-        unavailable = self.api(NAMES[1])(10, N0, 180, T_0plus=0)
+        unavailable = self.api(NAMES[1])(10, N0, 180, T_0plus=0, interface_closure="prescribed")
         self.assertFalse(unavailable["success"])
-        too_hot = self.api(NAMES[2])(10, 3*N0, 180, T_0plus=100)
+        too_hot = self.api(NAMES[2])(10, 3*N0, 180, T_0plus=100, interface_closure="prescribed")
         self.assertFalse(too_hot["success"])
 
     def test_quadratic_warm_interface_survives_ceiling_above_one(self):
@@ -340,30 +340,30 @@ class AnalyticSlowTests(unittest.TestCase):
         upstream = pv._isothermal_upstream_nuclear_state(10, 10*N0, pv.para.paraQMCRMF3, "PNM")
         H = upstream["h_0minus"]/(10*N0)
         _, T_inf, _ = independent_quadratic_endpoint(upstream["P_0minus"], H, 180)
-        warm = function(10, 10*N0, 180, T_0plus=0.95*T_inf)
+        warm = function(10, 10*N0, 180, T_0plus=0.95*T_inf, interface_closure="prescribed")
         self.assertTrue(warm["success"], warm["message"])
         self.assertGreater(warm["A_adb"], 1)
         self.assertLess(warm["a_0plus"], 1)
-        cold = function(10, 10*N0, 180, T_0plus=0)
+        cold = function(10, 10*N0, 180, T_0plus=0, interface_closure="prescribed")
         self.assertFalse(cold["success"])
 
     def test_quadratic_hot_limit_avoids_subtractive_cancellation(self):
         function = self.api(NAMES[1])
         normal = self.result(NAMES[1])
         T_inf = normal["T_inf"]
-        almost_hot = function(10, 3*N0, 180, T_0plus=T_inf*(1-1e-12))
+        almost_hot = function(10, 3*N0, 180, T_0plus=T_inf*(1-1e-12), interface_closure="prescribed")
         self.assertTrue(almost_hot["success"], almost_hot["message"])
         muB, a = almost_hot["muB_inf"], almost_hot["a_0plus"]
         leading_small_a = (leading_diffusion(muB, T_inf) * weak_gamma(muB)
                            * 81*np.pi**2*T_inf**2/muB**2 * a*a/2)
         np.testing.assert_allclose(almost_hot["I2"], leading_small_a, rtol=1e-10)
-        tiny_positive = function(10, 3*N0, 180, T_0plus=T_inf*1e-100)
+        tiny_positive = function(10, 3*N0, 180, T_0plus=T_inf*1e-100, interface_closure="prescribed")
         self.assertTrue(tiny_positive["success"], tiny_positive["message"])
         np.testing.assert_allclose(tiny_positive["I2"], self.result(NAMES[1], temp=0)["I2"], rtol=1e-14)
 
     def test_exact_cold_upstream_and_rounded_adiabatic_scaling(self):
         for name in NAMES[1:]:
-            result = self.api(name)(0, 3*N0, 180, T_0plus=0, xi=-0.5)
+            result = self.api(name)(0, 3*N0, 180, T_0plus=0, xi=-0.5, interface_closure="prescribed")
             self.assertTrue(result["success"], result["message"])
             self.assertEqual(result["T_0minus"], 0)
             self.assertEqual(result["T_0plus"], 0)

@@ -1,7 +1,7 @@
 ---
 summary: The 2026-12-16 numerical contours with second-law interface closures (the solver default since v4.11.0). Isothermal speeds fall to a median 0.22 (high T) and 0.094 (low T) of the g-matching contour, on unchanged edges; the second-law analytic speed (xi=0) tracks them as well as the Gibbs analytic tracked the Gibbs numerics. Adiabatic speeds fall to about 0.1 of the T(0+)=0.1 MeV contour, between new edges that add a neutron-matter-stable band; the adiabatic panel now reaches 170 MeV, where the direct-udd edge meets the 1 n0 axis at 160.11 MeV (a model statement: nucleons-only hadronic side).
 status: current
-updated: 2026-12-18
+updated: 2026-12-19
 tags: [methods, contour, closure, entropy, isothermal, adiabatic, second-law]
 ---
 
@@ -42,6 +42,8 @@ Analytic/numerical speed ratio at $\xi=0$, over common accepted points:
 
 So the closed-form estimate is as good under the second law as it was under Gibbs. It is about 1 below 10 MeV and overestimates by 1.4–2.6 above it, rising toward the $udd$ edge near 100 MeV.
 Not done: the $\xi$ fits ([[isothermal-xi-fit]]) and the A4 analytic grid are still Gibbs-only. The manuscript figures use these payloads since 2026-12-19 ([[second-law-manuscript-figures]]).
+
+The adiabatic counterpart is [[adiabatic-second-law-analytic-speed]] (v4.12.0, 2026-12-19). There, closed-form analytic/numerical at $\xi=0$ has median 1.35 and semi-analytic/numerical median 0.993 on the 690 points; $\xi_{\rm eff}\approx0$ away from the $udd$ edge.
 
 ## Adiabatic
 

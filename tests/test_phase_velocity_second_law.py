@@ -170,6 +170,109 @@ class IsothermalAnalyticSecondLawTests(unittest.TestCase):
 
 
 
+class AdiabaticAnalyticSecondLawTests(unittest.TestCase):
+    """Adiabatic analytic and semi-analytic speeds at the second-law interface (v4.12.0)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.analytic = pv.analytic_velocity_adiabatic_slow(10.0, 3.5 * N0, BAG)
+        cls.semi = pv.semi_analytic_velocity_adiabatic_slow(10.0, 3.5 * N0, BAG)
+
+    def test_closed_form_has_zero_model_entropy_flux_jump(self):
+        f = self.analytic
+        self.assertTrue(f["success"] and f["front_exists"])
+        self.assertEqual(f["interface_closure"], "second_law")
+        self.assertEqual(f["a_0plus_source"], "second_law")
+        self.assertLess(abs(f["entropy_flux_jump_per_baryon"]), 1e-10)
+        # Model flux sqrt(2) pi (A^2 - y)/sqrt(A^2 - y^2) equals s/nB(0-).
+        A, y = f["A_adb"], f["a_0plus"]
+        flux = np.sqrt(2) * np.pi * (A**2 - y) / np.sqrt(A**2 - y**2)
+        self.assertAlmostEqual(flux / f["s_per_B_0minus"], 1.0, places=12)
+        # T(0+) lies on the quadratic ellipse.
+        self.assertAlmostEqual(f["T_0plus"]**2 / f["T_inf"]**2, 1 - (y / A)**2, places=12)
+
+    def test_cold_upstream_gives_A_squared(self):
+        f = pv.analytic_velocity_adiabatic_slow(0.0, 3.5 * N0, BAG)
+        self.assertTrue(f["success"])
+        self.assertEqual(f["s_per_B_0minus"], 0.0)
+        self.assertAlmostEqual(f["a_0plus"] / f["A_adb"]**2, 1.0, places=12)
+        A = f["A_adb"]
+        T_expected = np.sqrt(2) * f["muB_inf"] * A * np.sqrt(1 - A**2) / (9 * np.pi)
+        self.assertAlmostEqual(f["T_0plus"] / T_expected, 1.0, places=10)
+
+    def test_model_outcomes(self):
+        law = pv._quadratic_second_law_fraction
+        edge = np.sqrt(2) * np.pi * 0.5
+        self.assertEqual(law(0.5, edge)["status"], "nm_stable")
+        self.assertEqual(law(0.5, edge * (1 + 1e-9))["status"], "nm_stable")
+        inside = law(0.5, edge * (1 - 1e-6))
+        self.assertEqual(inside["status"], "interior")
+        self.assertTrue(0 < inside["a_0plus"] < 1e-5)
+        # A > 1: the flux minimum sqrt(2) pi sqrt(A^2 - 1) sits at y = 1.
+        minimum = np.sqrt(2) * np.pi * np.sqrt(1.2**2 - 1)
+        self.assertEqual(law(1.2, minimum * (1 - 1e-9))["status"], "direct_udd")
+        below_udd = law(1.2, minimum * 1.01)
+        self.assertEqual(below_udd["status"], "interior")
+        self.assertTrue(0.9 < below_udd["a_0plus"] < 1)
+        self.assertEqual(law(0.5, 0.0)["a_0plus"], 0.25)
+        for nB_over_n0, T, status in ((1.3, 75.0, "nm_stable"), (5.4, 5.0, "direct_udd"),
+                                      (2.5, 30.0, "no_endpoint")):
+            for api in (pv.analytic_velocity_adiabatic_slow, pv.semi_analytic_velocity_adiabatic_slow):
+                f = api(T, nB_over_n0 * N0, BAG)
+                self.assertFalse(f["success"] or f["front_exists"])
+                self.assertEqual(f["status"], status, (api.__name__, nB_over_n0, T))
+
+    def test_default_resolution_and_legacy_values(self):
+        # Golden v4.11.0 values (new_paper_calculations/26-12-19/golden_v4_11.json, SciPy 1.18.1).
+        # Pre/post-edit outputs are bitwise identical within one SciPy build; builds differ ~1e-11.
+        for api, u_legacy in ((pv.analytic_velocity_adiabatic_slow, 6.022940456755978e-07),
+                              (pv.semi_analytic_velocity_adiabatic_slow, 5.184140994825089e-07)):
+            legacy = api(10.0, 3.5 * N0, BAG, T_0plus=0.1)
+            self.assertEqual(legacy["interface_closure"], "prescribed")
+            self.assertEqual(legacy["a_0plus_source"], "temperature")
+            self.assertAlmostEqual(legacy["u_0minus"] / u_legacy, 1.0, delta=1e-9)
+            pinned = api(10.0, 3.5 * N0, BAG, T_0plus=0.1, interface_closure="prescribed")
+            self.assertEqual(pinned["u_0minus"], legacy["u_0minus"])
+            self.assertLess(legacy["entropy_flux_jump_per_baryon"], -100)
+            with self.assertRaises(ValueError):
+                api(10.0, 3.5 * N0, BAG, T_0plus=0.1, interface_closure="second_law")
+            with self.assertRaises(ValueError):
+                api(10.0, 3.5 * N0, BAG, interface_closure="prescribed")
+            with self.assertRaises(ValueError):
+                api(10.0, 3.5 * N0, BAG, interface_closure="gibbs")
+            with self.assertRaises(ValueError):
+                api(10.0, 3.5 * N0, BAG, NM_type="SYM")
+
+    def test_semi_interface_equals_numerical_interface(self):
+        numerical = pv.solve_front_adiabatic_slow(10.0, 3.5 * N0, BAG)
+        f = self.semi
+        self.assertTrue(f["success"])
+        self.assertEqual(f["second_law_outcome"], "interior")
+        self.assertAlmostEqual(f["a_0plus"], numerical["a_0plus"], delta=1e-8 * numerical["a_0plus"])
+        self.assertAlmostEqual(f["T_0plus"], numerical["T_0plus"], places=8)
+        self.assertLess(abs(f["entropy_flux_jump_per_baryon"]), 1e-9)
+
+    def test_numerical_solver_unchanged_by_shared_helper(self):
+        # v4.11.0 output after factoring out _adiabatic_second_law_path (bitwise within one
+        # SciPy build; 1e-9 here covers the 1.15.2 vs 1.18.1 roundoff).
+        f = pv.solve_front_adiabatic_slow(10.0, 3.5 * N0, BAG)
+        self.assertAlmostEqual(f["u_0minus"] / 1.0365486535477206e-07, 1.0, delta=1e-9)
+        self.assertAlmostEqual(f["a_0plus"] / 0.24228602167099256, 1.0, delta=1e-9)
+        self.assertEqual(f["path_nodes"], 89)
+        self.assertEqual(f["second_law_outcome"], "interior")
+
+    def test_example_speeds(self):
+        self.assertAlmostEqual(self.analytic["a_0plus"], 0.2433952, places=6)
+        self.assertAlmostEqual(self.analytic["T_0plus"], 27.61216, places=4)
+        self.assertAlmostEqual(self.analytic["velocity_m_s"], 40.0959, places=3)
+        self.assertAlmostEqual(self.semi["velocity_m_s"], 31.0092, places=3)
+        # xi enters only through 1 + xi y_K(0+).
+        g = pv.analytic_velocity_adiabatic_slow(10.0, 3.5 * N0, BAG, xi=-0.85)
+        y = self.analytic["a_0plus"]
+        self.assertAlmostEqual(g["u_0minus"] / self.analytic["u_0minus"],
+                               1 / np.sqrt(1 - 0.85 * y), places=12)
+
+
 class PnmUpstreamBranchTests(unittest.TestCase):
     def test_lowest_free_energy_branch_when_two_seeds_agree_off_branch(self):
         # Two seeds agree on sigma = 195 MeV here; the stable state has sigma = 77.7 MeV and

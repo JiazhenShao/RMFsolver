@@ -1,7 +1,7 @@
 ---
 summary: The quadratic adiabatic endpoint now matches pressure and heat consistently to second order; the old leading-density endpoint underestimated the ceiling by roughly sqrt(3).
 status: current
-updated: 2026-12-18
+updated: 2026-12-19
 tags: [solver, analytic, isothermal, adiabatic, verification]
 ---
 
@@ -14,11 +14,11 @@ See [[analytic-slow-front-audit]] for the historical audit, [[slow-front-solvers
 | API | Thermodynamic prescription | Diffusion and integral |
 |---|---|---|
 | `analytic_velocity_isothermal_slow` | Static full-EOS endpoints at fixed pressure and temperature; prescribed local fraction or exact automatic ceiling (second law by default since v4.11.0) | Leading Landau term, frozen coefficients, closed cubic integral |
-| `analytic_velocity_adiabatic_slow` | Quadratic pressure and second-order equilibrium heat matching; conserved density from exact massless enthalpy | Quadratic ceiling/ellipse, leading Landau term, closed fractional-power integral |
-| `semi_analytic_velocity_adiabatic_slow` | Full EOS curve at fixed pressure and enthalpy per baryon | Full two-term diffusion, local modified Madsen rate, regular numerical integral |
+| `analytic_velocity_adiabatic_slow` | Quadratic pressure and second-order equilibrium heat matching; conserved density from exact massless enthalpy; closed-form second-law $y_K(0^+)$ by default since v4.12.0 | Quadratic ceiling/ellipse, leading Landau term, closed fractional-power integral |
+| `semi_analytic_velocity_adiabatic_slow` | Full EOS curve at fixed pressure and enthalpy per baryon; full-EOS second-law interface of the BVP by default since v4.12.0 | Full two-term diffusion, local modified Madsen rate, regular numerical integral |
 
 All three accept upstream temperature, upstream baryon density and bag parameter as their first three arguments.
-The two adiabatic APIs require keyword `T_0plus`, including exactly zero; the isothermal API accepts `a_0plus=np.nan` for automatic selection.
+Since [v4.12.0] (2026-12-19) the two adiabatic APIs take `T_0plus=None` and `interface_closure=None`, resolved as in `solve_front_adiabatic_slow`. Omitting `T_0plus` gives `"second_law"` and passing it gives `"prescribed"`, with the legacy results unchanged, including exactly zero. `"second_law"` together with `T_0plus` raises, and so does `"prescribed"` without it. Results and validation are in [[adiabatic-second-law-analytic-speed]]. The isothermal API accepts `a_0plus=np.nan` for automatic selection.
 Defaults are `xi=0`, `ms=0`, `param=paraQMCRMF3`, and `NM_type="PNM"`; only the massless PNM reduction is implemented here.
 Both mass branches and the existing nuclear-composition choices remain available in the numerical APIs.
 The semi-analytical integral uses `path_rtol=1e-6`; isothermal phase classification uses `delta_muB_tol=1e-6` MeV.
