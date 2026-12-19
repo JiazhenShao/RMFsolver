@@ -8,7 +8,7 @@ tags: [methods, contour, closure, entropy, isothermal, adiabatic, second-law]
 # Second-law contours (2026-12-16)
 
 Both numerical contours were recomputed with the interface second law $J_S^x(0^-)\le J_S^x(0^+)$ taken at equality. Equality gives the fastest allowed front. The physics is in [[interface-second-law]] and [[entropy-flux-interface-closure]].
-The manuscript is unchanged. Physics, meshes and acceptance follow the published figures: [[isothermal-contours-polar-and-row-meshes]] and [[nonrelativistic-adiabatic-contour]].
+The manuscript figures were redrawn from these payloads on 2026-12-19 ([[second-law-manuscript-figures]]). Physics, meshes and acceptance follow the published figures: [[isothermal-contours-polar-and-row-meshes]] and [[nonrelativistic-adiabatic-contour]].
 
 | closure | fourth interface condition | `interface_closure` |
 |---|---|---|
@@ -41,7 +41,7 @@ Analytic/numerical speed ratio at $\xi=0$, over common accepted points:
 | low $T$ (0.01–10 MeV) | 1.01 (0.51–1.13; 0.44–1.20) | 0.87 (0.47–1.10; 0.42–1.20) |
 
 So the closed-form estimate is as good under the second law as it was under Gibbs. It is about 1 below 10 MeV and overestimates by 1.4–2.6 above it, rising toward the $udd$ edge near 100 MeV.
-Not done: the $\xi$ fits ([[isothermal-xi-fit]]) and the A4 analytic grid are still Gibbs-only, and All_Plots_new/Main.tex are unchanged.
+Not done: the $\xi$ fits ([[isothermal-xi-fit]]) and the A4 analytic grid are still Gibbs-only. The manuscript figures use these payloads since 2026-12-19 ([[second-law-manuscript-figures]]).
 
 ## Adiabatic
 

@@ -93,6 +93,7 @@ The nuclear→quark combustion front project. **This is the only page loaded by 
 - [[isothermal-contour-repair]] — Predecessor adaptive repair: preserves 362 baseline successes, supplies numerical roots/profiles for the bounded follow-up, and defines contour connectivity by angular adjacency.
 - [[two-block-contour-scans]] — the adaptive mesh every contour uses, the 80 MeV seam, and why blocks are never concatenated.
 - [[second-law-contours]] — 2026-12-16 numerical contours with second-law interface closures: isothermal speeds 0.22 (high $T$) and 0.094 (low $T$) of $g$ matching on unchanged edges; adiabatic about 0.08 of $T(0^+)=0.1$ MeV between new edges with a neutron-matter-stable band; 2026-12-18 recovery: all adiabatic points accepted and verified to $\le4\times10^{-8}$ above 1000 m/s, 4 isothermal $f=0.9999$ points past the collocation node wall; traps: dead pool workers, thin-band edges, off-branch PNM seeds, isothermal node wall; 2026-12-18 extension: adiabatic panel to 170 MeV, the direct-$udd$ edge meets $1n_0$ at 160.11 MeV (nucleons-only hadronic side: a model statement near the QCD crossover)
+- [[second-law-manuscript-figures]] — since 2026-12-19 the manuscript contour PDFs (isothermal numerical linear/log $T$, Fig. 7, Fig. 8) are second-law figures from copies of the Gibbs cells in `All_Plots_new.ipynb`: 26-12-16 levels, adiabatic axis to 170 MeV, NM-stable band merged into "Quark matter not favored", label moves listed; traps: stale `phase_velocity.py` hashes on boundary curves and $\xi$ caches; Fig. 9 pending
 
 ## Paper
 
