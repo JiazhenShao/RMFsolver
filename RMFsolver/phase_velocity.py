@@ -699,7 +699,7 @@ def edensNM(mu_B, Temp, param = para.paraQMCRMF3, ):
     """
     Return the nuclear-matter energy density at fixed mu_B.
     """
-    edens = RMFedensPNM(input_num = mu_B, input_type = "muB", Trmf = Temp, para = param, 
+    edens = RMFedensPNM(input_num = mu_B, input_type = "muB", Trmf = Temp, para = param,
         sigma_init = 30, w0_init = 20, r03_init = -3, mub_init = 990, verb = False
         )
     return float(edens.item())
@@ -708,7 +708,7 @@ def edensNM_n(nB, Temp, param = para.paraQMCRMF3, ):
     """
     Return the nuclear-matter energy density at fixed n_B.
     """
-    edens = RMFedensPNM(input_num = nB, input_type = "nB", Trmf = Temp, para = param, 
+    edens = RMFedensPNM(input_num = nB, input_type = "nB", Trmf = Temp, para = param,
         sigma_init = 30, w0_init = 20, r03_init = -3, mub_init = 990, verb = False
         )
     return float(edens.item())
@@ -1138,38 +1138,6 @@ def _pnm_branch_rejection(P, e, nB, sigma):
     if P + e <= 0.0:
         return "enthalpy density is not positive"
     return ""
-
-
-def _pnm_state_is_off_branch(muB, T, param, P, e, nB):
-    """
-    Decide whether a PNM solve landed on the spurious sigma < 0 branch.
-
-    Observables alone are not enough: the spurious root usually carries a
-    negative pressure, but not always (near muB ~ 1670 MeV it comes out positive
-    while the density is still an order of magnitude too low). The scalar field
-    is the exact signature, so it is checked directly, with the cheap
-    finiteness/positivity screen kept as a first pass.
-
-    The scalar-field probe uses the same default seed as the PNM helpers, so it
-    reports the branch those helpers actually reached. If that probe cannot be
-    solved the state is accepted rather than rejected: an unconfirmed suspicion
-    should not turn a working call into a failure.
-
-    Only branch selection is treated here. Non-finite values, a non-positive
-    density or a non-positive enthalpy are not branch symptoms (the spurious
-    root is finite and has nB > 0); they are left for the caller's own domain
-    validation so that genuinely invalid input still raises its proper error
-    instead of being silently replaced by a re-solved state.
-    """
-    if not np.all(np.isfinite([P, e, nB])) or nB <= 0.0 or (P + e) <= 0.0:
-        return False
-    if P <= 0.0:
-        return True
-    try:
-        sigma = _pnm_sigma_field(muB, T, param, _PNM_BRANCH_SEEDS[0])
-    except Exception:
-        return False
-    return bool(np.isfinite(sigma) and sigma <= 0.0)
 
 
 def _validated_pnm_state(muB, T, param):
@@ -3347,7 +3315,7 @@ def Pi_NM(mu_B, Temp, j_B):
         return np.nan
     u_0minus = j_B / nB
     return hNM(mu_B, Temp) * u_0minus * u_0minus + PNM(mu_B, Temp)
-    
+
 def hQM(muB, muK, B_one_forth, Temp, ms=0.0, upB=5000):
     """
     Return the quark-matter enthalpy density at fixed (muB, muK, T).
@@ -3618,7 +3586,7 @@ def _solve_muB_inf_at_muK0_for_given_Pi_ms(
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", RuntimeWarning)
-                muB_arr, info, ier, mesg = fsolve(equation, muB_guess, full_output=True)
+                muB_arr, _, ier, mesg = fsolve(equation, muB_guess, full_output=True)
             muB_inf = float(np.atleast_1d(muB_arr)[0])
             Pi_residual = float(_Pi_QM_state(muB_inf, 0.0, B_one_forth, T, jB, ms=ms, upB=upB) - Pi)
             nB = float(nB_QM(muB_inf, 0.0, B_one_forth, T, ms=ms, upB=upB))
@@ -7569,14 +7537,6 @@ def _ikappa_low_y(y):
     return float(_THERMAL_LOW_Y_COEFF * y * y)
 
 
-def _ikappa_high_y(y):
-    """High-argument asymptote of I_kappa, ln(y)/3 + 0.30 (HP93 Eq. (60))."""
-    y = float(y)
-    if (not np.isfinite(y)) or y <= 0.0:
-        raise RuntimeError("I_kappa high-y asymptote requires a positive argument")
-    return float(np.log(y) / 3.0 + 0.30)
-
-
 def _ikappa_chi(x):
     """
     RPA longitudinal/transverse susceptibilities, HP93 Eq. (7):
@@ -8133,54 +8093,6 @@ def _thermal_seed_from_ideal_solver(
         "jB": float(jB_seed),
         "a_0plus": float(a_0plus_seed) if np.isfinite(a_0plus_seed) else np.nan,
         "T_0plus_seed": float(T_0plus_seed),
-    }
-
-
-def _thermal_interface_Tprime_sign_scan(
-    jB, nuclear_state, B_one_forth, ms=0.0, upB=5000, kappa_model=None, a_values=None
-):
-    """
-    Scan T'(0+) versus the interface composition a(0+) at fixed jB.
-
-    T'(0+) = (h*gamma*u|_Q* - F_E)/kappa_th(0+) is positive only where the
-    freshly deconfined quark matter carries MORE enthalpy flux than the incoming
-    nuclear matter, which happens at large a(0+) (low strangeness). Starting the
-    BVP below that threshold drives T negative immediately, so the sign change
-    locates the physical branch. Reported, never imposed.
-    """
-    if a_values is None:
-        a_values = np.linspace(0.05, 0.95, 19)
-    info = _thermal_downstream_analysis(
-        jB, nuclear_state, B_one_forth, ms=ms, upB=upB, kappa_model=kappa_model
-    )
-    nB_inf = float(info["thermo_inf"]["nB"])
-    records = []
-    for a_value in a_values:
-        try:
-            state = _solve_local_quark_state_from_nK_T_and_Pi(
-                float(a_value) * nB_inf,
-                0.0,
-                info["Pi"],
-                float(jB),
-                B_one_forth,
-                ms=ms,
-                upB=upB,
-                initial_guess=(info["muB_inf"], 50.0),
-            )
-            kappa = float(_thermal_conductivity(state["muB"], 0.0, kappa_model=kappa_model)["kappa_th"])
-            records.append((float(a_value), float((state["E_flux"] - info["F_E"]) / kappa)))
-        except Exception:
-            records.append((float(a_value), np.nan))
-    a_threshold = np.nan
-    for (a_lo, t_lo), (a_hi, t_hi) in zip(records[:-1], records[1:]):
-        if np.isfinite(t_lo) and np.isfinite(t_hi) and t_lo <= 0.0 < t_hi:
-            a_threshold = float(a_lo + (a_hi - a_lo) * (-t_lo) / (t_hi - t_lo))
-            break
-    return {
-        "a_values": np.array([r[0] for r in records], dtype=float),
-        "Tprime_values": np.array([r[1] for r in records], dtype=float),
-        "a_threshold": a_threshold,
-        "downstream": info,
     }
 
 
@@ -9523,7 +9435,7 @@ def z_time_evolution(
             f"{failure.get('message', 'unknown failure')}"
         )
 
-    for nominal_index, nominal_z in enumerate(nominal_z_descending):
+    for nominal_z in nominal_z_descending:
         pending = [(float(nominal_z), 0, False)]
         while pending:
             z_value, subdivisions, is_inserted = pending.pop()
@@ -10173,7 +10085,7 @@ class _SlowFrontPath:
             primitive = CubicSpline(nodes, integrand).antiderivative()
             return states, data, thermo, primitive
 
-        for iteration in range(14):
+        for _ in range(14):
             states, data, thermo, primitive = table(w)
             mid = (w[:-1] + w[1:]) / 2
             fine_w = np.sort(np.concatenate([w, mid]))
