@@ -34,6 +34,7 @@ __pycache__/
 
 # Temporary files and logs
 /tmp/
+/paper/output/
 /.tmp_*
 *.log
 .DS_Store
