@@ -6,7 +6,7 @@ This repository holds three things: the package itself under `RMFsolver/`, the s
 
 ## Installation
 
-Requires Python 3.12. The clone takes several hundred MB because of the working notebooks; `--depth 1` skips their history.
+Requires Python 3.12. The clone takes about 1 GB on disk because of the working notebooks; `--depth 1` skips their history.
 
 ```bash
 git clone --depth 1 https://github.com/JiazhenShao/RMFsolver.git
