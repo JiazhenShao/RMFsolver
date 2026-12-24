@@ -19,14 +19,6 @@ __all__ = [
 ]
 
 
-def _P_f(mu, m):
-    """Return the zero-temperature free-fermion pressure in MeV^4."""
-    if mu <= m:
-        return 0.0
-    k_F = np.sqrt(mu**2 - m**2)
-    return ((2 * k_F**3 - 3 * m**2 * k_F) * mu + 3 * m**4 * np.log((k_F + mu) / m)) / (24 * np.pi**2)
-
-
 def _Ek(k, m):
     return np.sqrt(k * k + m * m)
 
@@ -312,34 +304,6 @@ def n_B(mu, m, Tem, upB=5000):
     return float(0.0)
 
 
-def _entropy_f_direct(mu, m, Tem, upB=np.inf):
-    """
-    Direct phase-space entropy density for a single free fermion flavor
-    (particles + antiparticles), including spin degeneracy but excluding color.
-    """
-    mu = float(mu)
-    m = float(m)
-    Tem = float(Tem)
-    if Tem < 0.0:
-        raise RuntimeError("Negative Temperature")
-    if Tem == 0.0:
-        return 0.0
-    if m == 0.0:
-        return _massless_fermion_entropy(mu, Tem)
-
-    def integrand(k):
-        Ek = _Ek(k, m)
-        z = np.clip((Ek - mu) / Tem, -700, 700)
-        zbar = np.clip((Ek + mu) / Tem, -700, 700)
-        f = 1.0 / (1.0 + np.exp(z))
-        fbar = 1.0 / (1.0 + np.exp(zbar))
-        return k * k * (_binary_entropy_density_term(f) + _binary_entropy_density_term(fbar))
-
-    ub = np.inf if (upB is None or not np.isfinite(float(upB))) else float(upB)
-    Sint, _ = quad(integrand, 0.0, ub, epsabs=1e-10, epsrel=1e-8, limit=200)
-    return float(Sint / (np.pi**2))
-
-
 def _normalize_upB(upB):
     if upB is None:
         return float(np.inf)
@@ -559,7 +523,7 @@ def _solve_neutral_muQ(equation, muQ_init, scale):
     if abs(f_center) <= 1.0e-8:
         return center
 
-    root, info, ier, _ = fsolve(
+    root, _, ier, _ = fsolve(
         lambda x: equation(float(np.atleast_1d(x)[0])),
         center,
         xtol=1.0e-8,
@@ -641,36 +605,6 @@ def _quark_uds_state(muB, muK, T, ms=0, upB=5000):
 def _quark_mu_triplet_for_state(quark_state):
     mu = quark_state["chemical_potentials"]
     return mu["mu_u"], mu["mu_d"], mu["mu_s"]
-
-
-def _quark_pressure_uds(mu_u, mu_d, mu_s, T, ms, upB=5000):
-    """
-    Physical u,d,s quark pressure.
-    """
-    return float(_quark_uds_state_from_triplet(mu_u, mu_d, mu_s, T, ms, upB=upB)["pressure"])
-
-
-def _quark_edens_uds(mu_u, mu_d, mu_s, T, ms, upB=5000):
-    """
-    Physical u,d,s quark energy density.
-    """
-    return float(_quark_uds_state_from_triplet(mu_u, mu_d, mu_s, T, ms, upB=upB)["energy"])
-
-
-def _quark_density_uds(mu_u, mu_d, mu_s, T, ms, upB=5000):
-    """
-    Return physical QM baryon density plus physical per-flavor quark densities.
-    """
-    state = _quark_uds_state_from_triplet(mu_u, mu_d, mu_s, T, ms, upB=upB)
-    species = state["species"].copy()
-    return float(state["nB"]), species
-
-
-def _quark_entropy_uds_direct(mu_u, mu_d, mu_s, T, ms, upB=5000):
-    """
-    Physical u,d,s quark entropy density from the direct phase-space integral.
-    """
-    return float(_quark_uds_state_from_triplet(mu_u, mu_d, mu_s, T, ms, upB=upB)["entropy"])
 
 
 def PQM(muB, muK, B_one_forth, T, ms=0, upB=5000):

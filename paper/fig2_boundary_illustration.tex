@@ -1,0 +1,101 @@
+% Fig. 2 of the paper: boundary-motion schematic.
+% white background, thin black lines, Computer Modern, one restrained accent colour
+% for strangeness (the s quark, its diffusion and the strangeness profile).
+% Build: pdflatex fig2_boundary_illustration.tex (paper/make_figures.py runs this)
+% The paper includes the PDF at width=\columnwidth; the natural width is ~816pt and
+% the 34.5pt labels then appear at ~10pt, the body-text size.
+\RequirePackage{fix-cm}
+\documentclass[border=0pt]{standalone}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, calc, decorations.pathmorphing, decorations.markings}
+
+% ---------------- Tunable plotting parameters ----------------
+% Variant switch: 1 = one dark-red accent for strangeness, 0 = black and gray only
+\providecommand{\accentvariant}{1}
+\newcommand{\schemfont}{\fontsize{34.5}{41}\selectfont}   % 10pt after scaling to \columnwidth
+\newcommand{\quarkfont}{\fontsize{34.5}{41}\selectfont}
+\definecolor{ink}{gray}{0}                 % all lines and text
+\definecolor{nmshade}{gray}{0.92}          % light single-tone shading of the neutron side
+\ifnum\accentvariant=1
+  \definecolor{accent}{HTML}{A51417}       % strangeness accent (dark red)
+  \definecolor{sfill}{gray}{1}
+\else
+  \definecolor{accent}{gray}{0}
+  \definecolor{sfill}{gray}{0.80}
+\fi
+\newcommand{\thinlw}{0.45mm}               % circles, fermion lines, boundary
+\newcommand{\axislw}{0.45mm}               % position axis
+\newcommand{\profilelw}{1.1mm}             % strangeness profile
+\newcommand{\arrowlw}{0.6mm}               % boundary-motion and diffusion arrows
+\newcommand{\neutronradius}{1.8cm}
+\newcommand{\quarkradius}{0.62cm}
+\newcommand{\sprofile}[1]{12.0*(1-0.63*exp(-(#1)/4.2))}
+% -------------------------------------------------------------
+
+\tikzset{
+  tip/.style={-{Stealth[length=6mm, width=4.2mm]}},
+  quark/.style={circle, draw=ink, line width=\thinlw, fill=white, inner sep=0pt,
+    minimum size=2*\quarkradius, font=\quarkfont},
+  squark/.style={quark, draw=accent, fill=sfill, text=accent},
+  fermion/.style={ink, line width=\thinlw, postaction={decorate},
+    decoration={markings, mark=at position 0.55 with
+      {\arrow{Stealth[length=5mm, width=3.6mm]}}}},
+}
+\newcommand{\neutronicon}[1]{%
+  \begin{scope}[shift={#1}]
+    \draw[ink, line width=\thinlw, fill=white] (0,0) circle (\neutronradius);
+    \node[font=\quarkfont] at (0,0.62) {$u$};
+    \node[font=\quarkfont] at (-0.68,-0.50) {$d$};
+    \node[font=\quarkfont] at (0.68,-0.50) {$d$};
+  \end{scope}}
+
+\begin{document}
+\begin{tikzpicture}[font=\schemfont]
+  % ---- fixed bounding box = the previous figure (815.8 x 500.0 bp), so Main.tex layout does not shift
+  \useasboundingbox (-8.2,-1.6376) rectangle (20.5800,16.0);
+  % ---- neutron side lightly shaded, quark side white
+  \fill[nmshade] (-8.2,0) rectangle (0,16.0);
+  \node[align=center] at (-4.1,14.4) {neutron\\matter};
+  \node at (6.4,15.0) {quark matter};
+  % ---- position axis, boundary at x = 0, and the boundary motion
+  \draw[tip, line width=\axislw, ink] (-8.2,0) -- (20.5,0);
+  \node[anchor=north east] at (20.5,-0.3) {position $x$};
+  \node[anchor=north] at (0,-0.3) {$0$};
+  \draw[ink, line width=\thinlw, dash pattern=on 4mm off 3mm] (0,0) -- (0,16.0);
+  \draw[tip, line width=\arrowlw, ink] (-0.6,12.0) -- (-7.6,12.0);
+  \node[anchor=north, align=center] at (-4.1,11.5) {boundary\\moves};
+  % ---- neutron side: bound u d d, no strangeness
+  \neutronicon{(-6.0,6.3)}
+  \neutronicon{(-2.3,3.9)}
+  \neutronicon{(-6.0,1.9)}
+  % ---- strangeness profile and the minimum needed at the boundary (dot)
+  \draw[accent, line width=\profilelw]
+    plot[domain=0:19.9, samples=120, smooth] (\x, {\sprofile{\x}});
+  \node[accent, anchor=south east] at (19.9,12.2) {strangeness};
+  \fill[accent] (0,{\sprofile{0}}) circle (0.26);
+  % ---- weak creation of an s quark: u d -> s u by W+ exchange
+  \coordinate (A) at (8.2,4.55);
+  \coordinate (B) at (13.6,4.55);
+  \node[font=\quarkfont] (ui) at (6.9,7.7) {$u$};
+  \node[font=\quarkfont, text=accent] (so) at (6.9,1.4) {$s$};
+  \node[font=\quarkfont] (di) at (14.9,7.7) {$d$};
+  \node[font=\quarkfont] (uo) at (14.9,1.4) {$u$};
+  \draw[fermion] (ui) -- (A);
+  \draw[fermion] (A) -- (so);
+  \draw[fermion] (di) -- (B);
+  \draw[fermion] (B) -- (uo);
+  \draw[ink, line width=\thinlw, decorate,
+        decoration={snake, amplitude=1.6mm, segment length=7mm}] (A) -- (B);
+  \node[anchor=north] at (10.9,4.0) {$W^{+}$};
+  \node[anchor=south, align=center] at (10.9,5.2) {weak\\force};
+  % ---- diffusion of strange quarks forward to the boundary
+  \draw[tip, accent, line width=\arrowlw, dash pattern=on 4mm off 2.5mm]
+    (so.west) -- (0.5,1.4);
+  \node[accent, font=\schemfont\itshape, anchor=south] at (3.6,1.85) {diffusion};
+  % ---- loose quarks in quark matter
+  \node[quark] at (18.9,9.0) {$u$};
+  \node[squark] at (17.4,5.0) {$s$};
+  \node[quark] at (18.7,2.0) {$d$};
+\end{tikzpicture}
+\end{document}

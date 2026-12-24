@@ -10,29 +10,29 @@ from scipy.optimize import brentq
 
 
 # Public functions
-__all__ = ["RMFsolve", "RMFsolve_nu", "proton_fraction_RMF", 
-           "RMFpressure", "RMFedens", "electron_pressure", "electron_edens", "n_electron", 
-           "n_neutrino", "nucleon_pressure", "nucleon_edens", "RMFsolveSYM", 
-           "RMFpressureSYM", "RMFedensSYM", "edens_RMF", "pressure_RMF", 
-           "entropy_RMF", "binding_energy_RMF", 
-           "RMFpressurePNM", "RMFedensPNM", "RMFentropyPNM", "RMFsolvePNM", "RMFbindingPNM", 
+__all__ = ["RMFsolve", "RMFsolve_nu",
+           "RMFpressure", "RMFedens", "electron_pressure", "electron_edens", "n_electron",
+           "n_neutrino", "nucleon_pressure", "nucleon_edens", "RMFsolveSYM",
+           "RMFpressureSYM", "RMFedensSYM", "edens_RMF", "pressure_RMF",
+           "entropy_RMF", "binding_energy_RMF",
+           "RMFpressurePNM", "RMFedensPNM", "RMFentropyPNM", "RMFsolvePNM", "RMFbindingPNM",
            "RMFsolve_nb", "baryon_density", "baryon_density_RMF", "RMFbaryon_density",
-           "RMFbaryon_densitySYM", "RMFbaryon_densityPNM", "RMFbindingSYM", 
-           "RMFsolve_nb_PNM", "RMFsolve_nb_SYM", "create_EOS", 
-           "DeltaMU", "dU_threshold", "freeener_RMF", "RMFsolve_mu", 
-           "RMFsolve_nonequil", "RMFsolve_nonequil_xpconst", 
-           "RMFsolve_xp", "neutrino_test", "neutrino_pressure", 
-           "neutrino_entropy", "neutrino_edens", "RMFsolve_nu_brent", 
-           "pressure_hesse", "RMFsolveSYM_renorm", "ds_dT", "d2s_dT2", 
-           "RMFsolve_muB_muQ", "analyze_dPds", "RMFsolvePNM_mu", 
-           "RMFsolveSYM_mu"];
+           "RMFbaryon_densitySYM", "RMFbaryon_densityPNM", "RMFbindingSYM",
+           "RMFsolve_nb_PNM", "RMFsolve_nb_SYM", "create_EOS",
+           "DeltaMU", "dU_threshold", "RMFsolve_mu",
+           "RMFsolve_nonequil",
+           "RMFsolve_xp", "neutrino_test", "neutrino_pressure",
+           "neutrino_entropy", "neutrino_edens",
+           "pressure_hesse", "RMFsolveSYM_renorm",
+           "RMFsolve_muB_muQ", "analyze_dPds", "RMFsolvePNM_mu",
+           "RMFsolveSYM_mu"]
 
 
 
 ###################### Define the coupling setter ########################
 # para={{mn,mp},{m$sigma,m$omega,m$rho},{I3n,I3p},{gsn,gsp},{gwn,gwp},
 # {grn,grp},{b,c,Mn$scale},{omega4$coupling},{rho4$coupling},
-# {b1,b2,b3,a1,a2,a3,a4,a5,a6},nsat,bar};
+# {b1,b2,b3,a1,a2,a3,a4,a5,a6},nsat,bar}
 def _set_couplings(para):
     """
     Set RMF model couplings and constants from a parameter list.
@@ -93,7 +93,7 @@ def _set_couplings(para):
 
 
 ########################### private functions ############################
-# Lagrangian of SFH0 RMF (see compose for couplings) 
+# Lagrangian of SFH0 RMF (see compose for couplings)
 # https://compose.obspm.fr/eos/34, Lagrangian in nucl-th/0410066
 def _fswr(sigma, w0):
     """
@@ -309,7 +309,7 @@ def _warn_if_disabled_leptons(mue, munu, electrons, neutrinos):
     if not neutrinos and munu != 0:
         print("WARNING: neutrinos have finite chemical potential but neutrino flag = False")
 
-# scalar density 
+# scalar density
 def _ns(T, muB, BI, sigma, w0, r03, upB=5000):
     """
     Calculate baryon scalar density (source term for sigma meson).
@@ -374,28 +374,6 @@ def _kf_bar(sigma, w0, r03, muB, BI):
     else:
         return 0.0
 
-# E_F^* for baryons = Sqrt[kf^2+m*^2] (no vector mean fields), 
-# needs _set_couplings
-def _Ef_bar(sigma, w0, r03, muB, BI):
-    """
-    Compute effective Fermi energy for baryon BI (scalar part only).
-
-    Parameters:
-    sigma : scalar field
-    w0    : vector field
-    r03   : isovector field
-    muB   : baryon chemical potential
-    BI    : baryon index
-    mB, gs, gw, gr, I3 : global model arrays
-
-    Returns:
-    float : Effective Fermi energy (MeV)
-    """
-
-    kf = _kf_bar(sigma, w0, r03, muB, BI)
-    m_eff = mB[BI] - gs[BI] * sigma
-    return np.sqrt(kf**2 + m_eff**2)
-
 # fermi dirac distribution
 def _fd(E, mu, T):
     """
@@ -406,7 +384,7 @@ def _fd(E, mu, T):
     z = np.clip((E - mu) / T, -700, 700)
     return np.clip(1.0 / (1.0 + np.exp(z)), 1e-15, 1.0)
 
-# Fermi Dirac distribution for Baryons, 
+# Fermi Dirac distribution for Baryons,
 def _fd_bar(k, sigma, w0, r03, muB, BI, T):
     """
     Fermi-Dirac distribution for baryons in RMF.
@@ -906,7 +884,6 @@ def neutrino_test(T, mu_nu, up=4000):
 
     Returns deviation from thermodynamic identity.
     """
-    kF_nu = (6 * np.pi**2 * n_neutrino(T, mu_nu, up))**(1/3)
     eps = neutrino_edens(T, mu_nu, up)
     P = neutrino_pressure(T, mu_nu, up)
     s = neutrino_entropy(T, mu_nu, up)
@@ -1167,7 +1144,7 @@ def pressure_hesse(T, mu, sigma, w0, r03, para, epsilon=1e-5):
 
 
 ############################# RMF solvers #################################
-# RMFsolver at given baryon chemical potential, automatically enforces 
+# RMFsolver at given baryon chemical potential, automatically enforces
 # beta equilibrium and charge neutrality
 def RMFsolve_mu(mub, Trmf, para, sigma_init=30, w0_init=20, r03_init=-3, mu_e_init=50, verb=False):
     """
@@ -1294,8 +1271,8 @@ def analyze_dPds(mub, Trmf, para, sigma, w0s, r03s, mu_es, verb):
 
     return Eq1(sigma, w0, r03, mub, mu_e)
 
-# RMFsolver at given density and for difference between 
-# dmu=mun-mup-mue neutron, electron and proton chemical potential 
+# RMFsolver at given density and for difference between
+# dmu=mun-mup-mue neutron, electron and proton chemical potential
 # (how far out of cold beta equil), automatically enforces charge neutrality
 def RMFsolve_nonequil(nbext, dmu, Trmf, para, sigma_init=30, w0_init=20, r03_init=-3, mu_e_init=50, mub_init=990, verb=False):
     """
@@ -1384,7 +1361,7 @@ def RMFsolve_nonequil(nbext, dmu, Trmf, para, sigma_init=30, w0_init=20, r03_ini
 def RMFsolve_xp(nbext, xp, Trmf, para, sigma_init=30, w0_init=20, r03_init=-3, mub_init=990, mup_init=990, mu_e_init=50, verb=False, electrons=True):
     """
     Solve RMF equations at given T, nb and proton fraction xp, enforcing charge neutrality.
-    
+
     Parameters:
     - nbext       : baryon density
     - xp          : proton fraction
@@ -1393,7 +1370,7 @@ def RMFsolve_xp(nbext, xp, Trmf, para, sigma_init=30, w0_init=20, r03_init=-3, m
     - *_init      : initial guesses for sigma, w0, r03, mu_b, mu_p, mu_e
     - verb        : verbose output flag
     - electrons   : whether to include electrons
-    
+
     Returns:
     - [solution, residuals, temperature, nbext, para]
     """
@@ -1645,12 +1622,12 @@ def RMFsolve_nu_nb(nb_start, nb_end, nb_points, T, Yl, para, sigma_init=30, w0_i
 
     return nbrestab
 
-# RMF solving module for beta equilibrated 
-# nuclear matter + electrons (mun=mup+mue), inputs are baryon density, 
-# temperature, coupling constants for the RMF model in para and initial 
-# guesses. For T<1MeV a T=0 solver is used, for higher T the full T 
-# dependence is taken into account. Output is in form of replacement 
-# rules + checks + T+ RMFmodel couplings 
+# RMF solving module for beta equilibrated
+# nuclear matter + electrons (mun=mup+mue), inputs are baryon density,
+# temperature, coupling constants for the RMF model in para and initial
+# guesses. For T<1MeV a T=0 solver is used, for higher T the full T
+# dependence is taken into account. Output is in form of replacement
+# rules + checks + T+ RMFmodel couplings
 def RMFsolve(nbext, Trmf, para, sigma_init=30, w0_init=20, r03_init=-3, mub_init=990, mu_e_init=50, verb=False):
     """
     Solve RMF equations at given baryon density and temperature in beta equilibrium.
@@ -1816,13 +1793,13 @@ def RMFpressure(nbext, Trmf, para, sigma_init=30, w0_init=20, r03_init=-3, mub_i
 
     meson_pressure = _Lmes(sigma, w0, r03)
     nucpress = sum(nucleon_pressure(Trmf, muv[BI], sigma, w0, r03, BI) for BI in [0, 1])
-    
+
     P_elec = electron_pressure(Trmf, mue)
     P_photon = _photon_pressure(Trmf) if add_photons else 0
 
     if max(abs(r) for r in chk) > 1e-6:
         print("Accuracy not achieved, check functions > 10^(-6)")
-    
+
     return meson_pressure + nucpress + P_elec + P_photon + P_offset
 
 def RMFbaryon_density(input_num, input_type, Trmf, para, sigma_init=30, w0_init=20, r03_init=-3, mub_init=990, mue_init=50, verb=False, return_species=False):
@@ -1918,7 +1895,7 @@ def RMFsolveSYM(nbext, Trmf, para, sigma_init=30, w0_init=20, mub_init=990, verb
     """
 
     _set_couplings(para)
-    
+
     def Eq1(sigma, w0, muB):
         return float( -(
             gs[0] * _ns(Trmf, muB, 0, sigma, w0, 0) +
@@ -2207,7 +2184,7 @@ def RMFpressureSYM(input_num, input_type, Trmf, para, sigma_init=30, w0_init=20,
         Either baryon density or baryon chemical potential.
     input_type : string
         "nB"  : for baryon density input
-        "muB" : for baryon chemical potential input 
+        "muB" : for baryon chemical potential input
     Trmf : float
         Temperature in MeV.
     para : list
@@ -2353,11 +2330,11 @@ def RMFbindingSYM(nbext, Trmf, para, sigma_init=30, w0_init=20, r03_init=-3, mub
             return bind
     return bind
 
-# PURE NEUTRON MATTER 
-# RMF solving module, inputs are baryon density, temperature, 
-# coupling constants for the RMF model in para and initial guesses. 
-# For T<1MeV a T=0 solver is used, for higher T the full T dependence is taken into account. 
-# Output is in form of replacement rules + checks + T+ RMFmodel couplings 
+# PURE NEUTRON MATTER
+# RMF solving module, inputs are baryon density, temperature,
+# coupling constants for the RMF model in para and initial guesses.
+# For T<1MeV a T=0 solver is used, for higher T the full T dependence is taken into account.
+# Output is in form of replacement rules + checks + T+ RMFmodel couplings
 def RMFsolvePNM(nbext, Trmf, para, sigma_init=30, w0_init=20, r03_init=-3, mub_init=990, verb=False):
     """
     Solve RMF for pure neutron matter (PNM).
@@ -2411,11 +2388,6 @@ def RMFsolvePNM(nbext, Trmf, para, sigma_init=30, w0_init=20, r03_init=-3, mub_i
 
     x0 = [float(sigma_init), float(w0_init), float(r03_init), float(mub_init)]
     sol = root(equations, x0, method='hybr', options={'maxfev': 60000})
-
-    #if not sol.success:
-    #    if verb:
-    #        print("Root finding failed:", sol.message)
-    #    raise RuntimeError("RMFsolvePNM failed to converge")
 
     sigma, w0, r03, mub = sol.x
     chk = equations(sol.x)
@@ -2480,11 +2452,6 @@ def RMFsolvePNM_mu(mub, Trmf, para, sigma_init=30, w0_init=20, r03_init=-3, verb
     x0 = [float(sigma_init), float(w0_init), float(r03_init)]
     sol = root(equations, x0, method='hybr', options={'maxfev': 60000})
 
-    #if not sol.success:
-        #if verb:
-    #    print("Root finding failed:", sol.message)
-    #    raise RuntimeError("RMFsolvePNM_mu failed to converge")
-
     sigma, w0, r03 = sol.x
     chk = equations(sol.x)
     nb = _nB(Trmf, mub, 0, sigma, w0, r03)
@@ -2498,7 +2465,7 @@ def RMFsolvePNM_mu(mub, Trmf, para, sigma_init=30, w0_init=20, r03_init=-3, verb
             return output
     return output
 
-# module to solve PNM RMFs for density range 
+# module to solve PNM RMFs for density range
 def RMFsolve_nb_PNM(nbstart, nbeend, nbpoints, T, para, sigma_init=30, w0_init=20, r03_init=-3, mub_init=990, verb=False):
     """
     Solve RMF for pure neutron matter (PNM) over a range of baryon densities.
@@ -2707,8 +2674,8 @@ def RMFbindingPNM(nbext, Trmf, para, sigma_init=30, w0_init=20, r03_init=-3, mub
 # This module computes the out of equilibrium chemical potential if initially beta equilibrated matter is pushed out of equilibrium by a density oscillation of magnitude deltan
 def DeltaMU(nbext, deltan, Trmf, para, sigma_init=30, w0_init=20, r03_init=-3, mub_init=990, mue_init=50, verb=False):
     """
-    Compute the out-of-equilibrium chemical potential deviation DeltaMU 
-    when initially beta-equilibrated matter is pushed out of equilibrium 
+    Compute the out-of-equilibrium chemical potential deviation DeltaMU
+    when initially beta-equilibrated matter is pushed out of equilibrium
     by a density oscillation of magnitude deltan.
 
     Parameters
@@ -2811,7 +2778,7 @@ def DeltaMU(nbext, deltan, Trmf, para, sigma_init=30, w0_init=20, r03_init=-3, m
 
 ########################## Thermal dynamical functions #######################
 # module to compute proton fraction for given solution of RMF obtained by RMFsolver
-# soltab is input created directly from RMVsolve
+# soltab is input created directly from RMFsolve
 def _proton_fraction_RMF(soltab):
     """
     Compute the proton fraction from an RMF solution.
@@ -3019,7 +2986,6 @@ def _entropy_RMF_integral(soltab, boundmult=40, add_photons=False, electrons=Tru
     kfv = [kfn, kfp]
 
     arg_e = 3 * np.pi**2 * n_electron(T, mue)
-    arg_nu = 3 * np.pi**2 * n_neutrino(T, munu)
     kfe = arg_e**(1 / 3) if arg_e >= 0 else 0.0
 
     if T > 0:
@@ -3147,7 +3113,7 @@ def entropy_RMF(soltab, boundmult=40, add_photons=False, integration_method="Loc
 
 # (CHECK AGAIN!!!) uses entropy function which has errors
 # module to compute energy density for given solution of RMF obtained by RMFsolver
-# soltab is input created directly from RMVsolve,RMVsolvePNM or RMVsolveSYM
+# soltab is input created directly from RMFsolve,RMFsolvePNM or RMFsolveSYM
 def edens_RMF(soltab, up=5000, boundmult=20, add_photons=False, renorm=False, electrons=True, neutrinos=False, use_entropy=False):
     """
     Compute energy density from RMF solution `soltab`.
@@ -3292,10 +3258,6 @@ def create_EOS(soltab, add_photons=False, electrons=True, neutrinos=False):
     para = soltab[4]  # fifth element is parameter set
     _set_couplings(para)
 
-    T = soltab[2]
-    sig = soltab[0][0]
-    w0 = soltab[0][1]
-    r03 = soltab[0][2]
     mun = soltab[0][3]
     mup = soltab[0][4]
 
@@ -3324,8 +3286,8 @@ def create_EOS(soltab, add_photons=False, electrons=True, neutrinos=False):
     return [totpress, edens, mun]
 
 # (CHECK AGAIN!!!) uses entropy function which has errors
-# module to compute binding energy for given solution of RMF obtained by RMFsolver,RMVsolvePNM or RMVsolveSYM
-# soltab is input created directly from RMVsolveSYM
+# module to compute binding energy for given solution of RMF obtained by RMFsolver,RMFsolvePNM or RMFsolveSYM
+# soltab is input created directly from RMFsolveSYM
 def binding_energy_RMF(soltab, add_photons=False, renorm=False, electrons=True, neutrinos=False):
     """
     Compute binding energy for given RMF solution.
@@ -3335,10 +3297,6 @@ def binding_energy_RMF(soltab, add_photons=False, renorm=False, electrons=True, 
     para = soltab[4]
     _set_couplings(para)
 
-    T = soltab[2]
-    sig = soltab[0][0]
-    w0 = soltab[0][1]
-    r03 = soltab[0][2]
     mun = soltab[0][3]
     mup = soltab[0][4]
     dens = soltab[3]
@@ -3404,6 +3362,3 @@ def dU_threshold(para):
         dUthrout = "No dU threshold found between 0.5 and 10 n0"
 
     return moms_surplus, dUthrout
-
-
-#

@@ -1,0 +1,5 @@
+# Exact versions used to reproduce the arXiv v1 results in paper/ (Python 3.12).
+numpy==2.2.3
+scipy==1.15.2
+matplotlib==3.10.1
+numdifftools==0.9.41
