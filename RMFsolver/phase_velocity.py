@@ -1,9 +1,11 @@
 import numpy as np
 import time
 import warnings
+from functools import lru_cache
+from types import SimpleNamespace
 from scipy.integrate import solve_bvp, solve_ivp
-from scipy.optimize import fsolve, root_scalar, root
-from scipy.interpolate import CubicSpline
+from scipy.optimize import fsolve, root_scalar, root, minimize_scalar
+from scipy.interpolate import BPoly, CubicHermiteSpline, CubicSpline, PchipInterpolator
 from scipy.special import gamma as gamma_function, zeta as riemann_zeta
 import RMFsolver.constants as const
 import RMFsolver.RMFparameter as para
@@ -44,9 +46,14 @@ __all__ = [
     "solve_front_energy_conserving_uNmax",
     "solve_front_thermal_conducting",
     "z_time_evolution",
+    "solve_front_isothermal_slow",
+    "solve_front_adiabatic_slow",
+    "analytic_velocity_isothermal_slow",
+    "analytic_velocity_adiabatic_slow",
+    "semi_analytic_velocity_adiabatic_slow",
 ]
 
-_TRANSPORT_ALPHA_S = 0.3
+_TRANSPORT_ALPHA_S = 0.4
 _TRANSPORT_G_S = np.sqrt(4.0 * np.pi * _TRANSPORT_ALPHA_S)
 _TRANSPORT_QD_COEFF = np.sqrt(3.0 * _TRANSPORT_G_S**2 / (2.0 * np.pi**2))
 _TRANSPORT_D_PREFACTOR = 24.0 * _TRANSPORT_ALPHA_S**2 / np.pi
@@ -55,6 +62,9 @@ _TRANSPORT_D_PREFACTOR = 24.0 * _TRANSPORT_ALPHA_S**2 / np.pi
 _TRANSPORT_H_CONST = float(
     gamma_function(8.0 / 3.0) * riemann_zeta(5.0 / 3.0) * (2.0 * np.pi) ** (2.0 / 3.0) / 6.0
 )
+# The legacy rate_model="exact_nonleptonic" label is kept for scan compatibility.
+# rate_approximation identifies the modified Madsen polynomial; no exact
+# phase-space integration or QCD correction to the weak rate is included.
 _FLOAT_TINY = np.finfo(float).tiny
 _ISOTHERMAL_RETRY_ACTIVE = 0
 # Continuation resolution for the conserved-(P, h/nB) conversion-layer sweep.
@@ -563,7 +573,7 @@ def _analytic_I2_numerical(trajectory, a_0plus, B_one_forth, ms=0.0, upB=5000):
 
     D_K and Gamma_K are evaluated on the states of the conserved-(P, h/nB)
     trajectory, using the full diffusion coefficient (both the Landau-damped
-    and Debye-screened terms) and the exact non-leptonic rate, rather than the
+    and Debye-screened terms) and the modified Madsen rate, rather than the
     Landau-only and cubic-rate approximations behind the closed form.
     """
     a_values = np.asarray(trajectory["a"], dtype=float)
@@ -954,14 +964,20 @@ def _analytic_weak_rate_from_mu_q(mu_q):
 
 
 def _exact_kaon_transport_rate(muB, muK, T, ms=0.0, upB=5000):
-    """Return the positive kaon relaxation rate Gamma_K."""
+    """Return the signed modified Madsen rate with the (muB/3)**5 prefactor.
+
+    The function name is legacy: this is an approximate polynomial, not an
+    exact phase-space integral. Gamma_K is positive for positive muK. The EOS
+    flavor potentials remain physical diagnostics, including at finite ms;
+    only the rate's fifth-power prefactor is replaced (see 26-10-14.md).
+    """
     muB = float(muB)
     muK = float(muK)
     T = float(T)
     if (not np.isfinite(muB)) or muB <= 0.0:
-        raise RuntimeError("Exact kaon rate requires muB > 0")
+        raise RuntimeError("Kaon rate requires muB > 0")
     if (not np.isfinite(muK)) or (not np.isfinite(T)) or T < 0.0:
-        raise RuntimeError("Exact kaon rate requires finite muK and T >= 0")
+        raise RuntimeError("Kaon rate requires finite muK and T >= 0")
 
     quark_state = _quark_uds_state(muB, muK, T, ms=ms, upB=upB)
     chemical_potentials = quark_state["chemical_potentials"]
@@ -978,9 +994,9 @@ def _exact_kaon_transport_rate(muB, muK, T, ms=0.0, upB=5000):
         * np.sin(const.Cabibbo_angle_rad) ** 2
         * np.cos(const.Cabibbo_angle_rad) ** 2
     )
-    Gamma_K = float(prefactor * mu_u**5 * muK * (muK**2 + 4.0 * np.pi**2 * T**2))
+    Gamma_K = float(prefactor * (muB / 3.0)**5 * muK * (muK**2 + 4.0 * np.pi**2 * T**2))
     if not np.isfinite(Gamma_K):
-        raise RuntimeError("Exact kaon rate is non-finite")
+        raise RuntimeError("Kaon rate is non-finite")
     return {
         "Gamma_K": Gamma_K,
         "mu_u": mu_u,
@@ -1219,6 +1235,19 @@ def _validated_pnm_state(muB, T, param):
     )
 
 
+def _pnm_candidate_free_energy(candidate, nB_0minus):
+    """Free-energy density muB*nB - P of an unvalidated PNM seed solution (cached on it)."""
+    if "free_energy" not in candidate:
+        try:
+            pressure = float(np.asarray(pressure_RMF(candidate["solution"], add_photons=False, renorm=False,
+                                                     electrons=False, neutrinos=False)).item())
+        except Exception:
+            pressure = np.nan
+        candidate["free_energy"] = (candidate["muB_0minus"] * nB_0minus - pressure
+                                    if np.isfinite(pressure) else np.inf)
+    return candidate["free_energy"]
+
+
 def _validated_pnm_state_from_nB(nB_0minus, T_0minus, param=para.paraQMCRMF3):
     """Return one branch-validated PNM state solved directly at fixed density.
 
@@ -1228,6 +1257,14 @@ def _validated_pnm_state_from_nB(nB_0minus, T_0minus, param=para.paraQMCRMF3):
     density-input RMF system from the established branch seeds, reject bad
     scaled equation residuals, and require two physical solutions to agree on
     both sigma and muB before accepting the state.
+
+    Two seeds can agree on an off-branch root: at 4.359 n0, 45.645 MeV two
+    seeds agree on sigma = 195 MeV, against 77 MeV for the physical state.
+    The stable state at fixed (nB, T) has the lowest free-energy density
+    f = muB*nB - P. The scan therefore stops at the first agreed branch only
+    when no earlier, unconfirmed candidate has a lower f. Otherwise it goes
+    on through the remaining seeds and returns the agreed branch with the
+    lowest f.
 
     Pressure, energy density, and the forward density check are all evaluated
     from the accepted RMF solution table; no second mean-field solve is done.
@@ -1244,6 +1281,7 @@ def _validated_pnm_state_from_nB(nB_0minus, T_0minus, param=para.paraQMCRMF3):
     reasons = []
     accepted = []
     agreed = None
+    agreed_branches = []
     residual_scale = max(abs(nB_0minus), 1.0)
 
     seed_count = 0
@@ -1382,9 +1420,16 @@ def _validated_pnm_state_from_nB(nB_0minus, T_0minus, param=para.paraQMCRMF3):
                 )
                 break
         if agreed is not None:
-            break
+            agreed_branches.append(agreed)
+            agreed = None
+            best = min(item["muB_0minus"] * item["nB_0minus"] - item["P_0minus"] for item in agreed_branches)
+            if not any(_pnm_candidate_free_energy(item, nB_0minus) < best - 1e-9 * abs(best)
+                       for item in accepted):
+                break
         accepted.append(candidate)
 
+    if agreed_branches:
+        agreed = min(agreed_branches, key=lambda item: item["muB_0minus"] * item["nB_0minus"] - item["P_0minus"])
     if agreed is None:
         if accepted:
             states = ", ".join(
@@ -2414,6 +2459,7 @@ def _solve_a_0plus_max(
     upB=5000,
     a_floor=1.0e-8,
     a_ceiling=1.0 - 1.0e-9,
+    criterion="gibbs",
 ):
     """Return the largest interface fraction the fixed-T transition supports.
 
@@ -2425,6 +2471,18 @@ def _solve_a_0plus_max(
         PQM[muB(0+), muK(0+), T] = P(0-),
         nK(0+)/nB(0+)            = a(0+),
         muB(0-)                  = muB(0+) + a(0+)*muK(0+).
+
+    ``criterion="affinity"`` replaces the last condition by the second law
+    across the flavor-conserving interface, J_S(0-) = J_S(0+) at fixed T:
+
+        muB(0-)                  = muB(0+) + muK(0+),
+
+    since each neutron carries B = K = 1 and J_K(0+) = jB.  Along the isobar
+    d(muB + muK) = (1 - a) dmuK > 0, so this residual is monotone too.  The
+    two criteria coincide at a(0+) -> 0 (muK = 0) and a(0+) -> 1, so the
+    ``stable`` and ``saturated`` boundaries are the same.  The returned
+    ``gibbs_residual`` key (legacy name) holds the residual of the selected
+    criterion.
 
     Eliminating the first two leaves a scalar residual in a(0+) alone.  That
     residual is monotone, so it is bracketed and solved with brentq rather
@@ -2451,8 +2509,13 @@ def _solve_a_0plus_max(
     a_ceiling = float(a_ceiling)
     if not (0.0 < a_floor < a_ceiling < 1.0):
         raise RuntimeError("a_0plus bracket must satisfy 0 < a_floor < a_ceiling < 1")
+    if criterion not in ("gibbs", "affinity"):
+        raise ValueError("criterion must be 'gibbs' or 'affinity'")
 
     interface_cache = {}
+
+    def weight(a_0plus):
+        return a_0plus if criterion == "gibbs" else 1.0
 
     def gibbs_residual(a_0plus):
         a_0plus = float(a_0plus)
@@ -2466,7 +2529,7 @@ def _solve_a_0plus_max(
             upB=upB,
         )
         interface_cache[a_0plus] = (float(muB_0plus), float(muK_0plus))
-        return float(muB_0plus + a_0plus * muK_0plus - muB_0minus)
+        return float(muB_0plus + weight(a_0plus) * muK_0plus - muB_0minus)
 
     residual_ceiling = gibbs_residual(a_ceiling)
     if residual_ceiling <= 0.0:
@@ -2509,8 +2572,9 @@ def _solve_a_0plus_max(
         "muB_0plus": muB_0plus,
         "muK_0plus": muK_0plus,
         "gibbs_residual": float(
-            muB_0plus + a_0plus_max * muK_0plus - muB_0minus
+            muB_0plus + weight(a_0plus_max) * muK_0plus - muB_0minus
         ),
+        "criterion": criterion,
     }
 
 
@@ -3221,7 +3285,7 @@ def semi_analytic_velocity_bound(
 
     The conversion layer follows the conserved (P, h/nB) trajectory. The exact
     EOS supplies a(0+) = nK/nB at the requested temperature, and I2 is integrated
-    numerically with the full diffusion coefficient and exact weak rate.
+    numerically with the full diffusion coefficient and modified Madsen rate.
     """
     result = _solve_analytic_velocity_bound(
         muB_0minus,
@@ -4022,13 +4086,11 @@ def _microphysics_from_quark_state_isothermal_baseline(muB, T):
     if (not np.isfinite(muQ)) or muQ <= 0.0:
         raise RuntimeError("Local microphysics requires muQ > 0")
 
-    alpha_s = 0.3
-    g_s = np.sqrt(4.0 * np.pi * alpha_s)
-    qD = np.sqrt(3.0 * g_s**2 * muQ**2 / (2.0 * np.pi**2))
-    h_const = 1.81317
-    part1 = h_const * T**(5.0 / 3.0) / qD**(2.0 / 3.0)
+    alpha_s = float(_TRANSPORT_ALPHA_S)
+    qD = _TRANSPORT_QD_COEFF * muQ
+    part1 = _TRANSPORT_H_CONST * T**(5.0 / 3.0) / qD**(2.0 / 3.0)
     part2 = np.pi**3 * T**2 / (12.0 * qD)
-    D = 1.0 / (24.0 * alpha_s**2 / np.pi * (part1 + part2))
+    D = 1.0 / (_TRANSPORT_D_PREFACTOR * (part1 + part2))
     eta = 9.0 * np.pi**2 * T**2 / muQ**2
     weak_rate = _weak_rate_from_mu_q(muQ)
     tau = float(weak_rate["tau"])
@@ -5086,7 +5148,7 @@ def solve_front_isothermal(
     ``a_0plus`` is the local interface fraction nK(0+)/nB(0+).  The BVP
     transports separately scaled internal representations of the physical K
     density and current, reconstructs the physical fields before each local
-    EOS solve, and evaluates both D_K and the exact nonleptonic rate at every
+    EOS solve, and evaluates both D_K and the modified Madsen rate at every
     node. Returned endpoint and profile fields remain in physical units.
 
     ``continuation_guess`` accepts the lightweight ``continuation_state`` from
@@ -5630,6 +5692,7 @@ def solve_front_isothermal(
             "composition_definition": "nK_over_local_nB",
             "current_definition": "u_nK_minus_D_K_dnK_dx",
             "rate_model": "exact_nonleptonic",
+            "rate_approximation": "madsen_muB_over_3",
             "diffusion_model": "local_muB_fixed_T",
             "bvp_status": -999,
             "initial_guess_mode_requested": initial_guess_mode,
@@ -5745,6 +5808,7 @@ def solve_front_isothermal(
         "composition_definition": "nK_over_local_nB",
         "current_definition": "u_nK_minus_D_K_dnK_dx",
         "rate_model": "exact_nonleptonic",
+        "rate_approximation": "madsen_muB_over_3",
         "diffusion_model": "local_muB_fixed_T",
         "_residual": np.asarray(bc_residual, dtype=float),
         "_root_method": "solve_bvp_nK_parameter_1d",
@@ -6110,7 +6174,7 @@ def _solve_front_energy_conserving_nK_once(
     verb=False,
     profile_guess=None,
 ):
-    """Solve the energy-conserving front using absolute nK and the exact rate."""
+    """Solve the energy-conserving front using nK and the modified Madsen rate."""
     T_0minus = float(T_0minus)
     nB_0minus = float(nB_0minus)
     a_0plus = float(a_0plus)
@@ -6241,7 +6305,7 @@ def _solve_front_energy_conserving_nK_once(
         )["Gamma_K"]
         rate_slope = float(rate_probe / delta_nK)
         if (not np.isfinite(rate_slope)) or rate_slope <= 0.0:
-            raise RuntimeError("downstream exact-rate slope must be positive")
+            raise RuntimeError("downstream kaon-rate slope must be positive")
         u_inf = float(thermo["u"])
         lam = float((-u_inf + np.sqrt(u_inf * u_inf + 4.0 * D_inf * rate_slope)) / (2.0 * D_inf))
         target = {
@@ -6391,6 +6455,7 @@ def _solve_front_energy_conserving_nK_once(
             "message": f"absolute-nK energy BVP failed: {exc}; last failure: {last_failure['message']}",
             "a_0plus": a_0plus,
             "rate_model": "exact_nonleptonic",
+            "rate_approximation": "madsen_muB_over_3",
             "composition_definition": "nK_over_local_nB",
             "current_definition": "u_nK_minus_D_dnK_dx",
             "_root_method": "solve_bvp_nK_parameter_1d",
@@ -6472,6 +6537,7 @@ def _solve_front_energy_conserving_nK_once(
         "bvp_nodes": int(sol.x.size),
         "bvp_parameters": np.asarray(sol.p, dtype=float),
         "rate_model": "exact_nonleptonic",
+        "rate_approximation": "madsen_muB_over_3",
         "composition_definition": "nK_over_local_nB",
         "current_definition": "u_nK_minus_D_dnK_dx",
         "_root_method": "solve_bvp_nK_parameter_1d",
@@ -6836,7 +6902,7 @@ def _solve_front_energy_conserving_uNmax_once(
         )["Gamma_K"]
         rate_slope = float(rate_probe / delta_nK)
         if (not np.isfinite(rate_slope)) or rate_slope <= 0.0:
-            raise RuntimeError("uNmax downstream exact-rate slope must be positive")
+            raise RuntimeError("uNmax downstream kaon-rate slope must be positive")
         u_inf = float(thermo_inf["u"])
         lam = float((-u_inf + np.sqrt(u_inf * u_inf + 4.0 * D_inf * rate_slope)) / (2.0 * D_inf))
         if (not np.isfinite(lam)) or lam <= 0.0:
@@ -6976,6 +7042,7 @@ def _solve_front_energy_conserving_uNmax_once(
             "T_0plus": T_0plus,
             "solver_variant": "energy_conserving_nK_fixed_T_0plus",
             "rate_model": "exact_nonleptonic",
+            "rate_approximation": "madsen_muB_over_3",
             "composition_definition": "nK_over_local_nB",
             "current_definition": "u_nK_minus_D_dnK_dx",
             "density_ratio_definition": "lambda_n_equals_nB_0minus_over_nB_inf",
@@ -7064,6 +7131,7 @@ def _solve_front_energy_conserving_uNmax_once(
             "T_0plus": T_0plus,
             "solver_variant": "energy_conserving_nK_fixed_T_0plus",
             "rate_model": "exact_nonleptonic",
+            "rate_approximation": "madsen_muB_over_3",
             "composition_definition": "nK_over_local_nB",
             "current_definition": "u_nK_minus_D_dnK_dx",
             "density_ratio_definition": "lambda_n_equals_nB_0minus_over_nB_inf",
@@ -7105,6 +7173,7 @@ def _solve_front_energy_conserving_uNmax_once(
             "T_0plus": T_0plus,
             "solver_variant": "energy_conserving_nK_fixed_T_0plus",
             "rate_model": "exact_nonleptonic",
+            "rate_approximation": "madsen_muB_over_3",
             "composition_definition": "nK_over_local_nB",
             "current_definition": "u_nK_minus_D_dnK_dx",
             "density_ratio_definition": "lambda_n_equals_nB_0minus_over_nB_inf",
@@ -7239,6 +7308,7 @@ def _solve_front_energy_conserving_uNmax_once(
         "branch_label": "muK-rich",
         "energy_flux_equation": "E_rgamma_const",
         "rate_model": "exact_nonleptonic",
+        "rate_approximation": "madsen_muB_over_3",
         "composition_definition": "nK_over_local_nB",
         "current_definition": "u_nK_minus_D_dnK_dx",
         "density_ratio_definition": "lambda_n_equals_nB_0minus_over_nB_inf",
@@ -8517,6 +8587,7 @@ def _solve_front_thermal_conducting_once(
         "bvp_scales": np.asarray(bvp_scales, dtype=float),
         "solver_variant": "thermal_conducting_nK_jK_T",
         "rate_model": "exact_nonleptonic",
+        "rate_approximation": "madsen_muB_over_3",
         "conductivity_model": kappa_model["name"],
         "conductivity_y_max": float(kappa_model["y_max"]),
         "energy_closure": "F_E = h*gamma*u - kappa_th*dT/dx",
@@ -9649,3 +9720,1594 @@ def z_time_evolution(
     if return_solver_results:
         result["solver_results"] = list(reversed(solver_results))
     return result
+
+
+# Isobaric slow fronts. These routines deliberately do not use the moving
+# momentum/relativistic energy closures of the comparison solvers above.
+def _slow_quark_state(muB, muK, T, B_one_forth, ms):
+    """Unboosted, charge-neutral thermodynamics in the existing EOS."""
+    P = float(PQM(muB, muK, B_one_forth, T, ms=ms))
+    e = float(edensQM(muB, muK, B_one_forth, T, ms=ms))
+    nB = float(nB_QM(muB, muK, B_one_forth, T, ms=ms))
+    nK = float(nK_QM(muB, muK, B_one_forth, T, ms=ms))
+    if not np.all(np.isfinite([P, e, nB, nK])) or nB <= 0:
+        raise RuntimeError("Nonphysical quark state on slow-front path")
+    return dict(muB=float(muB), muK=float(muK), T=float(T), P=P, e=e,
+                h=P + e, nB=nB, nK=nK, a=nK / nB)
+
+
+def _slow_isobar_state(pressure, muK, T, bag, ms, muB_guess=None):
+    """Positive-muB state shared by the path and automatic interface bracket."""
+    pressure_scale = max(abs(pressure), bag**4, 1.0)
+    def residual(muB):
+        return (PQM(muB, muK, bag, T, ms=ms) - pressure) / pressure_scale
+    if muB_guess is not None:
+        candidate = root(lambda value: [residual(float(value[0]))], [muB_guess], tol=1e-10)
+        if candidate.x[0] > 0 and abs(residual(float(candidate.x[0]))) < 1e-11:
+            return _slow_quark_state(float(candidate.x[0]), muK, T, bag, ms)
+    hi = max(2000.0, 4 * ms)
+    if residual(1e-6) >= 0:
+        raise RuntimeError("Isobar has no positive baryon chemical potential")
+    while residual(hi) < 0:
+        hi *= 2
+        if hi > 1e6:
+            raise RuntimeError("Cannot bracket the isobar")
+    muB = root_scalar(residual, bracket=(1e-6, hi), xtol=1e-9, rtol=1e-13).root
+    return _slow_quark_state(muB, muK, T, bag, ms)
+
+
+def _adiabatic_second_law_interface(pressure, h_over_nB, s_per_B_0minus, a_0minus,
+                                    bag, ms, muK_step=2.0, T_end=1e-4):
+    """Interface on the fixed-(P, h/nB) quark adiabat fixed by J_S(0+) = J_S(0-).
+
+    Per unit baryon flux, with E/jB = h/nB, J_B = jB and J_K(0+) = jB*a(0-),
+
+        J_S(0+)/jB = [h/nB - muB(0+) - a(0-)*muK(0+)] / T(0+)
+        J_S(0-)/jB = s/nB(0-).
+
+    J_S(0+)/jB equals s/nB(inf) at equilibrium (muK = 0) and falls along the
+    adiabat as muK grows, so the equality gives the largest a(0+), hence the
+    fastest front, that the second law allows. The adiabat is continued
+    outward in muK from equilibrium with the previous state as the guess.
+
+    Returns ``status``: ``"interior"`` with the interface state; ``"no_endpoint"``
+    when cold equilibrated quark matter already has h/nB above the upstream
+    value; ``"nm_stable"`` when s/nB(inf) < s/nB(0-) (no admissible front);
+    ``"direct_udd"`` when the adiabat reaches a = 1 with J_S still >= J_S(0-).
+    """
+    pressure_scale = max(abs(pressure), bag**4, 1.0)
+
+    def energy_error(state):
+        if ms == 0:
+            return 4 * (pressure + bag**4) / h_over_nB / state["nB"] - 1
+        return state["h"] / state["nB"] / h_over_nB - 1
+
+    def entropy_flux(state):
+        # J_S(0+) -> -inf as the adiabat reaches T = 0 with muB + a muK > h/nB.
+        if not state["T"] > 0:
+            return -np.inf
+        return (h_over_nB - state["muB"] - a_0minus * state["muK"]) / state["T"]
+
+    out = {"status": "no_endpoint", "s_per_B_0minus": float(s_per_B_0minus)}
+    # At fixed P the equilibrated h/nB rises with T (energy_error rises from
+    # its cold value); no endpoint if cold matter already exceeds h/nB(0-).
+    cold = _slow_isobar_state(pressure, 0.0, 0.0, bag, ms)
+    if energy_error(cold) >= 0:
+        return out
+    hi = 2.0
+    while energy_error(_slow_isobar_state(pressure, 0.0, hi, bag, ms)) < 0:
+        hi *= 1.5
+        if hi > 1000:
+            raise RuntimeError("Cannot bracket the equilibrated temperature")
+    T_inf = root_scalar(lambda temp: energy_error(_slow_isobar_state(pressure, 0.0, temp, bag, ms)),
+                        bracket=(0.0, hi), xtol=1e-12, rtol=1e-13).root
+    if not T_inf > 1e-9:
+        # Roundoff on the T(inf) = 0 edge itself: no positive-temperature endpoint.
+        return out
+    inf = _slow_isobar_state(pressure, 0.0, T_inf, bag, ms)
+    target = float(s_per_B_0minus)
+    out.update(T_inf=float(T_inf), s_per_B_inf=float(entropy_flux(inf)))
+    if entropy_flux(inf) < target:
+        out["status"] = "nm_stable"
+        return out
+
+    def equations(v, muK):
+        muB, T = np.exp(np.clip(v, -30, 20))
+        state = _slow_quark_state(muB, muK, T, bag, ms)
+        return [(state["P"] - pressure) / pressure_scale, energy_error(state)]
+
+    def adiabat(muK, guess):
+        solved = root(equations, np.log([guess["muB"], guess["T"]]), args=(muK,), tol=1e-12)
+        if np.max(np.abs(equations(solved.x, muK))) > 1e-10:
+            raise RuntimeError("Adiabat continuation failed")
+        muB, T = np.exp(solved.x)
+        return _slow_quark_state(muB, muK, T, bag, ms)
+
+    def deficit(muK, guess):
+        return entropy_flux(adiabat(muK, guess)) - target
+
+    previous, k = inf, 0.0
+    while True:
+        k_next = k + muK_step
+        try:
+            state = adiabat(k_next, previous)
+        except (RuntimeError, ValueError, FloatingPointError):
+            state = None
+        if state is None or state["T"] < T_end:
+            # The adiabat ends at T = 0, where J_S(0+) -> -inf: shrink to a
+            # solvable upper end with a negative deficit.
+            upper = k_next
+            while True:
+                try:
+                    if deficit(upper, previous) < 0:
+                        break
+                except (RuntimeError, ValueError, FloatingPointError):
+                    pass
+                upper = 0.5 * (k + upper)
+                if upper - k < 1e-9:
+                    raise RuntimeError("Cannot bracket the second-law interface near T = 0")
+            lower = k
+            break
+        if state["a"] >= 1:
+            k_udd = root_scalar(lambda kk: adiabat(kk, previous)["a"] - 1, bracket=(k, k_next),
+                                xtol=1e-10, rtol=1e-13).root
+            udd = adiabat(k_udd, previous)
+            if entropy_flux(udd) >= target:
+                out.update(status="direct_udd", T_udd=float(udd["T"]),
+                           entropy_flux_udd=float(entropy_flux(udd)))
+                return out
+            lower, upper = k, k_udd
+            break
+        if entropy_flux(state) < target:
+            lower, upper = k, k_next
+            break
+        previous, k = state, k_next
+    muK = root_scalar(lambda kk: deficit(kk, previous), bracket=(lower, upper),
+                      xtol=1e-12, rtol=1e-13).root
+    interface = adiabat(muK, previous)
+    out.update(status="interior", interface=interface, a_0plus=float(interface["a"]),
+               T_0plus=float(interface["T"]), muK_0plus=float(muK),
+               entropy_flux_0plus=float(entropy_flux(interface)))
+    return out
+
+
+_SECOND_LAW_OUTCOME_MESSAGES = {
+    "no_endpoint": "No positive-temperature equilibrated quark endpoint",
+    "nm_stable": "s/nB(inf) < s/nB(0-): neutron matter is stable on the adiabat",
+    "direct_udd": "udd matter on the adiabat already satisfies the second law",
+}
+
+
+def _second_law_outcome_fields(law):
+    """Result fields for an adiabatic second-law outcome; status/message only off the interior."""
+    fields = dict(second_law_outcome=law["status"],
+                  s_per_B_inf_equilibrium=law.get("s_per_B_inf", np.nan),
+                  T_inf_equilibrium=law.get("T_inf", np.nan))
+    if law["status"] != "interior":
+        fields.update(status=law["status"], T_udd=law.get("T_udd", np.nan),
+                      message=_SECOND_LAW_OUTCOME_MESSAGES[law["status"]])
+    return fields
+
+
+def _adiabatic_second_law_path(upstream, h_over_nB, T, bag, ms, path_rtol):
+    """Full-EOS second-law interface and its cached adiabatic path (shared since v4.12.0).
+
+    Used by solve_front_adiabatic_slow and semi_analytic_velocity_adiabatic_slow, so
+    both see the same interface. PNM: mu_n = muB(0-) and J_B = J_K = jB, so
+    J_S(0-)/jB = s/nB(0-) = [h/nB(0-) - muB(0-)]/T(0-) (zero at T(0-) = 0).
+    Returns (law, path); path is None unless law["status"] == "interior".
+    """
+    s_per_B_0minus = (h_over_nB - upstream["muB_0minus"]) / T if T > 0 else 0.0
+    law = _adiabatic_second_law_interface(upstream["P_0minus"], h_over_nB, s_per_B_0minus,
+                                          upstream["a_0minus"], bag, ms)
+    if law["status"] != "interior":
+        return law, None
+    # The temperature branch of the cached path is a bracketed root;
+    # fall back to the fraction branch if it misses the marched state.
+    path, last_error = None, "interface mismatch"
+    for kwargs in (dict(a_0plus=None, T_0plus=law["T_0plus"]),
+                   dict(a_0plus=law["a_0plus"], T_0plus=None)):
+        try:
+            candidate = _slow_front_path("adiabatic", upstream["P_0minus"], h_over_nB, T,
+                                         bag, ms, kwargs["a_0plus"], kwargs["T_0plus"], path_rtol)
+        except (RuntimeError, ValueError, FloatingPointError) as exc:
+            last_error = str(exc)
+            continue
+        if abs(candidate.interface["a"] - law["a_0plus"]) <= 1e-8 * max(law["a_0plus"], 1e-3):
+            path = candidate
+            break
+    if path is None:
+        # Keep the underlying message (e.g. table non-convergence) for callers' retries.
+        raise RuntimeError(last_error)
+    return law, path
+
+
+class _SlowFrontPath:
+    """Flux-independent EOS path and integral r = integral D_K dnK.
+
+    All EOS roots are completed before collocation. The table parameter w is
+    muK/muK(0+) for isothermal and near-equilibrium warm paths. Adiabatic
+    paths reaching lower temperatures join a chemical-imbalance chart to
+    T^(1/3) affine in w^2, resolving the integrable cold diffusion singularity.
+    None of these table coordinates is the spatial coordinate.
+    """
+
+    def __init__(self, closure, pressure, h_over_nB, T, bag, ms,
+                 a_0plus, T_0plus, path_rtol):
+        self.closure, self.pressure, self.h_over_nB = closure, pressure, h_over_nB
+        self.bag, self.ms, self.path_rtol = bag, ms, path_rtol
+        self.pressure_scale = max(abs(pressure), bag**4, 1.0)
+        self._points = {}
+        self._cold_integrands = {}
+        if closure == "isothermal":
+            self.inf = self.isobar(0.0, T)
+            self.interface = self.at_fraction(a_0plus, T)
+        else:
+            # At fixed P the equilibrated h/nB increases from its cold value.
+            cold = self.isobar(0.0, 0.0)
+            if cold["h"] / cold["nB"] >= h_over_nB:
+                raise RuntimeError("No positive-temperature equilibrated slow-front endpoint")
+            hi = 2.0
+            while self.energy_error(self.isobar(0.0, hi)) < 0:
+                hi *= 1.5
+                if hi > 1000:
+                    raise RuntimeError("Cannot bracket the equilibrated temperature")
+            T_inf = root_scalar(lambda temp: self.energy_error(self.isobar(0.0, temp)),
+                                bracket=(0.0, hi), xtol=1e-10, rtol=1e-12).root
+            self.inf = self.isobar(0.0, T_inf)
+            if T_0plus is not None:
+                if ms == 0 and T_0plus >= T_inf:
+                    raise RuntimeError("Massless K-rich interface requires T_0plus < T_inf")
+                self.interface = self.at_temperature(T_0plus)
+            else:
+                # Solve P, h/nB and the requested local fraction together.
+                def equations(v):
+                    muB, muK, temperature = v
+                    if muB <= 0 or muK < 0 or temperature < 0:
+                        return np.full(3, 1e3)
+                    state = self.state(muB, muK, temperature)
+                    return [self.pressure_error(state), self.energy_error(state),
+                            state["a"] - a_0plus]
+                solved = root(equations, [self.inf["muB"],
+                                          max(1.0, 0.5 * self.inf["muB"] * a_0plus),
+                                          0.7 * T_inf], tol=1e-10)
+                if np.max(np.abs(equations(solved.x))) > 1e-9:
+                    raise RuntimeError("Requested adiabatic interface fraction is unavailable")
+                self.interface = self.state(*solved.x)
+        if not (0 <= self.inf["a"] < self.interface["a"] < 1):
+            raise RuntimeError("Slow front requires an interior, K-rich interface")
+        self.tau_inf = self.inf["T"]**(1.0 / 3.0)
+        self.delta_tau = self.tau_inf - self.interface["T"]**(1.0 / 3.0)
+        self.cold_chart = closure == "adiabatic" and self.interface["T"] < 0.9 * self.inf["T"]
+        self._points[0.0], self._points[1.0] = self.inf, self.interface
+        self.core_join = 0.125
+        if self.cold_chart:
+            # At finite ms, T can turn very slightly near equilibrium. A
+            # temperature-only chart would skip the small-muK segment. Use
+            # muK there, joining the cold T^(1/3) chart with matching first
+            # and second derivatives. This changes only parameterization.
+            step = 1e-4
+            ks = []
+            for offset in (-2, -1, 0, 1, 2):
+                w = self.core_join + offset * step
+                state = self.at_temperature((self.tau_inf - self.delta_tau * w*w)**3)
+                self._points[w] = state
+                ks.append(state["muK"])
+            slope = (ks[0] - 8 * ks[1] + 8 * ks[3] - ks[4]) / (12 * step)
+            curvature = (-ks[0] + 16 * ks[1] - 30 * ks[2] + 16 * ks[3] - ks[4]) / (12 * step**2)
+            self.core_muK = BPoly.from_derivatives([0, self.core_join],
+                [[0, ks[2] / self.core_join, 0], [ks[2], slope, curvature]])
+        self._tabulate()
+
+    def state(self, muB, muK, T):
+        return _slow_quark_state(muB, muK, T, self.bag, self.ms)
+
+    def pressure_error(self, state):
+        return (state["P"] - self.pressure) / self.pressure_scale
+
+    def energy_error(self, state):
+        if self.ms == 0:
+            # Exact conformal identity, not a constant-muB approximation.
+            nB_target = 4 * (self.pressure + self.bag**4) / self.h_over_nB
+            return nB_target / state["nB"] - 1
+        return state["h"] / state["nB"] / self.h_over_nB - 1
+
+    def isobar(self, muK, T, muB_guess=None):
+        return _slow_isobar_state(self.pressure, muK, T, self.bag, self.ms, muB_guess)
+
+    def _composition_root(self, T, residual, allow_turn=False):
+        lo = self.isobar(0, T)
+        near_turn = allow_turn and T >= self.inf["T"] * (1 - 1e-12)
+        if residual(lo) >= 0 or near_turn:
+            if not allow_turn:
+                raise RuntimeError("Requested interface is not on the positive-imbalance branch")
+            # T may have a shallow maximum at positive muK for finite ms.
+            # Select the K-rich (larger-muK) root if two interfaces exist.
+            def objective(k):
+                return residual(self.isobar(k, T))
+            hi = 50.0
+            for _ in range(20):
+                if objective(hi) > 0:
+                    break
+                hi *= 1.5
+            minimum = minimize_scalar(objective, bounds=(0, hi), method="bounded",
+                                      options={"xatol": 1e-8})
+            if not minimum.success or minimum.fun >= 0 or objective(hi) <= 0:
+                raise RuntimeError("Requested interface temperature has no resolved K-rich root")
+            solution = root_scalar(objective, bracket=(minimum.x, hi), xtol=1e-10, rtol=1e-12)
+            return self.isobar(solution.root, T)
+        hi = 50.0
+        for _ in range(20):
+            state = self.isobar(hi, T)
+            if residual(state) >= 0:
+                muK = root_scalar(lambda k: residual(self.isobar(k, T)),
+                                  bracket=(0.0, hi), xtol=1e-10, rtol=1e-12).root
+                return self.isobar(muK, T)
+            if state["a"] >= 1 - 1e-10:
+                break
+            hi *= 1.5
+        raise RuntimeError("Requested interface exceeds the physical composition branch")
+
+    def at_fraction(self, fraction, T):
+        return self._composition_root(T, lambda state: state["a"] - fraction)
+
+    def at_temperature(self, T):
+        return self._composition_root(T, self.energy_error, allow_turn=True)
+
+    def at_imbalance(self, muK):
+        def equations(v):
+            # Finite log iterates keep speculative root steps in the EOS domain.
+            muB, T = np.exp(np.clip(v, -30, 20))
+            state = self.state(muB, muK, T)
+            return [self.pressure_error(state), self.energy_error(state)]
+        solved = root(equations, np.log([self.inf["muB"], self.inf["T"]]), tol=1e-10)
+        if np.max(np.abs(equations(solved.x))) > 1e-10 or np.any(np.abs(solved.x) >= 20):
+            raise RuntimeError("Equilibrium chemical-imbalance continuation failed")
+        muB, T = np.exp(solved.x)
+        return self.state(muB, muK, T)
+
+    def point(self, w):
+        w = float(w)
+        if w in self._points:
+            return self._points[w]
+        if self.closure == "isothermal":
+            state = self.isobar(w * self.interface["muK"], self.inf["T"],
+                                self.inf["muB"] * (1 - w) + self.interface["muB"] * w)
+        else:
+            if not self.cold_chart:
+                state = self.at_imbalance(w * self.interface["muK"])
+                self._points[w] = state
+                return state
+            if w < self.core_join:
+                muK = float(self.core_muK(w))
+                state = self.at_imbalance(muK)
+                self._points[w] = state
+                return state
+            T = (self.tau_inf - self.delta_tau * w*w)**3
+            nearest = min(self._points, key=lambda old: abs(old - w))
+            seed = self._points[nearest]
+            # Positive chemical imbalance selects the continuous physical root.
+            def equations(v):
+                muB, muK = np.exp(np.clip(v, -30, 20))
+                state = self.state(muB, muK, T)
+                return [self.pressure_error(state), self.energy_error(state)]
+            guess = [seed["muB"], max(seed["muK"], w * self.interface["muK"], 1e-6)]
+            try:
+                solved = root(equations, np.log(guess), tol=1e-10)
+                valid = (np.max(np.abs(equations(solved.x))) <= 1e-10 and
+                         np.all(np.abs(solved.x) < 20))
+            except (RuntimeError, ValueError, FloatingPointError):
+                valid = False
+            if not valid:
+                state = self.at_temperature(T)
+            else:
+                state = self.state(*np.exp(solved.x), T)
+        self._points[w] = state
+        return state
+
+    def _cold_integrand(self, w, state):
+        """D dnK/dw using implicit derivatives in T^2, including T=0.
+
+        d(T^2)/dw and invD both contain T^(5/3); cancel that factor
+        analytically. One-sided thermal derivatives at zero retain the
+        existing massive-EOS low-T approximation instead of changing it.
+        """
+        if w in self._cold_integrands:
+            return self._cold_integrands[w]
+        muB, muK, T = state["muB"], state["muK"], state["T"]
+        def quantities(b, k, t2):
+            st = self.state(b, k, np.sqrt(t2))
+            return np.array([self.pressure_error(st), self.energy_error(st), st["nK"]])
+        columns = []
+        for axis, value in enumerate((muB, muK, T*T)):
+            step = max(abs(value) * 1e-4, 1e-4)
+            center = [muB, muK, T*T]
+            def offset(amount):
+                args = center.copy()
+                args[axis] += amount * step
+                return quantities(*args)
+            if axis == 2 and value < 2 * step:
+                derivative = (-3 * offset(0) + 4 * offset(1) - offset(2)) / (2 * step)
+            else:
+                derivative = (offset(-2) - 8 * offset(-1) + 8 * offset(1) - offset(2)) / (12 * step)
+            columns.append(derivative)
+        derivatives = np.asarray(columns).T
+        chemical_slopes = np.linalg.solve(derivatives[:2, :2], -derivatives[:2, 2])
+        dnK_dT2 = derivatives[2, 2] + derivatives[2, :2] @ chemical_slopes
+        qD = _TRANSPORT_QD_COEFF * muB / 3
+        tau = T**(1.0 / 3.0)
+        denominator = _TRANSPORT_D_PREFACTOR * (
+            _TRANSPORT_H_CONST / qD**(2.0 / 3.0) + np.pi**3 * tau / (12 * qD))
+        value = float(-12 * self.delta_tau * w * dnK_dT2 / denominator)
+        self._cold_integrands[w] = value
+        return value
+
+    def _tabulate(self):
+        # Refine both the thermodynamic interpolation and the diffusion integral.
+        w = np.linspace(0.0, 1.0, 33)
+        names = ("muB", "muK", "T", "nB", "nK", "a")
+        thermo_rtol = min(self.path_rtol, 1e-8)
+        def table(nodes):
+            states = [self.point(t) for t in nodes]
+            data = np.array([[st[key] for key in names] for st in states]).T
+            if np.any(np.diff(data[4]) <= 0):
+                # At the cold endpoint differences below machine precision
+                # are allowed; the regular integral remains strictly monotone.
+                if np.min(np.diff(data[4])) < -1e-9 * max(abs(data[4, -1]), 1):
+                    raise RuntimeError("Slow-front path lost its monotone density branch")
+            thermo = CubicSpline(nodes, data, axis=1)
+            invD = np.array([_microphysics_from_quark_state_energy(st["muB"], st["T"],
+                              allow_zero_temperature=True)["invD"] for st in states])
+            integrand = np.empty(len(nodes))
+            ordinary = np.ones(len(nodes), dtype=bool)
+            if self.cold_chart:
+                # Use ordinary spline derivatives through the massive EOS's
+                # thermal transition. The implicit derivative is needed only
+                # where the cold nK differences lose floating-point precision.
+                ordinary = data[2] >= 0.02
+            integrand[ordinary] = thermo(nodes[ordinary], 1)[4] / invD[ordinary]
+            for i in np.flatnonzero(~ordinary):
+                integrand[i] = self._cold_integrand(nodes[i], states[i])
+            if not np.all(np.isfinite(integrand)) or np.any(integrand <= 0):
+                raise RuntimeError("Diffusion-density integral is not positive and finite")
+            primitive = CubicSpline(nodes, integrand).antiderivative()
+            return states, data, thermo, primitive
+
+        for iteration in range(14):
+            states, data, thermo, primitive = table(w)
+            mid = (w[:-1] + w[1:]) / 2
+            fine_w = np.sort(np.concatenate([w, mid]))
+            fine_states, fine_data, fine_thermo, fine_primitive = table(fine_w)
+            exact = fine_data[:, 1::2]
+            scales = np.maximum(np.max(np.abs(data), axis=1), 1.0)
+            errors = np.max(np.abs(thermo(mid) - exact) / scales[:, None], axis=0)
+            differences = np.abs(np.diff(fine_primitive(w)) - np.diff(primitive(w)))
+            integral_scale = fine_primitive(1) - fine_primitive(0)
+            integral_error = np.max(np.abs((fine_primitive(w) - fine_primitive(0)) -
+                                          (primitive(w) - primitive(0)))) / integral_scale
+            if np.max(errors) < thermo_rtol and integral_error < self.path_rtol:
+                w, states, data, thermo, primitive = fine_w, fine_states, fine_data, fine_thermo, fine_primitive
+                break
+            refine = ((errors >= thermo_rtol) |
+                      (differences > self.path_rtol * integral_scale * np.diff(w)))
+            if not np.any(refine):
+                refine[np.argmax(differences)] = True
+            w = np.sort(np.concatenate([w, mid[refine]]))
+        else:
+            raise RuntimeError("Slow-front EOS/diffusion table did not converge")
+        self.table_nodes, self.table_error = len(w), float(max(np.max(errors), integral_error))
+        r = primitive(w) - primitive(0)
+        self.r_scale = float(r[-1])
+        self.primitive = primitive
+        self.thermo = thermo
+        self.w_from_r = PchipInterpolator(r / self.r_scale, w)
+        # Smooth C2 interpolants and their derivatives are used by collocation.
+        z = r / self.r_scale
+        rates = np.array([_exact_kaon_transport_rate(st["muB"], st["muK"], st["T"],
+                                                   ms=self.ms)["Gamma_K"] for st in states])
+        self.fraction = CubicSpline(z, data[5])
+        self.rate = CubicSpline(z, rates)
+        self.da_dr = float(self.fraction(0, 1) / self.r_scale)
+        self.drate_dr = float(self.rate(0, 1) / self.r_scale)
+        if self.drate_dr <= 0:
+            raise RuntimeError("Equilibrium has no exponentially decaying K tail")
+
+    def equilibrium_rate_slope(self):
+        """Direct dGamma_K/dr at isothermal equilibrium, Richardson-extrapolated.
+
+        Table nodes never reach muK < 2*pi*T at low temperature, where the
+        spline slope can be wrong by order one. Two tiny imbalances lie in the
+        linear-rate regime; r uses the same primitive as the collocation.
+        """
+        if self.closure != "isothermal":
+            raise RuntimeError("Direct equilibrium rate slope is implemented for isothermal paths")
+        if getattr(self, "_rate_slope", None) is None:
+            slopes = []
+            for w in (1e-7, 2e-7):
+                state = self.isobar(w * self.interface["muK"], self.inf["T"], self.inf["muB"])
+                rate = _exact_kaon_transport_rate(state["muB"], state["muK"], state["T"],
+                                                  ms=self.ms)["Gamma_K"]
+                slopes.append(rate / (self.primitive(w) - self.primitive(0)))
+            slope = float(2 * slopes[0] - slopes[1])
+            if not np.isfinite(slope) or slope <= 0:
+                raise RuntimeError("Equilibrium has no exponentially decaying K tail")
+            self._rate_slope = slope
+        return self._rate_slope
+
+    def coordinate(self, z):
+        """Invert the stored integral, without an EOS root or derivative loss."""
+        w = self.w_from_r(z)
+        for _ in range(8):
+            residual = self.primitive(w) - self.primitive(0) - z * self.r_scale
+            if np.max(np.abs(residual)) <= 1e-13 * self.r_scale:
+                return w
+            w = np.clip(w - residual / self.primitive(w, 1), 0, 1)
+        raise RuntimeError("Diffusion integral inversion failed")
+
+    def fields(self, z):
+        """Interpolated chemical potentials/temperature; no EOS roots."""
+        w = self.coordinate(z)
+        fields = self.thermo(w)[:3]
+        if self.cold_chart:
+            # Interpolating T itself can overshoot below zero near its cubic
+            # cold endpoint. Its known parameterization is nonnegative.
+            tau = self.interface["T"]**(1.0 / 3.0) + self.delta_tau * (1 - w*w)
+            fields[2] = np.where(w >= self.core_join, tau**3, fields[2])
+        return fields
+
+
+@lru_cache(maxsize=8)
+def _slow_front_path(closure, pressure, h_over_nB, T, bag, ms,
+                     a_0plus, T_0plus, path_rtol):
+    # The cached path is immutable after construction and contains no BVP data.
+    return _SlowFrontPath(closure, pressure, h_over_nB, T, bag, ms,
+                          a_0plus, T_0plus, path_rtol)
+
+
+def _slow_tail_decay(A, B):
+    """Positive root of lambda**2 + A*lambda - B = 0 and dlog(lambda)/dlog(jB)."""
+    discriminant = np.hypot(A, 2 * np.sqrt(B))
+    lam = 2 * B / (discriminant + A) if A >= 0 else (discriminant - A) / 2
+    return lam, -A / (2 * lam + A)
+
+
+# Cold isothermal fronts have a conversion layer up to ~1e7 times thinner than
+# the equilibrium tail that sets the compact coordinate. Backward shooting from
+# the tail resolves it adaptively and seeds (or replaces) the collocation.
+def _slow_front_shoot(path, jB, a_0minus, rate_slope, z_start, rtol, dense=False):
+    """Integrate a fixed-flux front from the equilibrium tail toward the interface.
+
+    The start lies on the decaying eigenvector at r = z_start*r_scale; in this
+    direction components off that solution decay. Returns the mismatch
+    (J_K(0+) - jB*a_inf)/(jB*(a(0-) - a_inf)) - 1, the solution in
+    y = x_start - x, and lambda_inf. +inf: the trajectory fell back to
+    equilibrium; -inf: it never reached the interface.
+    """
+    a_inf, r_scale = path.inf["a"], path.r_scale
+    lam, _ = _slow_tail_decay(jB * path.da_dr, rate_slope)
+    scale = jB * (a_0minus - a_inf)
+
+    def rhs(y, v):
+        z = min(max(v[0], 0.0), 1.0)
+        return [-(jB * (float(path.fraction(z)) - a_inf) - v[1] * scale) / r_scale,
+                float(path.rate(z)) / scale]
+
+    def interface(y, v):
+        return v[0] - 1.0
+
+    def fell_back(y, v):
+        return v[0] - 0.5 * z_start
+
+    interface.terminal, interface.direction = True, 1
+    fell_back.terminal, fell_back.direction = True, -1
+    start = [z_start, (jB * path.da_dr + lam) * z_start * r_scale / scale]
+    try:
+        sol = solve_ivp(rhs, (0.0, 200.0 / lam), start, method="LSODA", events=(interface, fell_back),
+                        rtol=rtol, atol=1e-4 * z_start, dense_output=dense)
+    except ValueError:   # SciPy's event-root search can fail at tight tolerances
+        return np.nan, None, lam
+    if sol.t_events[0].size:
+        return float(sol.y_events[0][0][1] - 1.0), sol, lam
+    return (np.inf if sol.t_events[1].size else -np.inf), sol, lam
+
+
+def _slow_front_shooting_flux(path, a_0minus, rate_slope, center, z_start=1e-10,
+                              rtol=1e-10, bracket=None):
+    """Flux whose backward-shot trajectory satisfies J_K(0+) = jB*a(0-)."""
+    def mismatch(log_jB):
+        value = _slow_front_shoot(path, np.exp(log_jB), a_0minus, rate_slope, z_start, rtol)[0]
+        return float(np.clip(value, -1e3, 1e3))
+
+    windows = [bracket] if bracket is not None else [(0.2, 3.0, 13), (0.01, 100.0, 41)]
+    for low, high, count in windows:
+        grid = np.log(center) + np.linspace(np.log(low), np.log(high), count)
+        values = [mismatch(g) for g in grid]
+        for k in range(count - 1):
+            if values[k] == 0:
+                return float(np.exp(grid[k]))
+            if values[k] * values[k + 1] < 0:
+                # A bracket across the +-inf branches is a jump, not a root.
+                try:
+                    root_found = root_scalar(mismatch, bracket=(grid[k], grid[k + 1]),
+                                             method="brentq", xtol=1e-13)
+                except ValueError:   # a failed shot inside the bracket
+                    continue
+                if root_found.converged and abs(mismatch(root_found.root)) <= 1e-8:
+                    return float(np.exp(root_found.root))
+    raise RuntimeError("Backward shooting found no interface flux")
+
+
+def _slow_front_shooting_profile(path, jB, a_0minus, rate_slope, current_scale,
+                                 kappa_factor, tail_eps, z_start=1e-10, rtol=1e-10):
+    """Shot trajectory on the solver's compact coordinate, s in [0, 1 - tail_eps].
+
+    Rows are r/r_scale and (J_K - jB*a_inf)/current_scale. LSODA steps
+    cluster at the layer; a logarithmic x grid adds coverage, and the exact
+    decaying eigen-solution continues the tail beyond the shot start.
+    """
+    mismatch, sol, lam = _slow_front_shoot(path, jB, a_0minus, rate_slope, z_start, rtol,
+                                           dense=True)
+    if not np.isfinite(mismatch):
+        raise RuntimeError("Backward shooting did not reach the interface")
+    reach = float(sol.t_events[0][0])
+    # Four dense-output points per LSODA step keep the Hermite cubic used for
+    # validation accurate between steps. Nodes closer than 1e-4 of the layer
+    # half-width would let dense-output roundoff dominate its derivative.
+    x_half = reach - float(np.interp(0.5, sol.y[0], sol.t))
+    steps = (sol.t[:-1, None] + np.diff(sol.t)[:, None] * np.linspace(0, 1, 5)[None, :-1]).ravel()
+    candidates = np.unique(np.concatenate([np.geomspace(1e-4 * x_half, reach, 2001),
+                                           reach - steps]))
+    x = [0.0]
+    for value in candidates[(candidates > 0) & (candidates < reach)]:
+        if value - x[-1] >= 1e-4 * x_half:
+            x.append(value)
+    x = np.array(x[:-1] + [reach] if reach - x[-1] < 1e-4 * x_half else x + [reach])
+    v = sol.sol(reach - x)
+    x_end = -kappa_factor / lam * np.log(tail_eps)
+    if x[-1] < x_end:
+        s_tail = np.linspace(-np.expm1(-lam * x[-1] / kappa_factor), 1 - tail_eps, 201)[1:]
+        x_tail = -kappa_factor / lam * np.log1p(-s_tail)
+        x, v = (np.concatenate([x, x_tail]),
+                np.hstack([v, v[:, -1:] * np.exp(-lam * (x_tail - x[-1]))]))
+    else:
+        keep = x < x_end
+        x, v = (np.append(x[keep], x_end),
+                np.hstack([v[:, keep], sol.sol(reach - x_end)[:, None]]))
+    s = -np.expm1(-lam * x / kappa_factor)
+    s[-1] = 1 - tail_eps
+    keep = np.concatenate([[True], np.diff(s) > 0])
+    scale = jB * (a_0minus - path.inf["a"])
+    return s[keep], np.vstack((v[0, keep], v[1, keep] * scale / current_scale)), mismatch
+
+
+def _slow_layer_half_point(path, rate_primitive, jB, rate_slope, kappa_factor):
+    """Advection-free estimate of the layer half-point in s; no EOS calls."""
+    z = np.linspace(0.5, 1.0, 201)
+    width = path.r_scale / np.sqrt(2 * path.r_scale * (rate_primitive(z) - rate_primitive(0)))
+    lam, _ = _slow_tail_decay(jB * path.da_dr, rate_slope)
+    return float(-np.expm1(-lam * np.sum(0.5 * (width[1:] + width[:-1]) * np.diff(z))
+                           / kappa_factor))
+
+
+def _slow_layer_mesh(base, s, z):
+    """Compact mesh plus 40 logarithmic nodes per decade around the layer half-point."""
+    s_half = float(np.interp(0.5, z[::-1], s[::-1]))
+    low, high = 1e-3 * s_half, max(30 * s_half, 1e-2)
+    extra = np.geomspace(low, high, int(40 * np.log10(high / low)) + 1)
+    return np.unique(np.concatenate([base, extra[extra < base[-1]]])), s_half
+
+
+def _resolve_interface_closure(closure, interface_closure, explicit_interface, NM_type):
+    """Resolve the interface closure; the second law is the default since v4.11.0.
+
+    interface_closure=None selects "second_law" when the caller leaves the
+    interface free, and the legacy closure ("gibbs" for the isothermal
+    branches, "prescribed" for the adiabatic one) when the caller fixes it
+    with an explicit a_0plus or T_0plus, so explicit-interface calls keep
+    their pre-v4.11 results. The second law needs the PNM upstream state
+    (mu_n = muB(0-), J_K = J_B); other NM_type values must fix the interface
+    explicitly.
+    """
+    legacy = "gibbs" if closure == "isothermal" else "prescribed"
+    allowed = (legacy, "second_law")
+    if interface_closure is None:
+        interface_closure = legacy if explicit_interface else "second_law"
+    if interface_closure not in allowed:
+        raise ValueError(f"interface_closure for the {closure} closure must be one of {allowed}")
+    if interface_closure == "second_law" and explicit_interface:
+        raise ValueError("interface_closure='second_law' sets the interface; omit a_0plus and T_0plus "
+                         "(pass interface_closure=%r to prescribe it)" % legacy)
+    if interface_closure == "second_law" and NM_type != "PNM":
+        raise ValueError("The second-law interface closure (the default) requires NM_type='PNM'; "
+                         "for %s pass a_0plus or T_0plus with interface_closure=%r" % (NM_type, legacy))
+    return interface_closure
+
+
+def _solve_front_slow(closure, T, nB_0minus, B_one_forth, a_0plus, T_0plus,
+                      ms, param, NM_type, tail_eps, n_mesh, tol_bvp, max_nodes,
+                      jB_guess, kappa_factor, return_profile, verb,
+                      continuation_guess, return_continuation, path_rtol,
+                      initial_guess_mode="default", interface_closure=None):
+    for name, value in (("nB_0minus", nB_0minus), ("B_one_forth", B_one_forth),
+                        ("tol_bvp", tol_bvp), ("kappa_factor", kappa_factor),
+                        ("path_rtol", path_rtol)):
+        if not np.isfinite(value) or value <= 0:
+            raise ValueError(name + " must be positive and finite")
+    if not np.isfinite(T) or T < 0 or (closure == "isothermal" and T == 0):
+        raise ValueError("Temperature must be nonnegative (strictly positive for isothermal)")
+    if not np.isfinite(ms) or ms < 0:
+        raise ValueError("ms must be nonnegative and finite")
+    if (not 0 < tail_eps < 1 or not 0 < 1 - tail_eps < 1
+            or n_mesh < 13 or max_nodes < n_mesh):
+        raise ValueError("Invalid tail truncation or BVP mesh controls")
+    if jB_guess is not None and (not np.isfinite(jB_guess) or jB_guess <= 0):
+        raise ValueError("jB_guess must be positive and finite")
+    if initial_guess_mode not in ("default", "shooting", "auto"):
+        raise ValueError("initial_guess_mode must be 'default', 'shooting' or 'auto'")
+    if initial_guess_mode != "default" and closure != "isothermal":
+        raise ValueError("Shooting initialization is implemented for the isothermal closure")
+    auto = closure == "isothermal" and np.isnan(a_0plus)
+    if not auto and a_0plus is not None and (not np.isfinite(a_0plus) or not 0 < a_0plus < 1):
+        raise ValueError("a_0plus must lie strictly between zero and one")
+    if auto and NM_type != "PNM":
+        raise ValueError("Automatic isothermal interface ceiling requires NM_type='PNM'")
+    explicit = (not auto) if closure == "isothermal" else (a_0plus is not None or T_0plus is not None)
+    interface_closure = _resolve_interface_closure(closure, interface_closure, explicit, NM_type)
+    second_law = interface_closure == "second_law"
+    result = {
+        "success": False, "status": "thermodynamic_path_failed", "message": "",
+        "hydrodynamic_model": "nonrelativistic_isobaric", "closure": closure,
+        # Legacy label retained for saved-result readers; the rate is approximate.
+        "rate_model": "exact_nonleptonic", "rate_approximation": "madsen_muB_over_3",
+        "alpha_s": float(_TRANSPORT_ALPHA_S), "h_D": float(_TRANSPORT_H_CONST),
+        "ms": float(ms), "quark_branch": "massless" if ms == 0 else "massive",
+        "composition_definition": "nK_over_local_nB",
+        "current_definition": "u_nK_minus_D_K_dnK_dx",
+        "interface_closure": interface_closure,
+        "tail_eps": float(tail_eps), "kappa_factor": float(kappa_factor),
+        "tol_bvp": float(tol_bvp), "path_rtol": float(path_rtol),
+        "bvp_max_rms_residual": np.nan,
+        "massive_low_temperature_eos": "existing_SQMsolver_cutoff" if ms else None,
+        "initial_guess_mode": initial_guess_mode, "solution_method": None,
+        "tail_rate_slope": "table" if initial_guess_mode == "default" else "direct",
+    }
+    try:
+        upstream = _isothermal_upstream_nuclear_state(T, nB_0minus, param, NM_type)
+        result.update(upstream)
+        if auto:
+            equilibrium = _slow_isobar_state(upstream["P_0minus"], 0.0, T, B_one_forth, ms)
+            # The massive equilibrium already has a_inf > 0. The legacy
+            # near-zero floor would require negative muK and is off this branch.
+            a_floor = max(1e-8, equilibrium["a"] * (1 + 1e-6))
+            ceiling = _solve_a_0plus_max(upstream["muB_0minus"], upstream["P_0minus"],
+                                        T, B_one_forth, ms=ms, a_floor=a_floor,
+                                        criterion="affinity" if second_law else "gibbs")
+            result.update(a_0plus_max=ceiling["a_0plus_max"],
+                          a_0plus_max_status=ceiling["status"])
+            if ceiling["status"] != "interior":
+                raise RuntimeError("Automatic interface ceiling is not interior")
+            a_0plus = ceiling["a_0plus_max"]
+        h_over_nB = upstream["h_0minus"] / nB_0minus
+        if second_law and closure == "adiabatic":
+            law, path = _adiabatic_second_law_path(upstream, h_over_nB, float(T),
+                                                   float(B_one_forth), float(ms), float(path_rtol))
+            result.update(_second_law_outcome_fields(law))
+            if law["status"] != "interior":
+                return result
+        else:
+            path = _slow_front_path(closure, upstream["P_0minus"], h_over_nB, float(T),
+                                    float(B_one_forth), float(ms), a_0plus, T_0plus,
+                                    float(path_rtol))
+        if not path.interface["a"] < upstream["a_0minus"]:
+            raise RuntimeError("Interface fraction must be below the upstream K fraction")
+        rate_slope = (path.drate_dr if initial_guess_mode == "default"
+                      else path.equilibrium_rate_slope())
+    except (RuntimeError, ValueError, FloatingPointError) as exc:
+        result["message"] = str(exc)
+        return result
+    for suffix, state in (("0plus", path.interface), ("inf", path.inf)):
+        for key, value in state.items():
+            result[key + "_" + suffix] = value
+    result.update(a_0plus_source="second_law" if second_law else ("maximum" if auto else (
+        "temperature" if T_0plus is not None else "prescribed")),
+        T_0minus=float(T), path_nodes=path.table_nodes, path_error=path.table_error,
+        r_0plus=path.r_scale)
+    # Entropy flux per unit baryon flux, J_S = (E - muB J_B - muK J_K)/T, with
+    # J_K(0+) = jB a(0-). E/jB is h/nB (adiabatic) or h/nB at infinity, where
+    # the heat flux vanishes (isothermal). Bulk production is non-negative for
+    # both closures; the interface jump is the second-law test.
+    E_per_B = (h_over_nB if closure == "adiabatic"
+               else path.inf["h"] / path.inf["nB"])
+    # np.float64 division: T(0+) = 0 (exact cold endpoint) gives a signed infinity.
+    with np.errstate(divide="ignore", invalid="ignore"):
+        J_minus = (np.float64(E_per_B - upstream["muB_0minus"]) / np.float64(T) if T > 0 else (
+            0.0 if closure == "adiabatic" else np.nan))
+        state = path.interface
+        J_plus = (np.float64(E_per_B - state["muB"] - upstream["a_0minus"] * state["muK"])
+                  / np.float64(state["T"]))
+        if closure == "isothermal":
+            jump = (np.float64(upstream["muB_0minus"] - state["muB"]
+                               - upstream["a_0minus"] * state["muK"]) / np.float64(T))
+        else:
+            jump = J_plus - J_minus
+    result.update(entropy_flux_per_baryon_0minus=float(J_minus),
+                  entropy_flux_per_baryon_0plus=float(J_plus),
+                  entropy_flux_jump_per_baryon=float(jump))
+    a_inf, a_0minus = path.inf["a"], upstream["a_0minus"]
+    rate_primitive = path.rate.antiderivative()
+    current_scale = np.sqrt(2 * path.r_scale * (rate_primitive(1) - rate_primitive(0)))
+    jB_scale = current_scale / (a_0minus - a_inf)
+    jB_initial = jB_scale if jB_guess is None else float(jB_guess)
+
+    def tail(jB):
+        return _slow_tail_decay(jB * path.da_dr, rate_slope)
+
+    def flux(p):
+        # Limit trial iterates to finite arithmetic, never an accepted speed.
+        return jB_scale * np.exp(np.clip(p[0], -40, 40))
+
+    def interpolate(spline, z, derivative=False):
+        clipped = np.clip(z, 0, 1)
+        slope = spline(clipped, 1)
+        return slope if derivative else spline(clipped) + (z - clipped) * slope
+
+    def rhs(s, y, p):
+        jB = flux(p)
+        lam, _ = tail(jB)
+        dx_ds = kappa_factor / lam / (1 - s)
+        return np.vstack((dx_ds / path.r_scale * (
+            jB * (interpolate(path.fraction, y[0]) - a_inf) - current_scale * y[1]),
+            -dx_ds * interpolate(path.rate, y[0]) / current_scale))
+
+    def jacobian(s, y, p):
+        jB = flux(p)
+        lam, dlog_lam = tail(jB)
+        dx_ds = kappa_factor / lam / (1 - s)
+        jac = np.zeros((2, 2, len(s)))
+        jac[0, 0] = dx_ds * jB * interpolate(path.fraction, y[0], True) / path.r_scale
+        jac[0, 1] = -dx_ds * current_scale / path.r_scale
+        jac[1, 0] = -dx_ds * interpolate(path.rate, y[0], True) / current_scale
+        dp = -dlog_lam * rhs(s, y, p)
+        dp[0] += dx_ds * jB * (interpolate(path.fraction, y[0]) - a_inf) / path.r_scale
+        return jac, dp[:, None, :]
+
+    def boundary(left, right, p):
+        jB = flux(p)
+        lam, _ = tail(jB)
+        return np.array([left[0] - 1,
+                         left[1] - jB * (a_0minus - a_inf) / current_scale,
+                         right[1] - (jB * path.da_dr + lam) * path.r_scale / current_scale * right[0]])
+
+    mesh = _thermal_compact_mesh(n_mesh, tail_eps)
+    shape = (1 - mesh)**kappa_factor
+    guess = np.vstack((shape, jB_initial * (a_0minus - a_inf) / current_scale * shape))
+    if continuation_guess is not None:
+        required = ("model", "closure", "ms", "s", "r_fraction", "current_excess_fraction", "jB")
+        if any(key not in continuation_guess for key in required):
+            raise ValueError("Incomplete slow-front continuation state")
+        if (continuation_guess["model"] != "slow_front_v1" or
+                continuation_guess["closure"] != closure or continuation_guess["ms"] != ms):
+            raise ValueError("Incompatible slow-front continuation state")
+        old_s = np.asarray(continuation_guess["s"], dtype=float)
+        if (old_s.ndim != 1 or len(old_s) < 2 or not np.all(np.isfinite(old_s))
+                or np.any(np.diff(old_s) <= 0)
+                or old_s[0] != 0 or old_s[-1] >= 1):
+            raise ValueError("Invalid continuation mesh")
+        jB_initial = float(continuation_guess["jB"])
+        if not np.isfinite(jB_initial) or jB_initial <= 0:
+            raise ValueError("Invalid continuation baryon flux")
+        if initial_guess_mode != "default":
+            # Keep the continuation's adapted resolution instead of interpolating it away.
+            mesh = np.union1d(mesh, old_s[old_s < mesh[-1]])
+            guess = np.empty((2, len(mesh)))
+        for row, key in enumerate(("r_fraction", "current_excess_fraction")):
+            values = np.asarray(continuation_guess[key], dtype=float)
+            if values.shape != old_s.shape or not np.all(np.isfinite(values)):
+                raise ValueError("Invalid continuation fields")
+            guess[row] = np.interp(mesh, old_s, values)
+            beyond = mesh > old_s[-1]
+            guess[row, beyond] = values[-1] * ((1 - mesh[beyond]) / (1 - old_s[-1]))**kappa_factor
+        guess[1] *= jB_initial * (a_0minus - a_inf) / current_scale
+    result["status"] = "bvp_failed"
+    base = dict(result)
+
+    def finish(out, sol, method):
+        """Shared acceptance: direct EOS states and physical ODE residuals on sol."""
+        jB = float(flux(sol.p))
+        lam, _ = tail(jB)
+        out.update(message=sol.message, bvp_status=int(sol.status), bvp_nodes=len(sol.x),
+                   bvp_max_rms_residual=float(np.max(sol.rms_residuals)), jB=jB,
+                   u_0minus=jB / nB_0minus, u_0plus=jB / path.interface["nB"],
+                   u_inf=jB / path.inf["nB"], jK_inf=jB * a_inf,
+                   lambda_inf=float(lam), compact_scale=float(kappa_factor / lam),
+                   boundary_residuals=boundary(sol.y[:, 0], sol.y[:, -1], sol.p),
+                   solution_method=method)
+        if not sol.success:
+            return out
+        try:
+            s = np.unique(np.concatenate([sol.x, (sol.x[:-1] + sol.x[1:]) / 2]))
+            y = sol.sol(s)
+            if (np.min(y[0]) < -1e-9 or np.max(y[0]) > 1 + 1e-9 or
+                    np.max(np.diff(y[0])) > 1e-8 or abs(sol.p[0]) >= 39):
+                out.update(status="profile_rejected", message="BVP left the physical monotone path")
+                return out
+            z = np.clip(y[0], 0, 1)  # Only roundoff excursions survived the check above.
+            chemical_fields = path.fields(z)
+            chemical_fields[:, 0] = [path.interface[k] for k in ("muB", "muK", "T")]
+            # Direct EOS validation includes all adapted nodes and midpoints, even if
+            # the caller does not request the (larger) profile payload.
+            states = [path.state(*values) for values in chemical_fields.T]
+            closure_errors = [abs(path.pressure_error(st)) for st in states]
+            if closure == "adiabatic":
+                closure_errors += [abs(path.energy_error(st)) for st in states]
+            else:
+                closure_errors += [abs(st["T"] / T - 1) for st in states]
+            profile = {key: np.array([st[key] for st in states]) for key in states[0]}
+            profile["Gamma_K"] = np.array([_exact_kaon_transport_rate(st["muB"], st["muK"],
+                                            st["T"], ms=ms)["Gamma_K"] for st in states])
+            profile["invD_K"] = np.array([_microphysics_from_quark_state_energy(st["muB"], st["T"],
+                                          allow_zero_temperature=True)["invD"] for st in states])
+            profile.update(s_coord=s, x=-kappa_factor / lam * np.log1p(-s), r=z * path.r_scale,
+                           jK=jB * a_inf + current_scale * y[1], u=jB / profile["nB"])
+            conservation_errors = {
+                "baryon_flux": float(np.max(np.abs(profile["nB"] * profile["u"] / jB - 1))),
+                "pressure": float(np.max(np.abs(profile["P"] - upstream["P_0minus"])) /
+                                  max(abs(upstream["P_0minus"]), 1.0)),
+            }
+            if closure == "adiabatic":
+                conservation_errors["enthalpy_flux"] = float(np.max(np.abs(
+                    profile["h"] * profile["u"] / (upstream["h_0minus"] * jB / nB_0minus) - 1)))
+            else:
+                conservation_errors["temperature"] = float(np.max(np.abs(profile["T"] / T - 1)))
+            out["conservation_errors"] = conservation_errors
+            with np.errstate(divide="ignore"):
+                profile["D_K"] = 1 / profile["invD_K"]
+            # Derivatives of the interpolant (collocation polynomial or shot
+            # Hermite cubic), not re-evaluation of the RHS at the checked nodes.
+            dydx = sol.sol(s, 1) * (lam * (1 - s) / kappa_factor)
+            integral_residual = dydx[0] * path.r_scale - jB * profile["a"] + profile["jK"]
+            w = path.coordinate(z)
+            dnK_dx = path.thermo(w, 1)[4] * path.r_scale / path.primitive(w, 1) * dydx[0]
+            density_rhs = profile["invD_K"] * (jB * profile["a"] - profile["jK"])
+            constitutive = dnK_dx - density_rhs
+            profile["dnK_dx"] = dnK_dx
+            reaction = dydx[1] * current_scale + profile["Gamma_K"]
+            out.update(closure_error_max=float(max(closure_errors)),
+                       diffusion_integral_residual_norm=float(np.max(np.abs(integral_residual)) / current_scale),
+                       constitutive_residual_norm=float(np.max(np.abs(constitutive)) / max(np.max(np.abs(density_rhs)), _FLOAT_TINY)),
+                       reaction_residual_norm=float(np.max(np.abs(reaction)) / np.max(profile["Gamma_K"])),
+                       a_monotone_nonincreasing=bool(np.max(np.diff(profile["a"])) <= 1e-8))
+            accepted = (out["closure_error_max"] <= 1e-8 and
+                        max(conservation_errors.values()) <= 1e-8 and
+                        max(out["constitutive_residual_norm"], out["reaction_residual_norm"],
+                            out["diffusion_integral_residual_norm"]) <= max(5 * tol_bvp, 1e-7)
+                        and np.max(np.abs(out["boundary_residuals"])) <= 1e-7)
+            out.update(success=bool(accepted), status="converged" if accepted else "profile_rejected")
+            if not accepted:
+                out["message"] = "Direct EOS or physical ODE residual validation failed"
+            if return_profile:
+                out.update(profile)
+            if return_continuation and accepted:
+                out["continuation_state"] = dict(model="slow_front_v1", closure=closure, ms=float(ms),
+                    s=sol.x.copy(), r_fraction=sol.y[0].copy(), jB=jB,
+                    current_excess_fraction=sol.y[1] * current_scale / (jB * (a_0minus - a_inf)))
+            return out
+        except (RuntimeError, ValueError, FloatingPointError) as exc:
+            out.update(success=False, status="profile_rejected", message=str(exc))
+            return out
+
+    def collocate(mesh, guess, jB_start, used):
+        out = dict(base, initial_guess_used=used)
+        try:
+            sol = solve_bvp(rhs, boundary, mesh, guess, p=[np.log(jB_start / jB_scale)],
+                            tol=tol_bvp, bc_tol=min(1e-8, tol_bvp * 0.01),
+                            max_nodes=max_nodes, fun_jac=jacobian, verbose=2 if verb else 0)
+        except (ValueError, RuntimeError, FloatingPointError) as exc:
+            out["message"] = str(exc)
+            return out
+        return finish(out, sol, "collocation")
+
+    # Integrated-speed estimate jB^2 ~ current_scale^2/[(a(0-)-a(0+))(a(0-)-a_inf)] (xi = 0):
+    # it scales as (1-a)^(-1/2) next to the udd boundary, unlike (1-a)^(-1).
+    jB_estimate = current_scale / np.sqrt((a_0minus - path.interface["a"]) * (a_0minus - a_inf))
+    use_shooting = initial_guess_mode == "shooting" and continuation_guess is None
+    if initial_guess_mode == "auto" and continuation_guess is None:
+        # Shoot when the layer would sit within ten first-mesh intervals.
+        use_shooting = (_slow_layer_half_point(path, rate_primitive, jB_estimate, rate_slope,
+                                               kappa_factor) < 10 * mesh[1])
+    first = None
+    if not use_shooting:
+        first = collocate(mesh, guess, jB_initial,
+                          "default" if continuation_guess is None else "continuation")
+        if first["success"] or initial_guess_mode == "default":
+            return first
+    started = time.perf_counter()
+    try:
+        jB_shot = _slow_front_shooting_flux(path, a_0minus, rate_slope, jB_estimate)
+        # Self-check only: if both tight shots fail, the flux change stays NaN and the
+        # shooting fallback rejects it; collocation does not depend on it.
+        tighter = np.nan
+        for depth in (1e-12, 1e-11):   # SciPy's event search can fail at one setting
+            try:
+                tighter = _slow_front_shooting_flux(path, a_0minus, rate_slope, jB_shot, z_start=depth,
+                                                    rtol=depth, bracket=(0.99, 1.01, 3))
+                break
+            except RuntimeError:
+                continue
+        s_shot, y_shot, mismatch = _slow_front_shooting_profile(
+            path, jB_shot, a_0minus, rate_slope, current_scale, kappa_factor, tail_eps)
+        layer_mesh, s_half = _slow_layer_mesh(_thermal_compact_mesh(n_mesh, tail_eps),
+                                              s_shot, y_shot[0])
+    except (RuntimeError, ValueError, FloatingPointError) as exc:
+        out = dict(first if first is not None else base, shooting_message=str(exc))
+        if first is None:
+            out["message"] = "Backward shooting failed: " + str(exc)
+        return out
+    shooting = dict(shooting_flux_change=abs(tighter / jB_shot - 1), shooting_mismatch=mismatch,
+                    shooting_time_s=time.perf_counter() - started, shooting_layer_s_half=s_half)
+    layer_guess = np.vstack([np.interp(layer_mesh, s_shot, row) for row in y_shot])
+    second = collocate(layer_mesh, layer_guess, jB_shot, "shooting")
+    second.update(shooting)
+    if second["success"]:
+        return second
+    # Collocation can stay singular at scale ratios >~1e6; the shot trajectory
+    # solves the same ODEs on the same tables and passes the same acceptance.
+    p_shot = np.array([np.log(jB_shot / jB_scale)])
+    trajectory = SimpleNamespace(
+        x=s_shot, y=y_shot, p=p_shot, success=True, status=0,
+        message="Backward shooting from the equilibrium tail", rms_residuals=np.array([np.nan]),
+        sol=CubicHermiteSpline(s_shot, y_shot, rhs(s_shot, y_shot, p_shot), axis=1))
+    out = dict(base, initial_guess_used="shooting", collocation_message=second["message"], **shooting)
+    out = finish(out, trajectory, "shooting")
+    if out["success"] and not shooting["shooting_flux_change"] <= 1e-6:   # NaN: unverified
+        out.update(success=False, status="profile_rejected",
+                   message="Backward-shooting flux is not converged in its tolerances")
+    return out
+
+
+def solve_front_isothermal_slow(
+    T, nB_0minus, B_one_forth, a_0plus=np.nan, *, ms=0.0,
+    param=para.paraQMCRMF3, NM_type="PNM", tail_eps=1e-8, n_mesh=300,
+    tol_bvp=1e-4, max_nodes=50000, jB_guess=None, kappa_factor=1.0,
+    return_profile=False, verb=False, continuation_guess=None,
+    return_continuation=False, path_rtol=1e-6, initial_guess_mode="default",
+    interface_closure=None,
+):
+    """Numerical isobaric fixed-T front, with massless or massive quark EOS.
+
+    Conserves u*nB, T and P and solves the two spatial K equations using
+    solve_bvp. a_0plus is nK(0+)/nB(0+); NaN selects the existing PNM interface
+    ceiling. u is the nonrelativistic velocity in natural units. Old solver
+    APIs remain separate. path_rtol controls EOS/integral table refinement.
+
+    initial_guess_mode="default" keeps the tail-shaped guess. "shooting"
+    shoots from the equilibrium tail to seed a layer-clustered mesh, and
+    accepts the validated shot itself if collocation still fails; "auto"
+    shoots when the predicted cold layer is unresolved or the default fails.
+    Both use the direct equilibrium rate slope in the tail condition.
+
+    With a_0plus=NaN, interface_closure selects the automatic ceiling Y_K^iso:
+    "second_law" (the default since v4.11.0) imposes J_S(0+) = J_S(0-), i.e.
+    muB(0-) = muB(0+) + muK(0+) for PNM, the largest y_K(0+) the interface
+    second law allows; "gibbs" (legacy, the published contours) imposes
+    muB(0-) = muB(0+) + y_K(0+) muK(0+). interface_closure=None resolves to
+    "second_law" for NaN a_0plus and to "gibbs" for an explicit a_0plus, which
+    imposes no ceiling; "second_law" with an explicit a_0plus raises. The
+    second law needs NM_type="PNM". Every result reports
+    entropy_flux_jump_per_baryon = [J_S(0+) - J_S(0-)]/jB.
+    """
+    return _solve_front_slow("isothermal", float(T), float(nB_0minus), float(B_one_forth),
+        float(a_0plus), None, float(ms), param, NM_type, float(tail_eps), int(n_mesh),
+        float(tol_bvp), int(max_nodes), jB_guess, float(kappa_factor), return_profile,
+        verb, continuation_guess, return_continuation, float(path_rtol),
+        str(initial_guess_mode), interface_closure)
+
+
+def solve_front_adiabatic_slow(
+    T_0minus, nB_0minus, B_one_forth, *, a_0plus=None, T_0plus=None, ms=0.0,
+    param=para.paraQMCRMF3, NM_type="PNM", tail_eps=1e-8, n_mesh=300,
+    tol_bvp=1e-4, max_nodes=50000, jB_guess=None, kappa_factor=1.0,
+    return_profile=False, verb=False, continuation_guess=None,
+    return_continuation=False, path_rtol=1e-6, interface_closure=None,
+):
+    """Numerical isobaric adiabatic front conserving u*nB, h*u and P.
+
+    interface_closure=None (default) resolves to "second_law" when neither
+    a_0plus nor T_0plus is given and to "prescribed" (legacy, the published
+    T(0+) = 0.1 MeV contour) when one is. With "prescribed", exactly one of
+    local a_0plus or T_0plus must be supplied. T_0plus=0 is an exact endpoint of the
+    existing EOS, evaluated through a regular integral of D_K dnK, not a small
+    positive temperature floor. For ms>0 this retains SQMsolver's low-T
+    strange-quark cutoff approximation. Returned D_K is infinite there,
+    invD_K is zero, and the evolved density integral is finite.
+
+    interface_closure="second_law" (the default since v4.11.0; PNM only, other
+    NM_type values must prescribe the interface) omits both: the interface is the
+    state on the fixed-(P, h/nB) quark adiabat with J_S(0+) = J_S(0-), i.e.
+    [h/nB - muB(0+) - muK(0+)]/T(0+) = s/nB(0-), the largest a(0+) the
+    interface second law allows. Upstream states with no front return
+    success=False with status "no_endpoint", "nm_stable" (s/nB(inf) <
+    s/nB(0-)) or "direct_udd" (udd matter on the adiabat already satisfies
+    the second law). Every result reports entropy_flux_jump_per_baryon.
+    """
+    interface_closure = _resolve_interface_closure(
+        "adiabatic", interface_closure, a_0plus is not None or T_0plus is not None, NM_type)
+    if interface_closure == "prescribed" and (a_0plus is None) == (T_0plus is None):
+        raise ValueError("Supply exactly one of a_0plus or T_0plus")
+    if T_0plus is not None:
+        T_0plus = float(T_0plus)
+        if not np.isfinite(T_0plus) or T_0plus < 0:
+            raise ValueError("T_0plus must be nonnegative and finite")
+    if a_0plus is not None:
+        a_0plus = float(a_0plus)
+    return _solve_front_slow("adiabatic", float(T_0minus), float(nB_0minus), float(B_one_forth),
+        a_0plus, T_0plus, float(ms), param, NM_type, float(tail_eps), int(n_mesh),
+        float(tol_bvp), int(max_nodes), jB_guess, float(kappa_factor), return_profile,
+        verb, continuation_guess, return_continuation, float(path_rtol),
+        interface_closure=str(interface_closure))
+
+
+# Analytical slow fronts use flux-independent thermodynamic endpoints. Their
+# frozen-background/shape approximations are separate from the spatial BVPs.
+def _analytic_slow_result(closure, eos, diffusion, integral, T, nB, bag, xi, ms, NM_type):
+    """Validate common inputs and initialize metadata, including failure paths."""
+    for name, value in (("nB_0minus", nB), ("B_one_forth", bag)):
+        if not np.isfinite(value) or value <= 0:
+            raise ValueError(name + " must be positive and finite")
+    if not np.isfinite(T) or T < 0 or (closure == "isothermal" and T == 0):
+        raise ValueError("Temperature must be nonnegative (strictly positive for isothermal)")
+    if not np.isfinite(xi):
+        raise ValueError("xi must be finite")
+    if ms != 0:
+        raise ValueError("Slow analytical branches require massless quarks (ms=0)")
+    if NM_type != "PNM":
+        raise ValueError("Slow analytical branches require NM_type='PNM'")
+    return {
+        "success": False, "front_exists": False, "status": "thermodynamic_state_failed",
+        "message": "", "hydrodynamic_model": "nonrelativistic_isobaric",
+        "closure": closure, "eos_approximation": eos,
+        "diffusion_approximation": diffusion, "integral_approximation": integral,
+        # Legacy label only: the rate is the approximate modified Madsen rate.
+        "rate_model": "exact_nonleptonic", "rate_approximation": "madsen_muB_over_3",
+        "alpha_s": float(_TRANSPORT_ALPHA_S), "h_D": float(_TRANSPORT_H_CONST),
+        "ms": 0.0, "NM_type": "PNM", "quark_branch": "massless", "xi": float(xi),
+        "T_0minus": float(T), "nB_0minus": float(nB), "B_one_forth": float(bag),
+        "composition_definition": "nK_over_local_nB",
+        "density_reference": "nB_inf", "u_0minus": np.nan, "jB": np.nan,
+        "velocity_m_s": np.nan, "I2": np.nan, "conservation_errors": {},
+    }
+
+
+def _analytic_leading_diffusion(muB, T):
+    """Leading HP93 Landau term only; never changes the full transport helpers."""
+    qD = _TRANSPORT_QD_COEFF * (muB / 3.0)
+    invD = _TRANSPORT_D_PREFACTOR * _TRANSPORT_H_CONST * T**(5.0 / 3.0) / qD**(2.0 / 3.0)
+    return dict(qD=float(qD), D_K=float(1.0 / invD) if invD > 0 else np.inf,
+                invD_K=float(invD))
+
+
+def _analytic_slow_endpoints(result, interface, equilibrium):
+    """Store endpoints and check conservation in the explicitly selected EOS."""
+    for suffix, state in (("0plus", interface), ("inf", equilibrium)):
+        for key, value in state.items():
+            result[key + "_" + suffix] = float(value)
+    pressure_scale = max(abs(result["P_0minus"]), result["B_one_forth"]**4, 1.0)
+    errors = {"pressure": max(abs(st["P"] - result["P_0minus"]) / pressure_scale
+                              for st in (interface, equilibrium))}
+    if result["closure"] == "isothermal":
+        errors["temperature"] = max(abs(st["T"] / result["T_0minus"] - 1)
+                                    for st in (interface, equilibrium))
+    else:
+        H = result["h_0minus"] / result["nB_0minus"]
+        errors["enthalpy_per_baryon"] = max(abs(st["h"] / st["nB"] / H - 1)
+                                            for st in (interface, equilibrium))
+    if not np.all(np.isfinite(list(errors.values()))) or max(errors.values()) > 1e-8:
+        raise RuntimeError("Analytical thermodynamic endpoint failed conservation checks")
+    result["conservation_errors"] = errors
+    result["conservation_eos"] = result["eos_approximation"]
+    result["lambda_n"] = result["nB_0minus"] / equilibrium["nB"]
+
+
+def _analytic_slow_speed(result, I2):
+    """Apply the PNM integrated speed closure without a moving-endpoint root."""
+    a = result["a_0plus"]
+    denominator = result["lambda_n"]**2 * (1 - a) * (1 + result["xi"] * a)
+    if not 0 <= a < 1 or not np.isfinite(denominator) or denominator <= 0:
+        result["status"] = "invalid_speed_denominator"
+        raise RuntimeError("Analytical speed requires 0 <= a_0plus < 1 and a positive denominator")
+    if not np.isfinite(I2) or I2 < 0 or (a > 0 and I2 == 0):
+        raise RuntimeError("Analytical I2 is nonphysical")
+    u_squared = 2 * I2 / denominator
+    if not np.isfinite(u_squared):
+        raise RuntimeError("Analytical speed is nonfinite")
+    u = float(np.sqrt(u_squared))
+    jB = result["nB_0minus"] * u
+    result.update(success=True, front_exists=bool(a > 0),
+                  status="moving_front" if a > 0 else "zero_interface_composition",
+                  message="Slow analytical integrated speed evaluated", I2=float(I2),
+                  u_0minus=u, u_0minus_squared=float(u_squared),
+                  u_0minus_formula_squared=float(u_squared), jB=float(jB),
+                  velocity_m_s=float(u * const.c_km * 1000),
+                  analytic_velocity_residual=0.0)
+    for suffix in ("0plus", "inf"):
+        result["u_" + suffix] = float(jB / result["nB_" + suffix])
+    result["conservation_errors"]["baryon_flux"] = 0.0
+    return result
+
+
+def analytic_velocity_isothermal_slow(
+    T, nB_0minus, B_one_forth, a_0plus=np.nan, *, xi=0.0, ms=0.0,
+    param=para.paraQMCRMF3, NM_type="PNM", delta_muB_tol=1e-6,
+    interface_closure=None,
+):
+    """Static-isobar isothermal estimate with leading Landau diffusion.
+
+    Massless quarks/PNM only. a_0plus is y_K(0+) = nK(0+)/nB(0+). NaN
+    composition selects the exact ceiling Y_K^iso; interface_closure picks
+    the condition that fixes it, as in solve_front_isothermal_slow:
+    "second_law" (the default since v4.11.0) imposes J_S(0+) = J_S(0-), i.e.
+    muB(0-) = muB(0+) + muK(0+) for PNM, the largest y_K(0+) the interface
+    second law allows; "gibbs" (legacy, the published analytic curves)
+    imposes muB(0-) = muB(0+) + y_K(0+)*muK(0+). The speed formula is the
+    same; muB(0+), nB(0+) and the frozen transport follow the new y_K(0+).
+    None resolves to "second_law" for NaN a_0plus and to "gibbs" for an
+    explicit fraction, which keeps the comparison API's semantics and
+    imposes neither ceiling; "second_law" with an explicit fraction raises.
+    Every front result reports entropy_flux_jump_per_baryon = [J_S(0+) - J_S(0-)]/jB
+    = [muB(0-) - muB(0+) - muK(0+)]/T. Transport is frozen at muB(0+), while
+    the density ratio uses nB(inf); both physical endpoint densities are
+    returned. I2 is the cubic manuscript integral, not the integral of the
+    full EOS local rate.
+
+    Temperatures are MeV, densities MeV^3 and u is the slow velocity in units
+    of c. Positive T is required. No moving momentum/energy matching is done.
+    """
+    T, nB_0minus, B_one_forth = map(float, (T, nB_0minus, B_one_forth))
+    a_0plus, xi = float(a_0plus), float(xi)
+    result = _analytic_slow_result("isothermal", "full_neutral_frozen_background",
+        "leading_landau", "closed_form_cubic", T, nB_0minus, B_one_forth, xi, ms, NM_type)
+    auto = np.isnan(a_0plus)
+    if not auto and (not np.isfinite(a_0plus) or not 0 <= a_0plus < 1):
+        raise ValueError("a_0plus must be NaN (automatic) or satisfy 0 <= a_0plus < 1")
+    if not np.isfinite(delta_muB_tol) or delta_muB_tol < 0:
+        raise ValueError("delta_muB_tol must be nonnegative and finite")
+    interface_closure = _resolve_interface_closure("isothermal", interface_closure, not auto, NM_type)
+    result.update(interface_closure=interface_closure, entropy_flux_jump_per_baryon=np.nan)
+    result.update(a_0plus_source="maximum" if auto else "input", a_0plus_max=np.nan,
+                  a_0plus_max_status="not_evaluated", a_0plus_max_residual=np.nan,
+                  transport_reference="muB_0plus", delta_muB_tol=float(delta_muB_tol))
+    try:
+        result.update(_isothermal_upstream_nuclear_state(T, nB_0minus, param, NM_type))
+        equilibrium = _slow_isobar_state(result["P_0minus"], 0.0, T, B_one_forth, 0.0)
+        delta = equilibrium["muB"] - result["muB_0minus"]
+        result["delta_muB"] = float(delta)
+        if delta >= -delta_muB_tol:
+            _analytic_slow_endpoints(result, equilibrium, equilibrium)
+            _analytic_slow_speed(result, 0.0)
+            status = "stable_neutron_matter" if delta > delta_muB_tol else "isothermal_coexistence"
+            result.update(status=status, phase_region=status,
+                          message="No positive-composition conversion front on this isobar")
+            return result
+        result["phase_region"] = "quark_matter_favored"
+        if auto:
+            ceiling = _solve_a_0plus_max(
+                result["muB_0minus"], result["P_0minus"], T, B_one_forth,
+                criterion="affinity" if interface_closure == "second_law" else "gibbs")
+            # "gibbs_residual" is the residual of the selected criterion.
+            result.update(a_0plus_max=ceiling["a_0plus_max"],
+                          a_0plus_max_status=ceiling["status"],
+                          a_0plus_max_residual=ceiling["gibbs_residual"])
+            if ceiling["status"] == "saturated":
+                result.update(status="composition_ceiling_saturated",
+                              message="Automatic ceiling is one, outside the finite-speed domain")
+                return result
+            if ceiling["status"] != "interior":
+                result.update(status="composition_ceiling_unavailable",
+                              message="No positive interior interface ceiling was resolved")
+                return result
+            a_0plus = float(ceiling["a_0plus_max"])
+            muB, muK = ceiling["muB_0plus"], ceiling["muK_0plus"]
+        elif a_0plus > 0:
+            # The shared interface helper is used only at jB=0: its pressure
+            # residual reduces to the EOS pressure, independent of the speed.
+            muB, muK = _solve_interface_0plus_from_local_a_and_Pi(
+                a_0plus, result["P_0minus"], 0.0, B_one_forth, T)
+        else:
+            muB, muK = equilibrium["muB"], 0.0
+        interface = _slow_quark_state(muB, muK, T, B_one_forth, 0.0)
+        _analytic_slow_endpoints(result, interface, equilibrium)
+        result["composition_residual"] = float(interface["a"] - a_0plus)
+        if abs(result["composition_residual"]) > 1e-8:
+            raise RuntimeError("Static interface failed its prescribed composition")
+        result["a_0plus"] = a_0plus
+        # PNM: mu_n = muB_0minus and J_B = J_K = jB across the interface.
+        result["entropy_flux_jump_per_baryon"] = float(
+            (result["muB_0minus"] - muB - muK) / T)
+        result.update(_analytic_leading_diffusion(muB, T))
+        weak = _weak_rate_from_mu_q(muB / 3)
+        result.update(gamma_K=weak["gamma"], tau=weak["tau"], tau_seconds=weak["tau_seconds"])
+        eta = 81 * np.pi**2 * T**2 / muB**2
+        result["eta"] = float(eta)
+        I2 = result["D_K"] * weak["gamma"] * a_0plus**2 * (a_0plus**2 + 2*eta) / 4
+        return _analytic_slow_speed(result, I2)
+    except (RuntimeError, ValueError, FloatingPointError) as exc:
+        result.update(success=False, front_exists=False, message=str(exc))
+        return result
+
+
+def _quadratic_second_law_fraction(A_adb, s_per_B_0minus):
+    """Closed-form second-law y_K(0+) on the manuscript quadratic adiabat (v4.12.0).
+
+    Along the frozen-muB ellipse T^2 = 2 muB^2 (A^2 - y^2)/(81 pi^2), with
+    muK = 2 muB y/9 and the retained heat relation h/nB - muB = 2 muB A^2/9
+    (A = Y_K^adb), the PNM entropy flux per baryon flux is muB-free:
+
+        J_S(0+)/jB = [h/nB - muB - muK]/T = sqrt(2) pi (A^2 - y)/sqrt(A^2 - y^2).
+
+    It falls from s/nB(inf) = sqrt(2) pi A at y = 0. Setting it equal to
+    s/nB(0-) gives the root with A^2 - y > 0,
+
+        y = A [2 pi^2 A - s sqrt(2 pi^2 (1 - A^2) + s^2)] / (2 pi^2 + s^2),
+
+    s = s/nB(0-); a cold upstream gives y = A^2. For A > 1 the flux has its
+    minimum sqrt(2) pi sqrt(A^2 - 1) at y = 1, so udd matter already satisfies
+    the second law when that minimum is >= s/nB(0-). Returns status
+    "interior", "nm_stable" (s/nB(0-) >= sqrt(2) pi A) or "direct_udd".
+    """
+    A, s = float(A_adb), float(s_per_B_0minus)
+    two_pi2 = 2 * np.pi**2
+    out = dict(s_per_B_inf=float(np.sqrt(2) * np.pi * A), a_0plus=np.nan)
+    if not s < out["s_per_B_inf"]:
+        out["status"] = "nm_stable"
+        return out
+    if A >= 1 and two_pi2 * (A - 1) * (A + 1) >= s**2:
+        out.update(status="direct_udd",
+                   entropy_flux_udd=float(np.sqrt(two_pi2 * (A - 1) * (A + 1))))
+        return out
+    y = A * (two_pi2 * A - s * np.sqrt(two_pi2 * (1 - A) * (1 + A) + s**2)) / (two_pi2 + s**2)
+    out.update(status="interior", a_0plus=float(y))
+    return out
+
+
+def analytic_velocity_adiabatic_slow(
+    T_0minus, nB_0minus, B_one_forth, *, T_0plus=None, xi=0.0, ms=0.0,
+    param=para.paraQMCRMF3, NM_type="PNM", interface_closure=None,
+):
+    """Manuscript quadratic-EOS, closed-I2 adiabatic slow-front estimate.
+
+    Matches quadratic pressure and the consistently second-order equilibrium
+    relation H=muB+9*pi^2*T_inf^2/muB. Their physical quartic root sets muB,
+    T_inf and A_adb. The conserved density remains nB=4*(P+bag^4)/H; its
+    difference from dP/dmuB is a higher-order diagnostic, not an acceptance
+    gate. The quadratic T-a ellipse and leading Landau diffusion give closed
+    I2. T_0plus=0 uses its finite cold limit with infinite local D_K. No
+    full-EOS ceiling is substituted.
+
+    interface_closure=None (default) resolves to "second_law" when T_0plus is
+    omitted and to "prescribed" (legacy, unchanged results) when it is given,
+    as in solve_front_adiabatic_slow. "second_law" (v4.12.0) takes y_K(0+) from
+    J_S(0+) = J_S(0-) evaluated inside the same quadratic model, in closed form
+    (_quadratic_second_law_fraction); T(0+) then follows from the ellipse and
+    the general I2 bracket is evaluated there. Off the interior it returns
+    success=False with status "no_endpoint", "nm_stable" or "direct_udd"
+    (model edges, not the full-EOS ones). Every front result reports the
+    model entropy_flux_jump_per_baryon = [h/nB - muB - muK(0+)]/T(0+) - s/nB(0-).
+    """
+    interface_closure = _resolve_interface_closure(
+        "adiabatic", interface_closure, T_0plus is not None, NM_type)
+    second_law = interface_closure == "second_law"
+    if not second_law and T_0plus is None:
+        raise ValueError("interface_closure='prescribed' requires T_0plus")
+    if second_law:
+        T_0plus = np.nan
+    T_0minus, nB_0minus, B_one_forth, T_0plus, xi = map(
+        float, (T_0minus, nB_0minus, B_one_forth, T_0plus, xi))
+    result = _analytic_slow_result("adiabatic", "quadratic_pressure_second_order_density",
+        "leading_landau", "closed_form_quadratic", T_0minus, nB_0minus, B_one_forth, xi, ms, NM_type)
+    if not second_law and (not np.isfinite(T_0plus) or T_0plus < 0):
+        raise ValueError("T_0plus must be nonnegative and finite")
+    result.update(T_0plus=T_0plus, a_0plus_source="second_law" if second_law else "temperature",
+                  transport_reference="muB_inf", interface_closure=interface_closure,
+                  entropy_flux_jump_per_baryon=np.nan)
+    try:
+        result.update(_isothermal_upstream_nuclear_state(T_0minus, nB_0minus, param, NM_type))
+        pressure = result["P_0minus"]
+        H = result["h_0minus"] / nB_0minus
+        h = 4 * (pressure + B_one_forth**4)
+        if H <= 0 or h <= 0:
+            raise RuntimeError("Nonpositive enthalpy in the quadratic endpoint")
+        nB = h / H
+        C = 108 * np.pi**2 * (pressure + B_one_forth**4)
+        cold_muB = C**0.25
+        if cold_muB >= H:
+            result["status"] = "no_endpoint" if second_law else "no_adiabatic_equilibrium"
+            if second_law:
+                result.update(second_law_outcome="no_endpoint")
+            raise RuntimeError("Quadratic isobar has no positive-temperature adiabatic equilibrium")
+        endpoint = root_scalar(lambda x: x**4 - 2*x**3 + C/H**4,
+                               bracket=(0.0, cold_muB/H), method="brentq", xtol=1e-15)
+        if not endpoint.converged:
+            raise RuntimeError("Second-order quadratic endpoint root did not converge")
+        muB = float(H * endpoint.root)
+        T_inf = float(np.sqrt(muB * (H - muB) / (9*np.pi**2)))
+        A = float(3/np.sqrt(2) * np.sqrt((H - muB) / muB))
+        A_eq = float(1.5 * np.sqrt(C - muB**4) / muB**2)
+        residuals = dict(
+            quartic=float((muB**4 - 2*H*muB**3 + C)/C),
+            pressure=float((C - muB**4 - 18*np.pi**2*muB**2*T_inf**2)/C),
+            heat=float((H - muB - 9*np.pi**2*T_inf**2/muB)/H),
+            A_adb=float(A/A_eq - 1),
+        )
+        nB_second_order = muB**3/(27*np.pi**2) + muB*T_inf**2/3
+        result.update(quadratic_endpoint_residuals=residuals,
+                      nB_inf_second_order=float(nB_second_order),
+                      nB_inf_second_order_relative_difference=float(nB_second_order/nB - 1),
+                      unexpanded_enthalpy_per_baryon_relative_residual=float(h/nB_second_order/H - 1))
+        if (not np.all(np.isfinite(list(residuals.values())))
+                or max(abs(value) for value in residuals.values()) > 1e-10):
+            raise RuntimeError("Second-order quadratic endpoint failed residual checks")
+        # PNM: mu_n = muB(0-), J_K(0+) = J_B = jB, so J_S(0-)/jB = s/nB(0-).
+        s_per_B_0minus = (H - result["muB_0minus"]) / T_0minus if T_0minus > 0 else 0.0
+        result["s_per_B_0minus"] = float(s_per_B_0minus)
+        if second_law:
+            law = _quadratic_second_law_fraction(A, s_per_B_0minus)
+            result.update(second_law_outcome=law["status"], s_per_B_inf=law["s_per_B_inf"])
+            if law["status"] != "interior":
+                result.update(status=law["status"], T_udd=np.nan,
+                              message=_SECOND_LAW_OUTCOME_MESSAGES[law["status"]])
+                return result
+            a_law = law["a_0plus"]
+            # T(0+) from the ellipse, as a difference of squares.
+            T_0plus = float(np.sqrt(2) * muB / (9*np.pi) * np.sqrt((A - a_law) * (A + a_law)))
+            result["T_0plus"] = T_0plus
+        if T_0plus >= T_inf:
+            raise RuntimeError("Positive-composition interface requires T_0plus < T_inf")
+        # Difference of squares avoids cancellation near the hot endpoint.
+        a = (a_law if second_law else
+             float(np.sqrt(81*np.pi**2/(2*muB**2) * (T_inf-T_0plus)*(T_inf+T_0plus))))
+        if not 0 < a < 1:
+            raise RuntimeError("Quadratic interface fraction must satisfy 0 < a_0plus < 1")
+        def state(temperature, fraction):
+            muK = 2*muB*fraction/9
+            P = (-B_one_forth**4 + muB**4/(108*np.pi**2)
+                 + muB**2*muK**2/(12*np.pi**2) + muB**2*temperature**2/6)
+            enthalpy = 4*(P+B_one_forth**4)
+            return dict(muB=muB, muK=muK, T=temperature, nB=nB, nK=fraction*nB,
+                        a=fraction, P=P, h=enthalpy, e=enthalpy-P)
+        interface, equilibrium = state(T_0plus, a), state(T_inf, 0.0)
+        for suffix, endpoint_state in (("0plus", interface), ("inf", equilibrium)):
+            for key, value in endpoint_state.items():
+                result[key + "_" + suffix] = float(value)
+        pressure_scale = max(abs(pressure), B_one_forth**4, 1.0)
+        errors = {"pressure": max(abs(st["P"]-pressure)/pressure_scale
+                                   for st in (interface, equilibrium)),
+                  # Check the retained heat relation, not the identity h/(h/H).
+                  "enthalpy_per_baryon": abs(residuals["heat"])}
+        if not np.all(np.isfinite(list(errors.values()))) or max(errors.values()) > 1e-8:
+            raise RuntimeError("Analytical thermodynamic endpoint failed conservation checks")
+        result.update(conservation_errors=errors, conservation_eos=result["eos_approximation"],
+                      lambda_n=nB_0minus/nB)
+        weak = _weak_rate_from_mu_q(muB/3)
+        # expm1 preserves small I2 near T_0plus=T_inf. Compute the cold limit
+        # separately, and avoid log1p loss for very small positive temperatures.
+        if second_law:
+            # z = (T(0+)/T(inf))^2 = 1 - y^2/A^2 directly from the closed-form y.
+            log_z = np.log1p(-(a/A)**2)
+            bracket = -3*np.expm1(log_z/6) - (3.0/7.0)*np.expm1(7*log_z/6)
+        elif T_0plus == 0:
+            bracket = 24.0/7.0
+        else:
+            log_z = (2*np.log1p((T_0plus-T_inf)/T_inf) if T_0plus > T_inf/2
+                     else 2*(np.log(T_0plus)-np.log(T_inf)))
+            bracket = -3*np.expm1(log_z/6) - (3.0/7.0)*np.expm1(7*log_z/6)
+        I2 = (9*np.pi**(7.0/3.0)*weak["gamma"] / (8*np.sqrt(2)*_TRANSPORT_H_CONST
+              *_TRANSPORT_ALPHA_S**(5.0/3.0)*muB) * A**(7.0/3.0) * bracket)
+        result.update(A_adb=A, A_boundary=A, closed_form_I2_correction=float(bracket),
+                      gamma_K=weak["gamma"], tau=weak["tau"], tau_seconds=weak["tau_seconds"])
+        for suffix, temp in (("0plus", T_0plus), ("inf", T_inf)):
+            for key, value in _analytic_leading_diffusion(muB, temp).items():
+                result[key + "_" + suffix] = value
+        with np.errstate(divide="ignore", invalid="ignore"):
+            # Model J_S(0+)/jB; the exact cold endpoint T(0+) = 0 gives -inf.
+            J_plus = np.float64(H - muB - interface["muK"]) / np.float64(T_0plus)
+        result.update(entropy_flux_per_baryon_0plus=float(J_plus),
+                      entropy_flux_per_baryon_0minus=float(s_per_B_0minus),
+                      entropy_flux_jump_per_baryon=float(J_plus - s_per_B_0minus))
+        return _analytic_slow_speed(result, I2)
+    except (RuntimeError, ValueError, FloatingPointError) as exc:
+        result.update(success=False, front_exists=False, message=str(exc))
+        return result
+
+
+def semi_analytic_velocity_adiabatic_slow(
+    T_0minus, nB_0minus, B_one_forth, *, T_0plus=None, xi=0.0, ms=0.0,
+    param=para.paraQMCRMF3, NM_type="PNM", path_rtol=1e-6, interface_closure=None,
+):
+    """Full-EOS conserved-path I2 estimate, with full two-term diffusion.
+
+    Massless PNM only: at fixed P, h=4*(P+bag^4), so fixed h/nB implies
+    constant nB and equilibrium a=0. Uses the precomputed slow-front path,
+    I2=integral Gamma_K dr/nB_inf^2, including the exact cold endpoint via
+    regular T^(1/3) quadrature. No spatial BVP or moving endpoint solve occurs.
+    thermodynamic_path is a path through state space, not a spatial profile;
+    its samples run from the prescribed interface to equilibrium.
+
+    interface_closure=None (default) resolves to "second_law" when T_0plus is
+    omitted and to "prescribed" (legacy, unchanged results) when it is given.
+    "second_law" (v4.12.0) uses the full-EOS interface J_S(0+) = J_S(0-) of
+    solve_front_adiabatic_slow (the shared _adiabatic_second_law_path), so the
+    two differ only through the shape factor xi. Off the interior it returns
+    success=False with status "no_endpoint", "nm_stable" or "direct_udd".
+    Every front result reports entropy_flux_jump_per_baryon.
+    """
+    interface_closure = _resolve_interface_closure(
+        "adiabatic", interface_closure, T_0plus is not None, NM_type)
+    second_law = interface_closure == "second_law"
+    if not second_law and T_0plus is None:
+        raise ValueError("interface_closure='prescribed' requires T_0plus")
+    if second_law:
+        T_0plus = np.nan
+    T_0minus, nB_0minus, B_one_forth, T_0plus, xi, path_rtol = map(
+        float, (T_0minus, nB_0minus, B_one_forth, T_0plus, xi, path_rtol))
+    result = _analytic_slow_result("adiabatic", "full_neutral_conserved_path",
+        "full_two_term", "numerical_constrained_path", T_0minus, nB_0minus, B_one_forth, xi, ms, NM_type)
+    if not second_law and (not np.isfinite(T_0plus) or T_0plus < 0):
+        raise ValueError("T_0plus must be nonnegative and finite")
+    if not np.isfinite(path_rtol) or path_rtol <= 0:
+        raise ValueError("path_rtol must be positive and finite")
+    result.update(T_0plus=T_0plus, a_0plus_source="second_law" if second_law else "temperature",
+                  path_rtol=path_rtol, transport_reference="local_constrained_path",
+                  interface_closure=interface_closure, entropy_flux_jump_per_baryon=np.nan)
+    try:
+        result.update(_isothermal_upstream_nuclear_state(T_0minus, nB_0minus, param, NM_type))
+        H = result["h_0minus"] / nB_0minus
+        if second_law:
+            law, path = _adiabatic_second_law_path(result, H, T_0minus, B_one_forth, 0.0, path_rtol)
+            result.update(_second_law_outcome_fields(law))
+            if law["status"] != "interior":
+                return result
+        else:
+            path = _slow_front_path("adiabatic", result["P_0minus"], H, T_0minus,
+                                    B_one_forth, 0.0, None, T_0plus, path_rtol)
+        _analytic_slow_endpoints(result, path.interface, path.inf)
+        I2 = float(path.r_scale * path.rate.integrate(0.0, 1.0) / path.inf["nB"]**2)
+        # Validate interpolated states against direct EOS evaluations. Endpoints
+        # retain the exact prescribed temperature, including exactly zero.
+        fields = path.fields(np.linspace(1.0, 0.0, 65))
+        states = [path.interface] + [_slow_quark_state(*fields[:, i], B_one_forth, 0.0)
+                                    for i in range(1, fields.shape[1]-1)] + [path.inf]
+        thermo = {key: np.array([st[key] for st in states]) for key in path.inf}
+        errors = result["conservation_errors"]
+        errors["pressure"] = float(np.max(np.abs(thermo["P"]-result["P_0minus"]))
+            / max(abs(result["P_0minus"]), B_one_forth**4, 1.0))
+        errors["enthalpy_per_baryon"] = float(np.max(np.abs(thermo["h"]/thermo["nB"]/H-1)))
+        errors["constant_density"] = float(np.max(np.abs(thermo["nB"]/path.inf["nB"]-1)))
+        if not np.all(np.isfinite(list(errors.values()))) or max(errors.values()) > 1e-8:
+            raise RuntimeError("Semi-analytical path failed direct EOS conservation checks")
+        micro = [_microphysics_from_quark_state_energy(st["muB"], st["T"],
+                   allow_zero_temperature=True) for st in states]
+        thermo["invD_K"] = np.array([entry["invD"] for entry in micro])
+        thermo["D_K"] = np.divide(1.0, thermo["invD_K"],
+                                   out=np.full(len(states), np.inf), where=thermo["invD_K"] > 0)
+        thermo["Gamma_K"] = np.array([_exact_kaon_transport_rate(st["muB"], st["muK"], st["T"])
+                                       ["Gamma_K"] for st in states])
+        for suffix, i in (("0plus", 0), ("inf", -1)):
+            for key in ("D_K", "invD_K", "Gamma_K"):
+                result[key + "_" + suffix] = float(thermo[key][i])
+        result.update(thermodynamic_path=thermo, path_nodes=path.table_nodes,
+                      path_error=path.table_error, r_0plus=path.r_scale, I2_numerical=I2)
+        s_per_B_0minus = (H - result["muB_0minus"]) / T_0minus if T_0minus > 0 else 0.0
+        with np.errstate(divide="ignore", invalid="ignore"):
+            # PNM J_S(0+)/jB with J_K(0+) = jB; the exact cold endpoint gives -inf.
+            J_plus = (np.float64(H - path.interface["muB"] - path.interface["muK"])
+                      / np.float64(path.interface["T"]))
+        result.update(s_per_B_0minus=float(s_per_B_0minus),
+                      entropy_flux_per_baryon_0plus=float(J_plus),
+                      entropy_flux_per_baryon_0minus=float(s_per_B_0minus),
+                      entropy_flux_jump_per_baryon=float(J_plus - s_per_B_0minus))
+        if second_law:
+            result["T_0plus"] = float(path.interface["T"])
+        return _analytic_slow_speed(result, I2)
+    except (RuntimeError, ValueError, FloatingPointError) as exc:
+        result.update(success=False, front_exists=False, message=str(exc))
+        return result
